@@ -31,6 +31,7 @@ class EventsInput(ServiceInput):
 def validate_window(start_ms: int, end_ms: int, as_of: int | None = None) -> None:
     """检查左闭右开窗口，防止无效查询和过大的扫描范围。"""
     if not 0 < end_ms - start_ms <= 7 * 86_400_000:
+        #ToolInputError继承自ValueError，会被toolNode的handle_tool_errors捕获转换为message返回
         raise ToolInputError("窗口长度必须大于 0，且不超过 7 天")
     if as_of is not None and end_ms > as_of:
         raise ToolInputError(f"查询结束时间 {end_ms} 超过本次参考时间 {as_of}，请核对窗口参数")
