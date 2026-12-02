@@ -8,6 +8,11 @@ class Window(TypedDict):
     end_ms: int
 
 
+class QueryWindow(Window):
+    start_iso: str
+    end_iso: str
+
+
 class Event(TypedDict):
     event_id: str
     event_time_ms: int
@@ -48,6 +53,21 @@ class Trend(TypedDict):
 class Events(TypedDict):
     items: list[Event]
     has_more: bool
+
+
+class SummaryResult(Summary):
+    window: QueryWindow
+
+
+class TrendResult(Trend):
+    window: QueryWindow
+    service: str
+
+
+class EventsResult(Events):
+    window: QueryWindow
+    service: str
+    limit: int
 
 
 class Comparison(TypedDict):

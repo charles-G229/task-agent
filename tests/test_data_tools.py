@@ -4,7 +4,7 @@ from unittest.mock import patch
 from pydantic import ValidationError
 
 from enterprise_agent.baseline import baseline, windows
-from enterprise_agent.data import DEFAULT_FIXTURE, Fixture, QueryAPI
+from enterprise_agent.data import DEFAULT_FIXTURE, Fixture, QueryAPI, describe_window
 from enterprise_agent.tools import ToolInputError, build_tools
 
 
@@ -55,7 +55,10 @@ class ToolTests(TestCase):
     def setUp(self) -> None:
         self.source = Fixture()
         self.period = windows(self.source.as_of)[1]
-        self.tools = {item.name: item for item in build_tools(self.source, all_tools=True)}
+        self.tools = {
+            item.name: item
+            for item in build_tools(self.source, all_tools=True, as_of=self.source.as_of)
+        }
 
     def test_default_tool_scope(self) -> None:
         self.assertEqual([item.name for item in build_tools(self.source)], ["summarize_services"])
@@ -63,15 +66,27 @@ class ToolTests(TestCase):
     def test_tool_results_match_source(self) -> None:
         self.assertEqual(
             self.tools["summarize_services"].invoke(dict(self.period)),
-            self.source.summarize_services(**self.period),
+            dict(
+                **self.source.summarize_services(**self.period),
+                window=describe_window(**self.period),
+            ),
         )
         self.assertEqual(
             self.tools["service_trend"].invoke(dict(self.period, service="checkout")),
-            self.source.service_trend(**self.period, service="checkout"),
+            dict(
+                **self.source.service_trend(**self.period, service="checkout"),
+                window=describe_window(**self.period),
+                service="checkout",
+            ),
         )
         self.assertEqual(
             self.tools["error_events"].invoke(dict(self.period, service="checkout", limit=1)),
-            self.source.error_events(**self.period, service="checkout", limit=1),
+            dict(
+                **self.source.error_events(**self.period, service="checkout", limit=1),
+                window=describe_window(**self.period),
+                service="checkout",
+                limit=1,
+            ),
         )
 
     def test_schema_rejects_bad_arguments(self) -> None:

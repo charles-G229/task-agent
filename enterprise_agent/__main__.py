@@ -56,7 +56,7 @@ def main() -> int:
             print(json.dumps(baseline(source, as_of), ensure_ascii=False, indent=2))
             return 0
         model = create_model()
-        graph = build_graph(model, build_tools(source, all_tools=args.all_tools))
+        graph = build_graph(model, build_tools(source, all_tools=args.all_tools, as_of=as_of))
         run_graph(
             graph,
             initial_state(args.question, as_of),

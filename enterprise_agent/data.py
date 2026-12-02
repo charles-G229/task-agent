@@ -1,15 +1,24 @@
 import json
 from collections import defaultdict
 from collections.abc import Sequence
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from itertools import groupby
 from os import PathLike
 from pathlib import Path
 from typing import cast
 from urllib.parse import urlencode
-from urllib.request import urlopen
+from urllib.request import ProxyHandler, build_opener
 
-from .contracts import Event, Events, FixtureCase, Metrics, ServiceMetrics, Summary, Trend
+from .contracts import (
+    Event,
+    Events,
+    FixtureCase,
+    Metrics,
+    QueryWindow,
+    ServiceMetrics,
+    Summary,
+    Trend,
+)
 
 HALF_HOUR = 1_800_000
 DEFAULT_FIXTURE = Path(__file__).resolve().parent / "fixtures/window_case.json"
@@ -20,6 +29,16 @@ def timestamp(value: str) -> int:
     if instant.utcoffset() is None:
         raise ValueError("时间必须包含时区")
     return int(instant.timestamp() * 1000)
+
+
+def describe_window(start_ms: int, end_ms: int) -> QueryWindow:
+    zone = timezone(timedelta(hours=8))
+    return dict(
+        start_ms=start_ms,
+        end_ms=end_ms,
+        start_iso=datetime.fromtimestamp(start_ms / 1000, zone).isoformat(),
+        end_iso=datetime.fromtimestamp(end_ms / 1000, zone).isoformat(),
+    )
 
 
 def metrics(events: Sequence[Event]) -> Metrics:
@@ -91,10 +110,11 @@ class QueryAPI:
 
     def __init__(self, base_url: str) -> None:
         self.base = base_url.rstrip("/")
+        self.opener = build_opener(ProxyHandler({}))
 
     def get(self, endpoint: str, **params: int | str) -> object:
         url = f"{self.base}/api/v1/{endpoint}?{urlencode(params)}"
-        with urlopen(url, timeout=12) as response:
+        with self.opener.open(url, timeout=12) as response:
             return json.load(response)
 
     def summarize_services(self, start_ms: int, end_ms: int) -> Summary:

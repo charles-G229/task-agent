@@ -39,6 +39,7 @@ class GraphTests(TestCase):
         model = Mock(spec=BaseChatModel)
         model.bind_tools.return_value = RunnableLambda(respond)
         graph = build_graph(model, build_tools(self.source))
+        self.assertEqual(set(graph.get_graph().nodes), {"__start__", "model", "tools", "__end__"})
         result = graph.invoke(initial_state("检查最近半小时", self.source.as_of))
         self.assertEqual(len(seen), 2)
         self.assertEqual(len(result["messages"]), 5)
