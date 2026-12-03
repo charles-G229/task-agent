@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-04T00:36:50+08:00",
+  "updated_at": "2026-12-04T00:57:19+08:00",
   "source": "docs/PROGRESS.md",
   "goal": {
     "title": "把 Task Agent 的进展看清楚",
@@ -1208,7 +1208,7 @@
     {
       "id": "coordination-queue",
       "title": "COORD-002｜轻量收件与任务队列",
-      "status": "进行中",
+      "status": "待验收",
       "goal": "COORD-002｜轻量收件与任务队列",
       "scope": "P1；当前实施。显式授权队列自动推进、有限重试、依赖阻塞、幂等恢复、持久结果与页面展示；复用Codex heartbeat唤醒和已有执行任务，最小CLI持久适配，不自建复杂调度平台。",
       "acceptance": [
@@ -1224,25 +1224,25 @@
       "conversation_id": "01a23c94-450a-7de3-a58c-e3d7b729987c",
       "dependencies": "DASH-003工程阶段交付已满足；COORD-004并行核对现成Orchestrator适配以支撑调度选择，不阻塞最小记录适配。复杂调度平台仍须试用证据。",
       "location": "执行worktree 6cca，codex/coordination-queue；统筹4bbe；原生heartbeat task-agent",
-      "updated_at": "2026-12-04T00:36:50+08:00",
+      "updated_at": "2026-12-04T00:57:19+08:00",
       "source": "docs/TASKS.md",
       "source_refs": [
         "学习交流交接：01a23c94-9242-7e33-b06f-e2d78e86cb79；2026-12-04用户批准登记，不中断当前执行",
         "学习交流任务01a23c94-9242-7e33-b06f-e2d78e86cb79于2026-12-04转交：落实统筹少做具体执行、统一短交接、短当前状态入口。",
-        "2026-12-04学习入口转交用户明确授权：添加自动推进、结果持久化与页面；失败继续至队列全部可执行项处理结束。"
+        "2026-12-04学习入口转交用户明确授权：添加自动推进、结果持久化与页面；失败继续至队列全部可执行项处理结束。",
+        "docs/deliveries/coordination-native-run.md"
       ],
-      "result": "用户明确授权实际闭环；已派发执行负责人01a23c94-e523-7ef0-9529-ea376f58534e。原生heartbeat task-agent已创建ACTIVE，每5分钟触发当前统筹任务；尚待验证实际闲置唤醒。",
+      "result": "最小队列/结果/第五视图已集成；原生heartbeat于16:51:52Z真实闲置唤醒。A/B/C成功，F两次受控失败，D阻塞零尝试；三项交付归档成功。无可执行项后heartbeat task-agent已PAUSED。",
       "remaining": [
-        "完成CLI/页面和完整验证并集成",
-        "真实自动派发与失败继续/依赖阻塞/重启演示",
-        "运行已授权可执行批次；无可做项停止heartbeat并汇总"
+        "用户核对页面和结果；验收链F失败/D阻塞是预期保留项",
+        "新增授权批次需明确登记并重新启用原生heartbeat；远期路线不自动激活"
       ],
       "engineering": "仅登记，机制未完成验证",
-      "implementation": "实现中",
-      "validation": "待完整实现和真实批次演示",
-      "experience": "本次规则已采用；接续可靠性和上下文效果待观察",
+      "implementation": "已实现并完成实际批次运行",
+      "validation": "118 Python（PG4）/12前端/静态通过；统筹8队列/14HTTP通过；原生唤醒、失败继续、重放拒绝和结果归档实测通过",
+      "experience": "待用户核对执行批次页面与结果",
       "learning": "不涉及新增教学验收",
-      "user_action": "",
+      "user_action": "核对执行批次中的结果、失败详情与待验收交付。",
       "deferred_reason": "",
       "milestone": "项目协作",
       "planning": "近期"
@@ -1264,17 +1264,17 @@
       "conversation_id": "01a23cc5-d100-7f71-83da-859130ef037f",
       "dependencies": "已有短交接规则；调查/增量验证可独立并行，最终队列整合等待COORD-002契约。",
       "location": "worktree 7236；codex/stage-handoff；执行51cd0e1整合46c5e7a",
-      "updated_at": "2026-12-04T00:33:15+08:00",
+      "updated_at": "2026-12-04T00:57:19+08:00",
       "source": "docs/TASKS.md",
       "source_refs": [
         "学习交流交接：01a23c94-9242-7e33-b06f-e2d78e86cb79；2026-12-04用户批准登记，不中断当前执行",
         "学习交流任务01a23c94-9242-7e33-b06f-e2d78e86cb79于2026-12-04转交：落实统筹少做具体执行、统一短交接、短当前状态入口。",
-        "docs/deliveries/stage-handoff.md"
+        "docs/deliveries/stage-handoff.md",
+        "docs/deliveries/coordination-native-run.md"
       ],
-      "result": "六项短模板与真实Codex→ChatGPT→回读闭环通过；单次增量按最新用户决定纠正旧方案。人工去重与草稿冲突检查通过。报告docs/deliveries/stage-handoff.md。",
+      "result": "六项短模板与真实Codex→ChatGPT→回读闭环通过；单次增量按最新用户决定纠正旧方案。人工去重与草稿冲突检查通过。报告docs/deliveries/stage-handoff.md。 已写入coord-deliveries-20261204运行结果，页面可查；用户验收pending。",
       "remaining": [
-        "统筹将交付写入COORD-002运行结果并显示",
-        "用户接续体验与长期减负效果待观察；ChatGPT直读写本地仓库及自动同步未验证"
+        "用户核对本次交付；长期效果及报告所列扩展边界不推断已通过"
       ],
       "engineering": "仅登记，机制未完成验证",
       "implementation": "人工交接与能力核对完成；自动同步未实现",
@@ -1304,17 +1304,17 @@
       "conversation_id": "01a23c94-450a-7de3-a58c-e3d7b729987c",
       "dependencies": "COORD-002轻量登记与接续约定；领取时核对安装、模型接入、认证和环境条件。COORD-003无技术前置关系，暂按既有优先顺序安排。本试用结论是自建自动调度器或全面实现enqueue/claim/submit候选设计的前置证据。",
       "location": "子代理orchestrator_fit；/tmp/coord004-evidence；最终报告docs/deliveries/orchestrator-trial.md",
-      "updated_at": "2026-12-04T00:36:50+08:00",
+      "updated_at": "2026-12-04T00:57:19+08:00",
       "source": "docs/TASKS.md",
       "source_refs": [
         "学习交流任务01a23c94-9242-7e33-b06f-e2d78e86cb79于2026-12-04转交用户明确授权：添加一次Agent Orchestrator小范围试用到任务列表，交给统筹",
         "https://github.com/OrchestratorInc/agent-orchestrator",
-        "docs/deliveries/orchestrator-trial.md"
+        "docs/deliveries/orchestrator-trial.md",
+        "docs/deliveries/coordination-native-run.md"
       ],
-      "result": "建议部分复用会话、隔离、持久记录与恢复；本批采用轻量队列+Codex heartbeat。失败记录保留，所有试用Agent/daemon已停止，未留周期自动化。成本金额未知。",
+      "result": "建议部分复用会话、隔离、持久记录与恢复；本批采用轻量队列+Codex heartbeat。失败记录保留，所有试用Agent/daemon已停止，未留周期自动化。成本金额未知。 已写入coord-deliveries-20261204运行结果，页面可查；用户验收pending。",
       "remaining": [
-        "结果归档进运行批次及页面",
-        "扩大Orchestrator复用前另验证原生依赖接口/网络故障幂等；本轮不扩张"
+        "用户核对本次交付；长期效果及报告所列扩展边界不推断已通过"
       ],
       "engineering": "仅登记，工具能力与环境适配未验证",
       "implementation": "固定v0.15.9隔离真实三任务试用完成",

@@ -6,19 +6,19 @@
 
 本节由统筹从 `project/records.json` 任务卡维护导航摘要，完整字段与证据以对应任务卡为准，不另建队列事实源。
 
-- 当前执行：COORD-002自动推进/持久结果/页面，由执行任务01a23c94-e523-7ef0-9529-ea376f58534e（6cca，codex/coordination-queue）实现和完整验证；统筹负责调度、抽查与集成。COORD-004由适配子任务并行核对，不声明四场景已通过。
-- 并行：COORD-003独立任务01a23cc5-d100-7f71-83da-859130ef037f（7236）已交付人工双端往返/增量冲突验证，统筹整合46c5e7a；待写入队列结果和用户体验。与A不共享写入文件。COORD-004子代理/root/orchestrator_fit在/tmp与18766调查和小任务实测。统筹最终整合。仅处理这三项明确授权范围，不激活远期/候选/暂缓项。
-- 待用户核对：DASH-003深色/内容、TUI体验及学习验收，不由自动执行代替。
-- 唤醒：原生heartbeat `task-agent` ACTIVE，每5分钟触发当前统筹任务；用automation_update查看/暂停。创建成功不等于闲置唤醒已实测。无运行项且无可执行项时暂停，并报告失败/阻塞/待验收，不空转。
-- 最新决定：用户明确要求实际闭环及失败继续；单并发、最多2次尝试、失败依赖阻塞、先持久记录后派发，重启先核对外部运行。详细实现与测试由负责人完成，统筹按缺口检查。COORD-004支撑现成调度选择；复杂调度平台仍需试用证据。
-- 待处理：最小CLI持久适配与页面待交付；实际工具派发/自动继续/失败/重启幂等/停止批次须演示。运行结果拟使用独立runs/coordination/state.json，不把路线图当授权队列。
-- 最近交接：本轮执行任务短方案；已完成规则见[上下文减负阶段交付](deliveries/coordination-context.md)。新交付将记录docs/deliveries/coordination-queue.md。
+- 当前执行：本批次无运行/可执行待办。COORD-002/003/004工程交付及结果归档完成，均待用户核对；不自动激活远期/候选/暂缓项。
+- 实际负责人：COORD-002为01a23c94-e523-7ef0-9529-ea376f58534e（6cca）；COORD-003为01a23cc5-d100-7f71-83da-859130ef037f（7236）；COORD-004为子代理orchestrator_fit（隔离/tmp）。统筹最终整合。
+- 运行结果：main/runs/coordination/state.json；native-20261204为A/B/C成功、F失败2次、D阻塞0次；coord-deliveries-20261204三项归档成功且用户验收pending。运行记录与路线图分离。
+- 唤醒：原生heartbeat task-agent在2026-12-03T16:51:52.336Z实际唤醒并接续A→B；可执行项耗尽后已PAUSED。新授权批次需重新启用，不能称文件会自行唤醒。
+- 最新决定：独立负责人并行交付；同一有副作用的验收批次单并发，最多2次尝试，失败继续独立项；证据不确定不盲重试。Orchestrator部分复用，依赖与验收仍由外部协调，不扩大自建平台。
+- 待用户核对：执行批次页和三项交付、DASH-003深色/内容、既有TUI体验及学习验收。预期失败/阻塞不会被标成功。
+- 最近交接：[真实原生运行](deliveries/coordination-native-run.md)、[实现与测试](deliveries/coordination-queue.md)、[双端交接](deliveries/stage-handoff.md)、[Orchestrator试用](deliveries/orchestrator-trial.md)。主页面http://127.0.0.1:8766。
 
 本轮用户授权的三点归并COORD-002/003，未新增重复任务。记录收到后才回执；工具消息发送成功不等于对方持久登记。既有需求范围保留，长期历史见下文及PROGRESS，按缺口阅读。
 
 ## 当前目标
 
-完成 WORKFLOW.md「可视化页面第一版」：本地网页浏览当前目标、任务进度、每日记录、对话分工和成果文档，支持筛选、搜索与详情，展示记录时间和来源。刷新及重启后可读取持久记录。自动 Agent 编排留待后续。
+完成 WORKFLOW.md「可视化页面第一版」：本地网页浏览当前目标、任务进度、每日记录、对话分工和成果文档，支持筛选、搜索与详情，展示记录时间和来源。刷新及重启后可读取持久记录。已追加显式授权协作批次的原生自动推进与结果展示；复杂调度平台不在当前范围。
 
 ## 职责入口
 
@@ -131,15 +131,6 @@
 
 统筹主服务浏览器复核：默认深色，后续筛选17项按V0.2/V0.3归组，学习14条可达；已检查RAG抽屉课程范围、学习接续与独立实现状态。新增COORD-004后总任务36项；登记本身不构成工具适配或试用通过。
 
-## 自动接续检查点（原生批次运行中）
+## 本批次接续与停止记录
 
-已集成main 1c921c4，主服务8766已重启。执行完整118 Python/12前端；统筹8队列/14 HTTP检查通过（初次socket受限，提升后通过；项目用unittest而非pytest）。B交付51cd0e1整合46c5e7a，C最终报告已入docs/deliveries/orchestrator-trial.md，脱敏证据main/runs/coord004。
-
-- heartbeat task-agent ACTIVE，每5分钟。下一回合区分真实触发来源：仅执行任务消息不算heartbeat通过。用户不需发消息。
-- **真实运行事实源**：`/home/charles/project/task-agent/runs/coordination/state.json`。批次`native-20261204`；workspace `/home/charles/.codex/worktrees/7236/task-agent/runs/native-coordination`。
-- A已claim/bind/派发：attempt `3ff53b7d-4719-4cde-ba93-9a09fb391fed`；executor `01a23cc5-d100-7f71-83da-859130ef037f`。执行方被要求只完成最终回复，不主动消息唤醒。**不要重复派发A**。结果文件workspace下`result-<attempt>.json`。
-- 接续：先wait_threads(timeout0)核对executor已结束，检查result和产物/日志；语义核对后用main `.venv/bin/python -m task_agent.coordination --state runs/coordination/state.json submit --attempt UUID --result FILE`。无结果且仍运行就等，不盲recover。
-- 然后claim同批次，request-id用`native-20261204-claim-N`（N按已用领取ID递增），owner为统筹ID。dispatch_allowed=true才bind同executor并send_message。按任务A/B/F/D/C依赖自动选择；F仅真实Python退出7，最多2次，不修复；D预期阻塞；C独立继续。成功产物outputs/<ID>.txt精确NATIVE_<ID>_OK加LF，用排他创建。检查名native-output-check，日志evidence/<attempt>.log，结果result-<attempt>.json。已完成产物不能重写。
-- CLI新进程每步本身覆盖进程重启读取；最终重放领取请求确认dispatch_allowed=false、三个成功产物各一次且F两次、D零尝试。保存汇总到main/runs/coordination/native-verification.json。UI抽查5项及F两次失败。
-- 原生批次结束后处理`coord-deliveries-20261204`已授权归档批次（manifest main/runs/delivery-manifest.json）：领取→核对对应docs/deliveries报告和证据→生成workspace outputs/COORD-00N.md副本/evidence检查日志及result→submit。该批只记录此时实际交付核对，不伪造历史实现时间。C报告部分复用限制、B人工同步边界、A原生唤醒实测必须原样保留，用户验收pending。
-- 所有可执行项耗尽且无运行项后暂停heartbeat task-agent（automation_update，保留prompt/rrule等字段），保存停止证据与成功/预期失败/阻塞/待用户验收汇总，更新总记录并最终交付。不要激活其他路线图任务。
+本批次已收尾，heartbeat task-agent已PAUSED。真实结果以main/runs/coordination/state.json为准，汇总main/runs/coordination/native-verification.json、stop-verification.json；原生派发的独立执行产物已复制备份到main/runs/coordination/native-evidence，保留原workspace引用与hash不改历史。接续时先核对状态，不重派已完成项。完整记录见docs/deliveries/coordination-native-run.md。

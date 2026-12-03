@@ -156,3 +156,11 @@
 
 - [Codex 项目与任务组织](https://learn.chatgpt.com/docs/projects)
 - [Codex Subagent](https://learn.chatgpt.com/docs/agent-configuration/subagents)
+
+## 2026-12-04 实际并行与自动接续
+
+本次用户授权独立执行任务与Subagent：统筹把实现、详细测试/审查/浏览器验证交COORD-002负责人，双端交接交独立COORD-003任务，Orchestrator隔离试用交COORD-004子代理；不同worktree/临时目录并行，统筹单写总记录并整合。无需增加第二统筹层。
+
+自动执行只消费显式授权manifest，不将records路线图待开始等同授权。最小CLI负责锁、请求/尝试、依赖、有限重试和结果；原生Codex heartbeat负责闲置唤醒，原生任务工具负责派发。当前实现全局单运行，不能称任意批次已经支持并发调度；实施交付的并行与队列运行并发分别记录。未知副作用恢复为blocked，不能承诺任意外部副作用exactly-once。
+
+每次交付先核对实际证据再submit，用户验收独立。完成/全剩阻塞且无运行项时暂停临时heartbeat并总结；新增批次重新核对授权和依赖并显式启用。真实运行及停止证据见coordination-native-run交付，压缩频率和长期体验效果仍待观察。
