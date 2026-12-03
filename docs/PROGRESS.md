@@ -2,6 +2,14 @@
 
 更新于 2026-12-03。
 
+## 2026-12-03 项目统筹入口初始化
+
+统筹已在独立 worktree `/home/charles/.codex/worktrees/4bbe/task-agent` 读取协作与工程背景。主仓库 `/home/charles/project/task-agent` 与当前 worktree 的 HEAD 均为 dcfb719，初始工作区干净；协作分工和可视化第一版范围已由 WORKFLOW.md 确认。
+
+新增 [任务与交接记录](TASKS.md)，集中记录职责、初始化结果、可视化任务卡，以及代码验证、用户体验和学习理解的独立验收状态。三个入口正式交接已收到并登记到 TASKS.md：学习交流已初始化等待用户问题，可视化执行已开始版本化 JSON 记录、页面读取与来源边界验证，前端由执行负责人在独立子任务推进。统筹使用 wait_threads 核对执行任务为 active；当前状态为进行中，完成验证、页面访问、主仓库集成和用户体验验收待交付。页面代码由执行任务负责，统筹核对阶段结果与最终交付。
+
+本轮仅初始化文档，既有 96 项 Python、5 项前端测试与真实 TUI 验证引用下文历史记录，未重新执行。新增记录当前仅在统筹 worktree，主仓库整合待后续交接。
+
 ## 当前正式基线与最近同步
 
 00 的最新用户确认是“可以，没有，锁定方案，更新三份内容”。项目目标已锁定为 General-purpose Task Agent，首个完整 MVP 综合文档、数据与外部信息生成含图表和来源引用的研究分析报告。技术路线为 Python、LangGraph、ChatDeepSeek，按 CLI、FastAPI、Web 演进。
