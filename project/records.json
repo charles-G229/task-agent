@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-04T00:30:19+08:00",
+  "updated_at": "2026-12-04T00:33:15+08:00",
   "source": "docs/PROGRESS.md",
   "goal": {
     "title": "把 Task Agent 的进展看清楚",
@@ -1208,9 +1208,9 @@
     {
       "id": "coordination-queue",
       "title": "COORD-002｜轻量收件与任务队列",
-      "status": "待开始",
+      "status": "进行中",
       "goal": "COORD-002｜轻量收件与任务队列",
-      "scope": "P1；待领取第1项。轻量持久收件、稳定ID、优先级、依赖、归并、阻塞解除条件、交付证据与接续恢复，不自建调度平台。",
+      "scope": "P1；待领取第1项。轻量持久收件、稳定ID、优先级、依赖、归并、阻塞解除条件、交付证据与接续恢复，不自建调度平台。 已归并用户授权的上下文减负规则，当前只落实文档与人工流程。",
       "acceptance": [
         "新需求持久登记后回执ID与排队关系",
         "明确当前执行项；阶段边界按优先级领取，非严格FIFO",
@@ -1221,31 +1221,33 @@
       "conversation_id": "01a23c94-450a-7de3-a58c-e3d7b729987c",
       "dependencies": "当前DASH-003交付到阶段边界；可先完成轻量规则，自建自动调度器及全面enqueue/claim/submit实现须先取得COORD-004试用证据。",
       "location": "统筹worktree 4bbe；接续从docs/TASKS.md与project/records.json读取",
-      "updated_at": "2026-12-04T00:25:23+08:00",
+      "updated_at": "2026-12-04T00:33:15+08:00",
       "source": "docs/TASKS.md",
       "source_refs": [
-        "学习交流交接：01a23c94-9242-7e33-b06f-e2d78e86cb79；2026-12-04用户批准登记，不中断当前执行"
+        "学习交流交接：01a23c94-9242-7e33-b06f-e2d78e86cb79；2026-12-04用户批准登记，不中断当前执行",
+        "学习交流任务01a23c94-9242-7e33-b06f-e2d78e86cb79于2026-12-04转交：落实统筹少做具体执行、统一短交接、短当前状态入口。"
       ],
-      "result": "已持久登记，排在DASH-003之后；待领取顺序1。收到新消息不代表严格FIFO或已自动执行。",
+      "result": "阶段落实：AGENTS/WORKFLOW已记录职责和六项短交接；TASKS顶部复用现有事实源作短状态导航；本轮按短格式交付。详见docs/deliveries/coordination-context.md。",
       "remaining": [
-        "阶段边界领取后实施并验证验收条件"
+        "后续真实收件/归并/阻塞/阶段领取与压缩接续场景检验",
+        "自建自动调度器决策等待COORD-004试用证据"
       ],
       "engineering": "仅登记，机制未完成验证",
-      "implementation": "待开始",
-      "validation": "未执行",
-      "experience": "用户已批准登记；机制体验未验收",
+      "implementation": "文档和人工规则已落盘；完整任务未完成",
+      "validation": "记录结构与文档差异检查；流程持续效果未验证",
+      "experience": "本次规则已采用；接续可靠性和上下文效果待观察",
       "learning": "不涉及新增教学验收",
       "user_action": "",
-      "deferred_reason": "当前DASH-003优先，依赖满足后领取。",
+      "deferred_reason": "",
       "milestone": "项目协作",
       "planning": "近期"
     },
     {
       "id": "stage-handoff",
       "title": "COORD-003｜统一记录与双端阶段交接",
-      "status": "待开始",
+      "status": "进行中",
       "goal": "COORD-003｜统一记录与双端阶段交接",
-      "scope": "P1；待领取第2项。仓库为统一基准，以变化/依据/待办/来源阶段摘要同步；先手动格式，再核实接口权限。",
+      "scope": "P1；待领取第2项。仓库为统一基准，以变化/依据/待办/来源阶段摘要同步；先手动格式，再核实接口权限。 已归并用户授权的上下文减负规则，当前只落实文档与人工流程。",
       "acceptance": [
         "双方阶段摘要经统筹核对落库",
         "另一侧接续能只读新增变化",
@@ -1257,22 +1259,24 @@
       "conversation_id": "01a23c94-450a-7de3-a58c-e3d7b729987c",
       "dependencies": "COORD-002队列约定；当前DASH-003阶段交付",
       "location": "统筹worktree 4bbe；接续从docs/TASKS.md与project/records.json读取",
-      "updated_at": "2026-12-04T00:25:23+08:00",
+      "updated_at": "2026-12-04T00:33:15+08:00",
       "source": "docs/TASKS.md",
       "source_refs": [
-        "学习交流交接：01a23c94-9242-7e33-b06f-e2d78e86cb79；2026-12-04用户批准登记，不中断当前执行"
+        "学习交流交接：01a23c94-9242-7e33-b06f-e2d78e86cb79；2026-12-04用户批准登记，不中断当前执行",
+        "学习交流任务01a23c94-9242-7e33-b06f-e2d78e86cb79于2026-12-04转交：落实统筹少做具体执行、统一短交接、短当前状态入口。"
       ],
-      "result": "已持久登记，排在DASH-003之后；待领取顺序2。收到新消息不代表严格FIFO或已自动执行。",
+      "result": "阶段落实：AGENTS/WORKFLOW已记录职责和六项短交接；TASKS顶部复用现有事实源作短状态导航；本轮按短格式交付。详见docs/deliveries/coordination-context.md。",
       "remaining": [
-        "阶段边界领取后实施并验证验收条件"
+        "继续验证双端增量接续与冲突处理",
+        "核实实际接口与权限后决定自动同步范围；不承诺未经验证的写入能力"
       ],
       "engineering": "仅登记，机制未完成验证",
-      "implementation": "待开始",
-      "validation": "未执行",
-      "experience": "用户已批准登记；机制体验未验收",
+      "implementation": "文档和人工规则已落盘；完整任务未完成",
+      "validation": "记录结构与文档差异检查；流程持续效果未验证",
+      "experience": "本次规则已采用；接续可靠性和上下文效果待观察",
       "learning": "不涉及新增教学验收",
       "user_action": "",
-      "deferred_reason": "当前DASH-003优先，依赖满足后领取。",
+      "deferred_reason": "",
       "milestone": "项目协作",
       "planning": "近期"
     },

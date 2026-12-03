@@ -2,18 +2,18 @@
 
 更新于 2026-12-04。由项目统筹维护；状态和验收定义见 [WORKFLOW.md](WORKFLOW.md)。本文件承载任务卡，project/records.json 为页面展示摘要，由统筹同步维护。DASH-001 对应稳定页面 ID dashboard-v1，COORD-001 对应 collaboration。
 
-## 当前执行与新增需求收件（2026-12-04）
+## 当前状态入口（2026-12-04）
 
-当前交付：DASH-003 / dashboard-completeness 已完成实现与整合，待用户体验；COORD-002/003/004已入队未领取，本轮未实施。下次统筹推进从COORD-002开始，并核对依赖与用户新反馈。
+本节由统筹从 `project/records.json` 任务卡维护导航摘要，完整字段与证据以对应任务卡为准，不另建队列事实源。
 
-轻量队列暂复用 project/records.json 的任务卡作为唯一字段记录：scope记录优先级与待领取顺序，dependencies记录依赖，status沿用五状态，result记录入队回执，source_refs记录请求来源。此处仅为入口索引，不另造一份独立队列文件。待领取顺序由依赖与优先级决定，不承诺严格FIFO。
+- 当前执行：COORD-002 / coordination-queue、COORD-003 / stage-handoff，进行中；本阶段已落实上下文减负文档与人工交接规则，完整范围尚未完成。负责人项目统筹。
+- 待领取：COORD-004 / orchestrator-trial，P1；在COORD-002轻量约定后安排，暂保留COORD-003优先。与COORD-003无技术前置关系；安装、模型与认证适配在领取时核对。未安装、未试用。
+- 待用户核对：DASH-003 / dashboard-completeness 深色和完整路线；TUI体验等产品待办仍见相应任务卡。
+- 最新决定：详细执行与完整验证由执行负责人承担，统筹按缺口抽查；六项短交接；接续先读本节及相关任务卡。自建自动调度器/全面enqueue、claim、submit实现须先取得COORD-004试用证据。优先级与依赖决定领取，不承诺严格FIFO。
+- 待处理问题：COORD-002实际归并/阻塞/接续场景、COORD-003双端增量与接口权限尚待验证；减负效果尚待观察，不更改压缩参数。
+- 最近交接：[上下文减负阶段交付](deliveries/coordination-context.md)；DASH-003历史验证见[路线交付](deliveries/dashboard-roadmap.md)。规则见WORKFLOW「上下文减负与短交接」。
 
-- COORD-002 / coordination-queue：P1，当前交付后的第1项；轻量收件与任务队列。负责人项目统筹，依赖DASH-003阶段交付。
-- COORD-003 / stage-handoff：P1，第2项；仓库统一记录与双端阶段摘要，依赖COORD-002。先跑通变化/依据/待办/来源格式，再核实接口与权限，自动同步范围待验证。
-
-- COORD-004 / orchestrator-trial：P1，第3项，COORD-002之后；Agent Orchestrator独立目录小范围试用。与COORD-003无技术依赖，暂保留其第2项。试用结论是自建自动调度器的前置证据；本轮仅登记，未安装或试用。四场景与交付要求见records任务卡。
-
-三项均已入队、待开始。完整范围与验收在相同ID的records任务卡。来源为学习交流任务2026-12-04主动交接，用户明确“先登记，不中断当前工作”。本次回执只证明持久接收，不宣称运行中消息必达或工具发送成功即已入队。压缩或接续后先读本节及当前交付和三项排队任务卡，再决定阶段领取。
+本轮用户授权的三点归并COORD-002/003，未新增重复任务。记录收到后才回执；工具消息发送成功不等于对方持久登记。既有需求范围保留，长期历史见下文及PROGRESS，按缺口阅读。
 
 ## 当前目标
 
