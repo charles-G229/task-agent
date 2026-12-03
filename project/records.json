@@ -174,14 +174,14 @@
       "date": "2026-12-03",
       "category": "开发",
       "title": "本地看板完成实现与验证",
-      "summary": "本次 Python 102 项、TUI 5 项通过，页面可本地访问；用户体验与统筹集成待验收。",
+      "summary": "本次 Python 102 项、TUI 5 项通过，页面可本地访问；此为执行交付时记录，后续集成见当日集成记录。",
       "source": "docs/deliveries/dashboard-v1.md"
     },
     {
       "date": "2026-12-03",
       "category": "验证",
       "title": "TUI 与默认入口已有历史验收",
-      "summary": "PROGRESS 最新完整基线为 Python 96 项通过（含 PostgreSQL 4 项）、TypeScript 5 项通过。真实 TUI 完成报告、多轮与恢复验证。",
+      "summary": "看板实施前的历史基线为 Python 96 项通过（含 PostgreSQL 4 项）、TypeScript 5 项通过。真实 TUI 完成报告、多轮与恢复验证。",
       "source": "docs/PROGRESS.md"
     },
     {
@@ -238,7 +238,7 @@
       "id": "01a23c94-e523-7ef0-9529-ea376f58534e",
       "status": "主仓库已集成，待用户体验验收",
       "checked_at": "2026-12-03T23:53:25+08:00",
-      "summary": "位置 /home/charles/.codex/worktrees/6cca/task-agent；实现与自动化、浏览器验证完成，待用户体验与统筹整合。 统筹已完成集成与主仓库回归核对，使用 8766 主仓库页面。",
+      "summary": "位置 /home/charles/.codex/worktrees/6cca/task-agent；实现与自动化、浏览器验证完成。 统筹已完成集成与主仓库回归核对，使用 8766 主仓库页面。",
       "source": "docs/TASKS.md"
     },
     {
