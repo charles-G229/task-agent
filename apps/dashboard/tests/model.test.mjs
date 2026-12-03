@@ -108,7 +108,7 @@ test('队列汇总分别保留工程状态、用户验收与尝试数', async ()
   assert.equal(summary.counts.blocked, 1);
   assert.equal(summary.counts.cancelled, 1);
   assert.deepEqual(summary.running.map(task => task.id), ['three']);
-  assert.deepEqual(summary.pendingReview.map(task => task.id), ['one', 'three']);
+  assert.deepEqual(summary.pendingReview.map(task => task.id), ['one']);
   assert.deepEqual(summary.rejected.map(task => task.id), ['four']);
   assert.equal(summary.attempts, 5);
   assert.equal(batch.tasks[0].status, 'succeeded');

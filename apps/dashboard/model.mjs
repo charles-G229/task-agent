@@ -74,7 +74,7 @@ export function batchSummary(batch) {
   return {
     counts,
     running: batch.tasks.filter(task => task.status === "running"),
-    pendingReview: batch.tasks.filter(task => task.requires_review && task.user_acceptance === "pending"),
+    pendingReview: batch.tasks.filter(task => task.status === "succeeded" && task.requires_review && task.user_acceptance === "pending"),
     rejected: batch.tasks.filter(task => task.user_acceptance === "rejected"),
     attempts: batch.tasks.reduce((total, task) => total + task.attempts.length, 0),
   };
