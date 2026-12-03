@@ -1,0 +1,307 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-03T23:50:01+08:00",
+  "source": "docs/PROGRESS.md",
+  "goal": {
+    "title": "把 Task Agent 的进展看清楚",
+    "summary": "当前优先交付本地项目看板；主产品继续围绕 V0.1 基础 Harness，读取 CSV 与说明、保存有来源的报告，并支持连续对话和重启接续。",
+    "milestone": "V0.1 · 基础 Harness",
+    "criteria": [
+      "文件报告可核对输入与来源",
+      "多轮、重启恢复及会话隔离可验证",
+      "工程验证与用户理解分别记录"
+    ],
+    "next_steps": [
+      "用户核对本地看板与初始记录，完成使用验收",
+      "由统筹核对交付并将页面成果整合回主项目",
+      "收尾原报告修订和用户终端体验；再安排 03 暂停恢复实验"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "dashboard-v1",
+      "title": "本地项目可视化第一版",
+      "status": "待验收",
+      "goal": "打开页面即可知道当前目标、进度与下一步",
+      "scope": "本地网页、记录接口、项目记录",
+      "acceptance": [
+        "目标、任务、每日记录、分工与文档可查看",
+        "搜索筛选与详情可用，来源可追溯",
+        "记录更新后刷新及服务重启仍可读取"
+      ],
+      "owner": "助手实现与验证；用户体验和学习验收",
+      "conversation_id": "01a23c94-e523-7ef0-9529-ea376f58534e",
+      "dependencies": "无新增依赖",
+      "location": "/home/charles/.codex/worktrees/6cca/task-agent · codex/project-dashboard；apps/dashboard/ 与 src/task_agent/dashboard.py",
+      "updated_at": "2026-12-03T23:50:01+08:00",
+      "source": "docs/deliveries/dashboard-v1.md",
+      "result": "只读看板与版本化 JSON 已实现。102 项 Python（含 4 项 PostgreSQL、6 项看板测试）和 5 项 TUI 协议测试通过。搜索、筛选、详情、来源、刷新、错误和空状态已通过浏览器核对。",
+      "remaining": [
+        "用户核对中文页面与初始记录",
+        "统筹集成回主项目并同步总记录"
+      ],
+      "engineering": "2026-12-03：自动化与浏览器检查通过；见交付摘要",
+      "learning": "使用体验待用户验收"
+    },
+    {
+      "id": "workspace",
+      "title": "Workspace 与通用文件工具",
+      "status": "已完成",
+      "goal": "读取 CSV 与说明，保存有来源的报告",
+      "scope": "V0.1",
+      "acceptance": [
+        "路径越界被拒绝，受限读取和搜索正常",
+        "报告保存到 outputs/ 且可定位"
+      ],
+      "owner": "助手实现与验证；用户体验和学习验收",
+      "conversation_id": null,
+      "dependencies": "无新增依赖",
+      "location": "src/task_agent/；apps/tui/",
+      "updated_at": "2026-12-03T23:46:24+08:00",
+      "source": "docs/PROGRESS.md",
+      "result": "2026-12-02 完成四个文件工具与 40 项自动化回归；2026-12-03 真实 TUI 生成报告。",
+      "remaining": [
+        "模型报告字段语义待按独立任务继续核对"
+      ],
+      "engineering": "历史验证：2026-12-02 自动化通过；2026-12-03 真实文件任务通过",
+      "learning": "工具与 Workspace 继续随 06 学习"
+    },
+    {
+      "id": "tui-checkpoint",
+      "title": "TUI、多轮与 PostgreSQL 恢复",
+      "status": "待验收",
+      "goal": "正常终端入口可持续对话、重启恢复并隔离会话",
+      "scope": "V0.1",
+      "acceptance": [
+        "连续追问、重启接续与新会话隔离",
+        "工具错误可反馈，用户终端可正常使用"
+      ],
+      "owner": "助手实现与验证；用户体验和学习验收",
+      "conversation_id": null,
+      "dependencies": "无新增依赖",
+      "location": "src/task_agent/；apps/tui/",
+      "updated_at": "2026-12-03T23:46:24+08:00",
+      "source": "docs/PROGRESS.md",
+      "result": "历史验证：2026-12-03 Python 96 项（含 PostgreSQL 4 项）通过；TypeScript 5 项通过。真实 TUI 已验证多轮修订、重启恢复和会话隔离。",
+      "remaining": [
+        "用户实际终端体验",
+        "真实未完成节点接续专项仍待实验"
+      ],
+      "engineering": "历史工程验证通过（2026-12-03），不是实时运行状态",
+      "learning": "State / Context 理解仍需简短验收"
+    },
+    {
+      "id": "report-fix",
+      "title": "原练习报告字段语义修订",
+      "status": "待开始",
+      "goal": "修正原报告将 quantity=1 误解为销量不完整的问题",
+      "scope": "V0.1",
+      "acceptance": [
+        "原报告明确缺失的是金额和类别",
+        "对照输入核对并保存修订报告"
+      ],
+      "owner": "助手实现与验证；用户体验和学习验收",
+      "conversation_id": null,
+      "dependencies": "无新增依赖",
+      "location": "/tmp/agent-file-task/outputs/report.md（本地记录，不通过网页暴露）",
+      "updated_at": "2026-12-03T23:46:24+08:00",
+      "source": "docs/PROGRESS.md",
+      "result": "独立 TUI 验收报告已纠正未知金额推断；用户原目录报告尚未修订。",
+      "remaining": [
+        "恢复原文件任务会话",
+        "核对 sales_amount / category 缺失与 quantity=1",
+        "保存修订并核对来源"
+      ],
+      "engineering": "原报告修订待执行",
+      "learning": "结合失败案例解释观测值与推断"
+    },
+    {
+      "id": "interrupt",
+      "title": "03：Interrupt / Resume 最小实验",
+      "status": "待开始",
+      "goal": "观察暂停恢复、节点重入及副作用位置",
+      "scope": "03 学习与最小工程实验",
+      "acceptance": [
+        "能沿代码解释暂停恢复",
+        "说明副作用在重入后的处理"
+      ],
+      "owner": "助手实现与验证；用户体验和学习验收",
+      "conversation_id": null,
+      "dependencies": "完成当前优先级任务后由统筹安排",
+      "location": "src/task_agent/；apps/tui/",
+      "updated_at": "2026-12-03T23:46:24+08:00",
+      "source": "docs/PLAN.md",
+      "result": "2026-12-03 用户决定暂缓，当前优先协作工作流和可视化。",
+      "remaining": [
+        "完成最小实验",
+        "解释重入与副作用重复执行",
+        "真实未完成执行接续"
+      ],
+      "engineering": "受控恢复回归已有历史证据，专项实验待安排",
+      "learning": "已开始讲解，理解验收未完成"
+    },
+    {
+      "id": "collaboration",
+      "title": "项目统筹与学习交流入口",
+      "status": "已完成",
+      "goal": "固定职责入口与执行交接形成闭环",
+      "scope": "Codex 项目协作",
+      "acceptance": [
+        "统筹与学习入口可定位",
+        "每次交接有负责人、时间和证据"
+      ],
+      "owner": "助手实现与验证；用户体验和学习验收",
+      "conversation_id": "01a23c94-450a-7de3-a58c-e3d7b729987c",
+      "dependencies": "无新增依赖",
+      "location": "Codex task-agent 项目",
+      "updated_at": "2026-12-03T23:48:11+08:00",
+      "source": "docs/WORKFLOW.md",
+      "result": "原讨论与统筹已确认三个入口均已初始化，名称、ID 与 worktree 已同步。",
+      "remaining": [
+        "按交接流程由统筹维护并同步摘要"
+      ],
+      "engineering": "入口已由原讨论核对并汇报，本页面不查询实时状态",
+      "learning": "按角色使用待体验"
+    }
+  ],
+  "daily": [
+    {
+      "date": "2026-12-03",
+      "category": "开发",
+      "title": "本地看板完成实现与验证",
+      "summary": "本次 Python 102 项、TUI 5 项通过，页面可本地访问；用户体验与统筹集成待验收。",
+      "source": "docs/deliveries/dashboard-v1.md"
+    },
+    {
+      "date": "2026-12-03",
+      "category": "验证",
+      "title": "TUI 与默认入口已有历史验收",
+      "summary": "PROGRESS 最新完整基线为 Python 96 项通过（含 PostgreSQL 4 项）、TypeScript 5 项通过。真实 TUI 完成报告、多轮与恢复验证。",
+      "source": "docs/PROGRESS.md"
+    },
+    {
+      "date": "2026-12-03",
+      "category": "决定",
+      "title": "确认三类对话分工",
+      "summary": "统筹维护总计划，学习交流记录理解，执行任务负责实现与交付。",
+      "source": "docs/WORKFLOW.md"
+    },
+    {
+      "date": "2026-12-03",
+      "category": "待处理",
+      "title": "用户体验与报告核对",
+      "summary": "用户实际终端体验、原练习报告字段修订及学习理解验收仍待完成。",
+      "source": "docs/PROGRESS.md"
+    },
+    {
+      "date": "2026-12-03",
+      "category": "学习",
+      "title": "03 暂停恢复实验暂缓",
+      "summary": "State 到 Context 已讨论；Interrupt / Resume 最小实验及副作用理解验收待安排。",
+      "source": "docs/PLAN.md"
+    },
+    {
+      "date": "2026-12-02",
+      "category": "开发",
+      "title": "Workspace 与文件工具接入",
+      "summary": "四个通用文件工具、路径和输出限制接入，历史 40 项自动化测试通过。",
+      "source": "docs/PROGRESS.md"
+    }
+  ],
+  "conversations": [
+    {
+      "role": "项目统筹",
+      "title": "task-agent｜项目统筹",
+      "id": "01a23c94-450a-7de3-a58c-e3d7b729987c",
+      "status": "已初始化并接手进度与验收（最近汇报）",
+      "checked_at": "2026-12-03T23:48:11+08:00",
+      "summary": "位置 /home/charles/.codex/worktrees/4bbe/task-agent；集中维护 PLAN、PROGRESS、TASKS，并同步页面摘要。",
+      "source": "docs/deliveries/dashboard-v1.md"
+    },
+    {
+      "role": "学习交流",
+      "title": "task-agent｜学习交流",
+      "id": "01a23c94-9242-7e33-b06f-e2d78e86cb79",
+      "status": "已初始化，等待用户讨论（最近汇报）",
+      "checked_at": "2026-12-03T23:48:11+08:00",
+      "summary": "位置 /home/charles/.codex/worktrees/20ab/task-agent；记录理解、疑问与验收。",
+      "source": "docs/deliveries/dashboard-v1.md"
+    },
+    {
+      "role": "执行任务",
+      "title": "task-agent｜项目可视化第一版",
+      "id": "01a23c94-e523-7ef0-9529-ea376f58534e",
+      "status": "待验收（最近一次汇报）",
+      "checked_at": "2026-12-03T23:50:01+08:00",
+      "summary": "位置 /home/charles/.codex/worktrees/6cca/task-agent；实现与自动化、浏览器验证完成，待用户体验与统筹整合。",
+      "source": "docs/deliveries/dashboard-v1.md"
+    },
+    {
+      "role": "原讨论",
+      "title": "规划 Agent 工程学习路径",
+      "id": "01a21343-3707-7653-b5b9-6a4675ea4b45",
+      "status": "已确认范围（非实时状态）",
+      "checked_at": "2026-12-03T23:50:01+08:00",
+      "summary": "已授权本执行任务，并同步统筹和学习入口的实际 ID 与位置。",
+      "source": "docs/deliveries/dashboard-v1.md"
+    }
+  ],
+  "artifacts": [
+    {
+      "title": "总体计划",
+      "path": "docs/PLAN.md",
+      "summary": "V0.1 范围、验收条件与后续路线"
+    },
+    {
+      "title": "真实进度与历史验证",
+      "path": "docs/PROGRESS.md",
+      "summary": "按日期区分实现、自动化、真实体验和待办"
+    },
+    {
+      "title": "开发协作约定",
+      "path": "docs/WORKFLOW.md",
+      "summary": "角色、交接、任务状态与页面范围"
+    },
+    {
+      "title": "看板使用与记录维护",
+      "path": "docs/DASHBOARD.md",
+      "summary": "启动、更新和数据边界"
+    },
+    {
+      "title": "本次交付摘要",
+      "path": "docs/deliveries/dashboard-v1.md",
+      "summary": "实现与验证结果，交给统筹汇总"
+    },
+    {
+      "title": "TUI 使用说明",
+      "path": "docs/TUI.md",
+      "summary": "现有终端入口和验证说明"
+    }
+  ],
+  "learning": [
+    {
+      "title": "01 / 02：LLM 与 Agent Loop",
+      "status": "已有学习基线",
+      "summary": "按具体问题补齐，不以工程通过代替理解验收。",
+      "source": "docs/PLAN.md"
+    },
+    {
+      "title": "03：State 到 Context",
+      "status": "待简短设计验收",
+      "summary": "核对字段用途、更新者、Reducer、读取方及实际模型消息组织。",
+      "source": "docs/PLAN.md"
+    },
+    {
+      "title": "03：Interrupt / Resume",
+      "status": "暂缓，实验待完成",
+      "summary": "观察节点重入与副作用位置，真实未完成执行接续仍待实验。",
+      "source": "docs/PROGRESS.md"
+    },
+    {
+      "title": "04：Prompt / Context / Memory",
+      "status": "下一项待推进",
+      "summary": "最近直接同步为 Message Roles 工程验收，下一项 Prompt Template 与变量注入。",
+      "source": "docs/PLAN.md"
+    }
+  ]
+}

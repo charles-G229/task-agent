@@ -220,3 +220,7 @@ AGENT_TEST_DATABASE_URL="$AGENT_DATABASE_URL" python -m unittest tests.test_post
 ```
 
 后续路径见 [计划](docs/PLAN.md)，完成情况和待验证项见 [进度](docs/PROGRESS.md)，开发约定见 [工程规范](docs/CODING_STANDARDS.md)。
+
+## 本地项目看板
+
+运行 `task-agent-dashboard`（或 `python -m task_agent.dashboard`），打开 http://127.0.0.1:8765 查看目标、任务、每日记录、对话分工和来源文档。看板独立于默认 TUI，无需模型或数据库连接。记录位于 `project/records.json`，维护和边界见 [看板说明](docs/DASHBOARD.md)。

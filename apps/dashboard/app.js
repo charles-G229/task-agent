@@ -24,7 +24,7 @@ function badge(status) { return el("span", `badge ${tones[status] || ""}`, value
 function empty(message) { return el("div", "empty", message); }
 function sourceButton(path, label = "查看来源") {
   if (!path) return el("span", "muted", "来源待核对");
-  const button = el("button", "source-button", `${label} ↗`);
+  const button = el("button", "source-button", label);
   button.type = "button";
   button.title = path;
   button.addEventListener("click", () => openDocument(path));
@@ -117,7 +117,7 @@ function renderTasks() {
     const meta = el("div", "task-meta");
     meta.append(el("span", "", `负责人 · ${value(task.owner)}`), el("span", "", `更新 · ${time(task.updated_at)}`));
     body.append(title, el("p", "", value(task.goal)), meta);
-    card.append(body, el("span", "task-arrow", "›"));
+    card.append(body, el("span", "task-arrow", "详情"));
     card.addEventListener("click", () => openTask(task));
     return card;
   }));
@@ -139,7 +139,7 @@ function renderDaily() {
 function renderCards() {
   $("#conversation-list").replaceChildren(...project.conversations.map((item) => {
     const card = el("article", "card");
-    card.append(el("p", "eyebrow", item.role), el("h3", "", item.title), badge(item.status), el("p", "", item.summary), el("div", "conversation-id", `对话 ID · ${value(item.id, "待配置")}`), el("p", "timestamp", `最近核对 · ${time(item.checked_at)}`));
+    card.append(el("p", "eyebrow", item.role), el("h3", "", item.title), badge(item.status), el("p", "", item.summary), el("div", "conversation-id", `对话 ID · ${value(item.id, "待配置")}`), el("p", "timestamp", `最近核对 · ${time(item.checked_at)}`), sourceButton(item.source));
     return card;
   }));
   $("#learning-list").replaceChildren(...project.learning.map((item) => {

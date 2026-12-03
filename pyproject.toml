@@ -22,6 +22,7 @@ dev = ["ruff==0.17.6", "mypy==2.4.1"]
 
 [project.scripts]
 task-agent = "task_agent.__main__:main"
+task-agent-dashboard = "task_agent.dashboard:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
