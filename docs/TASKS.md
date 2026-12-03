@@ -131,6 +131,15 @@
 
 统筹主服务浏览器复核：默认深色，后续筛选17项按V0.2/V0.3归组，学习14条可达；已检查RAG抽屉课程范围、学习接续与独立实现状态。新增COORD-004后总任务36项；登记本身不构成工具适配或试用通过。
 
-## 自动接续检查点（当前实施阶段）
+## 自动接续检查点（原生批次运行中）
 
-原生heartbeat task-agent已ACTIVE；统筹将结束一次活动回合，验证真实闲置后唤醒（必须记录实际触发来源，执行任务消息唤醒不能算heartbeat证据）。下一次先查A执行交付、B创建结果、C子代理报告/tmp/coord004-fit.md；完成代码集成后按/tmp/task-agent-coordination-acceptance/dispatch-plan.md准备真实派发批次，禁止把CLI内部demo当原生唤醒已通过。无可做项时暂停heartbeat。当前仍有运行项，不得提前停用或声称全部完成。
+已集成main 1c921c4，主服务8766已重启。执行完整118 Python/12前端；统筹8队列/14 HTTP检查通过（初次socket受限，提升后通过；项目用unittest而非pytest）。B交付51cd0e1整合46c5e7a，C最终报告已入docs/deliveries/orchestrator-trial.md，脱敏证据main/runs/coord004。
+
+- heartbeat task-agent ACTIVE，每5分钟。下一回合区分真实触发来源：仅执行任务消息不算heartbeat通过。用户不需发消息。
+- **真实运行事实源**：`/home/charles/project/task-agent/runs/coordination/state.json`。批次`native-20261204`；workspace `/home/charles/.codex/worktrees/7236/task-agent/runs/native-coordination`。
+- A已claim/bind/派发：attempt `3ff53b7d-4719-4cde-ba93-9a09fb391fed`；executor `01a23cc5-d100-7f71-83da-859130ef037f`。执行方被要求只完成最终回复，不主动消息唤醒。**不要重复派发A**。结果文件workspace下`result-<attempt>.json`。
+- 接续：先wait_threads(timeout0)核对executor已结束，检查result和产物/日志；语义核对后用main `.venv/bin/python -m task_agent.coordination --state runs/coordination/state.json submit --attempt UUID --result FILE`。无结果且仍运行就等，不盲recover。
+- 然后claim同批次，request-id用`native-20261204-claim-N`（N按已用领取ID递增），owner为统筹ID。dispatch_allowed=true才bind同executor并send_message。按任务A/B/F/D/C依赖自动选择；F仅真实Python退出7，最多2次，不修复；D预期阻塞；C独立继续。成功产物outputs/<ID>.txt精确NATIVE_<ID>_OK加LF，用排他创建。检查名native-output-check，日志evidence/<attempt>.log，结果result-<attempt>.json。已完成产物不能重写。
+- CLI新进程每步本身覆盖进程重启读取；最终重放领取请求确认dispatch_allowed=false、三个成功产物各一次且F两次、D零尝试。保存汇总到main/runs/coordination/native-verification.json。UI抽查5项及F两次失败。
+- 原生批次结束后处理`coord-deliveries-20261204`已授权归档批次（manifest main/runs/delivery-manifest.json）：领取→核对对应docs/deliveries报告和证据→生成workspace outputs/COORD-00N.md副本/evidence检查日志及result→submit。该批只记录此时实际交付核对，不伪造历史实现时间。C报告部分复用限制、B人工同步边界、A原生唤醒实测必须原样保留，用户验收pending。
+- 所有可执行项耗尽且无运行项后暂停heartbeat task-agent（automation_update，保留prompt/rrule等字段），保存停止证据与成功/预期失败/阻塞/待用户验收汇总，更新总记录并最终交付。不要激活其他路线图任务。
