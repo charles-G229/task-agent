@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-03T23:53:25+08:00",
+  "updated_at": "2026-12-04T00:06:55+08:00",
   "source": "docs/PROGRESS.md",
   "goal": {
     "title": "把 Task Agent 的进展看清楚",
@@ -12,11 +12,39 @@
       "工程验证与用户理解分别记录"
     ],
     "next_steps": [
-      "用户核对本地看板与初始记录，完成使用验收",
-      "收尾原报告修订和用户终端体验；再安排 03 暂停恢复实验"
+      "执行四视图改版并完成自动化与浏览器验证",
+      "统筹集成后由用户核对页面体验与初始内容",
+      "原报告修订、终端体验和 03 学习待后续安排"
     ]
   },
   "tasks": [
+    {
+      "id": "dashboard-redesign",
+      "title": "项目看板四视图改版",
+      "status": "进行中",
+      "goal": "突出产品目标和需要用户参与的事项，减少长页面平铺",
+      "scope": "当前重点、任务、学习路径、活动与成果四视图",
+      "acceptance": [
+        "独立视图导航，首页区分产品目标和看板开发",
+        "保留搜索、筛选、来源、刷新、错误与空状态",
+        "详情支持键盘关闭和焦点恢复，窄屏可用",
+        "工程验证与学习理解分开"
+      ],
+      "owner": "task-agent｜项目可视化第一版（实现）；项目统筹（集成验收）",
+      "conversation_id": "01a23c94-e523-7ef0-9529-ea376f58534e",
+      "dependencies": "已批准设计；主仓库 4a24644",
+      "location": "/home/charles/.codex/worktrees/6cca/task-agent；分支待执行负责人确认",
+      "updated_at": "2026-12-04T00:06:55+08:00",
+      "source": "docs/TASKS.md",
+      "result": "用户已在学习交流批准交互原型，统筹已派发改版。",
+      "remaining": [
+        "实现与相关验证",
+        "统筹核对并整合主仓库",
+        "用户页面体验验收"
+      ],
+      "engineering": "改版尚未验证；首版历史测试不代表改版结果",
+      "learning": "设计已由用户确认，学习理解继续独立追踪"
+    },
     {
       "id": "dashboard-v1",
       "title": "本地项目可视化第一版",
@@ -32,11 +60,11 @@
       "conversation_id": "01a23c94-e523-7ef0-9529-ea376f58534e",
       "dependencies": "无新增依赖",
       "location": "/home/charles/project/task-agent；实现来源 codex/project-dashboard：4492e18、e659e12；集成 f8d2ba1",
-      "updated_at": "2026-12-03T23:53:25+08:00",
+      "updated_at": "2026-12-04T00:06:55+08:00",
       "source": "docs/TASKS.md",
       "result": "只读看板与版本化 JSON 已实现。102 项 Python（含 4 项 PostgreSQL、6 项看板测试）和 5 项 TUI 协议测试通过。搜索、筛选、详情、来源、刷新、错误和空状态已通过浏览器核对。 已整合主仓库并重新 editable 安装，主仓库页面 http://127.0.0.1:8766 可访问。",
       "remaining": [
-        "用户核对中文页面与初始记录"
+        "用户反馈信息过于平铺，体验改进由 dashboard-redesign 承接"
       ],
       "engineering": "交付完整 102 项 Python、5 项前端测试通过；主仓库集成后 6 项看板回归及 Ruff、格式、mypy 通过。",
       "learning": "使用体验待用户验收"
@@ -164,6 +192,13 @@
   ],
   "daily": [
     {
+      "date": "2026-12-04",
+      "category": "决定",
+      "title": "用户批准四视图改版并交统筹执行",
+      "summary": "按当前重点、任务、学习路径、活动与成果重组；已派发执行负责人，改版验证待完成。",
+      "source": "docs/TASKS.md"
+    },
+    {
       "date": "2026-12-03",
       "category": "验证",
       "title": "主仓库集成与入口核对完成",
@@ -227,18 +262,18 @@
       "role": "学习交流",
       "title": "task-agent｜学习交流",
       "id": "01a23c94-9242-7e33-b06f-e2d78e86cb79",
-      "status": "已初始化，等待用户讨论（最近汇报）",
-      "checked_at": "2026-12-03T23:48:11+08:00",
-      "summary": "位置 /home/charles/.codex/worktrees/20ab/task-agent；记录理解、疑问与验收。",
-      "source": "docs/deliveries/dashboard-v1.md"
+      "status": "设计原型已获用户确认并交接",
+      "checked_at": "2026-12-04T00:06:55+08:00",
+      "summary": "完成四视图交互原型与用户讨论，已交统筹安排实现；未改正式代码。",
+      "source": "docs/TASKS.md"
     },
     {
       "role": "执行任务",
       "title": "task-agent｜项目可视化第一版",
       "id": "01a23c94-e523-7ef0-9529-ea376f58534e",
-      "status": "主仓库已集成，待用户体验验收",
-      "checked_at": "2026-12-03T23:53:25+08:00",
-      "summary": "位置 /home/charles/.codex/worktrees/6cca/task-agent；实现与自动化、浏览器验证完成。 统筹已完成集成与主仓库回归核对，使用 8766 主仓库页面。",
+      "status": "四视图改版进行中（已派发）",
+      "checked_at": "2026-12-04T00:06:55+08:00",
+      "summary": "用户已批准设计，继续负责 DASH-002 实现、验证和交付。",
       "source": "docs/TASKS.md"
     },
     {
