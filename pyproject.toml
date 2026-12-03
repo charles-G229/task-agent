@@ -5,11 +5,13 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "enterprise-agent"
 version = "0.1.0"
-description = "LangGraph service triage learning project"
+description = "LangGraph workspace task agent"
 requires-python = ">=3.11"
 dependencies = [
   "httpx==0.29.0",
   "langgraph==1.2.24",
+  "langgraph-checkpoint-postgres==3.2.1",
+  "psycopg[binary]==3.3.9",
   "langchain-core==1.8.5",
   "langchain-deepseek==1.2.1",
   "pydantic==2.14.4",
@@ -23,9 +25,6 @@ enterprise-agent = "enterprise_agent.__main__:main"
 
 [tool.setuptools.packages.find]
 include = ["enterprise_agent*"]
-
-[tool.setuptools.package-data]
-enterprise_agent = ["fixtures/*.json"]
 
 [tool.ruff]
 target-version = "py311"

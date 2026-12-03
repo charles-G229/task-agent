@@ -1,19 +1,21 @@
 import argparse
-import json
 import sys
 from pathlib import Path
+from uuid import uuid4
 
 from langgraph.errors import GraphRecursionError
 
-from .baseline import baseline
 from .config import create_model
-from .contracts import DataSource
-from .data import DEFAULT_FIXTURE, Fixture, QueryAPI, timestamp
 from .graph import build_graph, initial_state
+from .persistence import PersistenceError, open_postgres
 from .runner import run_graph
+from .session import ChatSession, SessionError, run_chat
 from .tools import build_tools
+from .workspace import Workspace, WorkspaceError
 
-DEFAULT_QUESTION = "最近半小时，哪个服务的错误率比前半小时升高了？"
+DEFAULT_QUESTION = (
+    "查看 Workspace 中的 CSV 和说明文件，写一份简短、有来源的报告到 outputs/report.md。"
+)
 
 
 def positive_integer(value: str) -> int:
@@ -23,43 +25,68 @@ def positive_integer(value: str) -> int:
     return number
 
 
+def thread_identifier(value: str) -> str:
+    if not value or len(value) > 128 or any(character.isspace() for character in value):
+        raise argparse.ArgumentTypeError("会话标识需为 1 至 128 个字符，且不含空白")
+    return value
+
+
 def parser() -> argparse.ArgumentParser:
-    result = argparse.ArgumentParser(description="使用 LangGraph 和 DeepSeek 排查服务异常")
-    result.add_argument("--fixture", type=Path, default=DEFAULT_FIXTURE, help="固定数据 JSON")
-    result.add_argument("--api", help="数据平台查询接口的基础 URL")
-    result.add_argument("--as-of", help="参考时间，须包含时区；API 模式必填")
+    result = argparse.ArgumentParser(
+        description="使用 LangGraph 和 DeepSeek 完成 Workspace 文件任务"
+    )
     commands = result.add_subparsers(dest="command", required=True)
-    commands.add_parser("baseline", help="执行固定的双窗口汇总比较")
-    run = commands.add_parser("run", help="通过真实模型运行排查图")
+    run = commands.add_parser("run", help="运行一次文件任务并保存执行记录")
     run.add_argument("question", nargs="?", default=DEFAULT_QUESTION)
-    run.add_argument("--all-tools", action="store_true", help="同时开放趋势与事件工具")
+    run.add_argument("--workspace", type=Path, required=True, help="已存在的任务文件根目录")
     run.add_argument("--recursion-limit", type=positive_integer, default=16)
     run.add_argument("--trace-dir", type=Path, default=Path("runs"))
+    chat = commands.add_parser("chat", help="持续对话，并通过 PostgreSQL 保存会话")
+    chat.add_argument("--workspace", type=Path, required=True, help="已存在的任务文件根目录")
+    selection = chat.add_mutually_exclusive_group()
+    selection.add_argument("--thread-id", type=thread_identifier, help="接续已有会话的标识")
+    selection.add_argument(
+        "--continue",
+        dest="continue_session",
+        action="store_true",
+        help="接续当前 Workspace 最近的会话",
+    )
+    chat.add_argument("--recursion-limit", type=positive_integer, default=16)
+    chat.add_argument("--trace-dir", type=Path, default=Path("runs"))
     return result
 
 
 def main() -> int:
-    cli = parser()
-    args = cli.parse_args()
-    if args.api and not args.as_of:
-        cli.error("--api 模式需要 --as-of，例如 2026-11-25T10:00:00+08:00")
+    args = parser().parse_args()
     try:
-        source: DataSource
-        if args.api:
-            source = QueryAPI(args.api)
-            as_of = timestamp(args.as_of)
-        else:
-            fixture = Fixture(args.fixture)
-            source = fixture
-            as_of = timestamp(args.as_of) if args.as_of else fixture.as_of
-        if args.command == "baseline":
-            print(json.dumps(baseline(source, as_of), ensure_ascii=False, indent=2))
-            return 0
+        workspace = Workspace(args.workspace)
         model = create_model()
-        graph = build_graph(model, build_tools(source, all_tools=args.all_tools, as_of=as_of))
+        if args.command == "chat":
+            with open_postgres() as persistence:
+                thread_id = args.thread_id or str(uuid4())
+                if args.continue_session:
+                    sessions = persistence.list_sessions(workspace.root, 1, 0)
+                    if not sessions:
+                        raise SessionError(
+                            "当前 Workspace 没有历史会话，去掉 --continue 开始新对话"
+                        )
+                    thread_id = sessions[0].thread_id
+                graph = build_graph(model, build_tools(workspace), checkpointer=persistence.saver)
+                session = ChatSession(
+                    graph=graph,
+                    workspace_root=workspace.root,
+                    trace_dir=args.trace_dir,
+                    recursion_limit=args.recursion_limit,
+                    model_name=model.model_name,
+                    thread_id=thread_id,
+                    lock=persistence.lock,
+                    list_sessions=persistence.list_sessions,
+                )
+                return run_chat(session)
+        graph = build_graph(model, build_tools(workspace))
         run_graph(
             graph,
-            initial_state(args.question, as_of),
+            initial_state(args.question, workspace.root),
             args.trace_dir,
             args.recursion_limit,
             model.model_name,
@@ -70,12 +97,23 @@ def main() -> int:
         return 130
     except GraphRecursionError:
         print("已达到图执行步数上限，请检查工具调用记录", file=sys.stderr)
+        if args.command == "chat":
+            print(
+                "重启后通过 /sessions 选择原会话，可输入 /retry 接续或 /new 新建会话",
+                file=sys.stderr,
+            )
         return 2
     except Exception as exc:
         # CLI 边界只显示错误类型，避免第三方异常文本泄露请求或认证信息。
         print(f"运行失败（{type(exc).__name__}）", file=sys.stderr)
-        if isinstance(exc, (ValueError, FileNotFoundError)):
+        if isinstance(exc, (SessionError, PersistenceError, WorkspaceError, FileNotFoundError)) or (
+            args.command == "run" and isinstance(exc, (ValueError, FileNotFoundError))
+        ):
             print(str(exc), file=sys.stderr)
+        if args.command == "chat":
+            print(
+                "重启后通过 /sessions 选择原会话，输入 /state 检查状态，按提示接续", file=sys.stderr
+            )
         return 1
 
 

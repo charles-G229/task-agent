@@ -3,9 +3,9 @@
 - 开发前阅读 `docs/PROGRESS.md`、`docs/PLAN.md` 和 `docs/CODING_STANDARDS.md`。
 - 助手负责常规实现、审查、解释和静态检查。用户负责运行测试、真实模型调用、观察和失败分析。按用户明确授权调整分工。
 - 项目目标为 General-purpose Task Agent，首个 MVP 综合文件、数据与外部信息生成研究分析报告。当前交付范围为 PLAN.md 中的 V0.1。
-- 模型接入使用 ChatDeepSeek，编排与 checkpoint 使用 LangGraph。通用工具、Workspace 和可信脚本随实际任务逐步实现，Skills、RAG、MCP 在 V0.2 接入。
+- 模型接入使用 ChatDeepSeek，编排与 checkpoint 使用 LangGraph。V0.1 推进文件工具、Workspace 和连续对话，持久化采用 PostgreSQL。Sandbox 代码执行、Skills、RAG、MCP 在 V0.2 接入。
 - 原服务排查 Demo 作为学习成果，业务替换前保存 Git 基线，具体模块按源码依赖清理。
-- V0.1 执行范围限定为开发者审核且按固定标识注册的可信脚本，校验参数、实际解析路径、超时和输出限制。模型生成代码的执行按 V0.2 隔离要求验收后开放。
+- 代码执行路线采用执行工具与 Sandbox，具体方案在 V0.2 接入时确定，验收隔离、资源与输出限制、超时清理和产物访问。固定脚本注册表与独立本机执行器的过渡方案已撤出计划。
 - 修改函数补齐参数和返回值类型，保持入口、文档与实现一致。
 - 修改后执行 Ruff 检查、格式检查和 mypy，具体命令见 README。
 - api_key、环境变量中的凭据和 runs 中的执行记录属于本地数据。提交前检查忽略规则及暂存文件。

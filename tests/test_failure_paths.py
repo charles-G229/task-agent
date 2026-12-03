@@ -43,6 +43,8 @@ class FailurePathTests(TestCase):
                 "enterprise-agent",
                 "run",
                 "测试异常处理",
+                "--workspace",
+                directory,
                 "--trace-dir",
                 directory,
                 "--recursion-limit",

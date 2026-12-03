@@ -2,31 +2,24 @@
 
 项目目标为 General-purpose Task Agent，使用 Python、LangGraph 与 DeepSeek，通过通用工具完成任务。首个完整 MVP 综合文档、数据和外部信息生成带图表与引用的研究分析报告。
 
-2026-12-02 已锁定新规划。当前代码仍为服务异常排查技术 Demo，V0.1 的 Workspace、通用文件工具、可信脚本和基础会话待实现。下列命令说明当前可运行代码，新版本范围、迁移安排及验收见 [计划](docs/PLAN.md) 和 [进度](docs/PROGRESS.md)。
+当前已实现 Workspace 文件任务、CLI 连续对话与 PostgreSQL Checkpoint。Agent 能列举、读取、搜索文本文件，将报告保存到 `outputs/`，并按会话标识继续追问。真实数据库跨进程恢复和 DeepSeek 多轮效果待用户验收。Sandbox 代码执行和图表生成安排在 V0.2。旧服务排查 Demo 保存在 Git 标签 `demo-langgraph-baseline`，其后的 `057cb1c` 提交补充了注释。
 
 ## 交付路线
 
-- V0.1 通过 CLI 分析真实 CSV 与说明文件，保存报告和至少一张图表，加入 InMemorySaver 基础会话。
-- V0.2 接入 RAG、MCP、Skills、SQLite、Context 管理、隔离执行和基础 FastAPI，完成综合研究 MVP。
+- V0.1 通过 CLI 读取 CSV 与说明文件、保存有来源的报告，加入 PostgreSQL Checkpoint、多轮会话和跨进程恢复。
+- V0.2 接入 RAG、MCP、Skills、Context 管理、Sandbox 代码执行与计算绘图、基础 FastAPI，完成综合研究 MVP。
 - V0.3 完成异步服务、SSE、数据库、授权、部署及最小 Web，形成求职交付版本。
 
-## 运行当前技术 Demo
+## 安装与模型配置
 
-当前机器已经创建 `.venv` 并安装依赖。在项目目录执行以下命令。
+当前机器已创建 `.venv` 并安装依赖。在项目目录激活环境即可运行。
 
 ```bash
 cd /home/charles/project/enterprise-agent
 source .venv/bin/activate
-python -m unittest discover -v
-python -m enterprise_agent baseline
-python -m enterprise_agent run
 ```
 
-`run` 会调用真实 DeepSeek API，产生 API 用量。默认使用 `deepseek-flash`、关闭 thinking，基础 URL 为 `https://api.deepseek.com`。密钥优先读取 `DEEPSEEK_API_KEY`，随后读取项目根目录 `api_key`。
-
-项目内 DeepSeek 请求固定直连，同步与异步 HTTP 客户端均设置 `trust_env=False`。数据平台查询通过 `ProxyHandler({})` 使用直连。该配置随代码持久化，在新终端中直接使用普通启动命令即可。
-
-默认数据来自包内 `fixtures/window_case.json`，参考时间取案例中的固定时间。换电脑时可按下列方式安装，随后设置自己的密钥。
+换电脑时按下列方式安装，再设置自己的 API 密钥。
 
 ```bash
 python3 -m venv .venv
@@ -35,62 +28,151 @@ python -m pip install -r requirements.lock
 python -m pip install -e '.[dev]'
 ```
 
-## 当前 Demo 的验证结果
+`run` 和 `chat` 中提交的问题调用真实 DeepSeek API，会产生 API 用量。默认使用 `deepseek-flash`、关闭 thinking，基础 URL 为 `https://api.deepseek.com`。密钥优先读取 `DEEPSEEK_API_KEY`，随后读取项目根目录 `api_key`。同步与异步 HTTP 客户端均设置 `trust_env=False`，模型请求固定直连。
 
-默认只开放 `summarize_services`。模型自行选择查询窗口并调用工具。核对 checkout 从 4 次请求、25% 错误率变为 2 次请求、50%，inventory 两个窗口无请求。
+## 准备任务目录并运行
 
-程序会在系统提示中给出最近半小时与前半小时的精确窗口。正常运行入口将参考时间绑定到工具，超过该时间的查询会返回参数错误。三个工具的结果均携带 window，包含原始毫秒值和 UTC+08:00 时间，统计数据与查询范围一并返回。
-
-每次运行会打印执行记录路径。`runs/*.jsonl` 的每一行是一条完整记录，按 `start → node → end` 排列。节点中的消息保留 `tool_calls`、`tool_call_id`、`usage_metadata` 和 `response_metadata`，可以对照观察模型请求工具、工具反馈和最终回答。起始 system 消息也会保存。
-
-终端当前按节点完成输出进度。图通过 `add_messages` 累积消息，同一次运行的后续模型调用接收全部历史。`--recursion-limit` 默认 16，限制图的 superstep 数量，模型节点和工具节点分别推进图执行。
-
-## 运行后分析日志
-
-激活项目虚拟环境后，使用独立脚本转换指定的历史记录。
+为任务准备一个独立目录，将允许 Agent 读取的 CSV 和配套说明放入 `inputs/`。本机已准备人工练习数据，包含 12 条销售记录、3 个产品和字段说明。换电脑时需自行准备输入文件。
 
 ```bash
-python scripts/trace_to_markdown.py runs/20261201T123514Z-8fd1888f.jsonl
+mkdir -p /tmp/agent-file-task/inputs /tmp/agent-file-task/outputs
+python -m enterprise_agent run --workspace /tmp/agent-file-task '读取 inputs 中的 CSV 和说明，整理文件来源、字段含义和可确认的信息，将简短报告保存为 outputs/report.md。'
 ```
 
-默认在源文件旁生成同名 `.md` 文件，用 VS Code 预览即可。也可显式指定输出路径。
+`--workspace` 指向已存在的任务根目录。工具可读取根目录内的文本文件，`inputs/` 是便于组织文件的约定。省略问题时使用默认文件检查与简短报告任务。
 
 ```bash
-python scripts/trace_to_markdown.py runs/20261201T123514Z-8fd1888f.jsonl -o runs/report.md
+python -m enterprise_agent run --workspace /tmp/agent-file-task
+python -m enterprise_agent run --help
 ```
 
-脚本使用项目环境中已有的消息解析依赖。输入路径必填，每次转换明确选定一份记录。阅读版展示系统提示、用户问题、模型回复、工具参数和结果、Token 用量与结束状态，时间参数附带 UTC+08:00 对照。记录缺少结束事件时会显示提示，格式错误会指出行号。
+写入范围限定为 `outputs/`，工具成功后返回 Workspace 相对路径。默认拒绝覆盖已有文件，需要覆盖时明确要求 Agent 使用 `overwrite=true`。单次运行的自动化验证与真实模型验收分别记录在 [进度](docs/PROGRESS.md)。
 
-## 当前 Demo 的工具与数据模式
+本轮验收时检查报告文件是否实际生成、引用的输入文件与内容是否相符，并尝试要求读取 Workspace 外的路径，观察错误工具消息与后续模型响应。指标计算和图表验收随 V0.2 的 Sandbox 代码执行接入开展。
+
+## 连续对话与数据库
+
+`chat` 使用 PostgreSQL 保存会话。项目 `compose.yaml` 提供 PostgreSQL 17，以命名 Volume 保存数据库文件，端口绑定在本机 `127.0.0.1:55432`。
+
+本机已生成包含随机密码的 `.env`，文件权限为 0600，PostgreSQL 容器已通过健康检查。当前机器直接使用已有配置。换电脑时在项目根目录准备 `.env`，填写下列两项，将两处 `CHANGE_ME` 替换为同一个随机密码，使用十六进制字符可直接放入连接 URL。`.env` 已加入 Git 忽略规则。
+
+```dotenv
+AGENT_POSTGRES_PASSWORD=CHANGE_ME
+AGENT_DATABASE_URL=postgresql://agent:CHANGE_ME@127.0.0.1:55432/agent
+```
+
+应用从环境变量读取数据库 URL。每个新终端先加载 `.env`，再启动数据库和会话。
 
 ```bash
-python -m enterprise_agent run --all-tools '最近半小时哪个服务错误率升高？异常集中在哪段时间？给我可核对的事件。'
-python -m enterprise_agent --fixture enterprise_agent/fixtures/no_baseline.json run
-python -m enterprise_agent --api http://localhost:8000 --as-of 2026-11-25T10:00:00+08:00 run --all-tools
+cd /home/charles/project/enterprise-agent
+source .venv/bin/activate
+set -a
+source .env
+set +a
+docker compose up -d --wait postgres
+python -m enterprise_agent chat --workspace /tmp/agent-file-task
 ```
 
-全局参数 `--fixture`、`--api` 和 `--as-of` 放在子命令之前。API 模式要求显式参考时间。该适配器访问平台的 `/api/v1/services`、`/api/v1/trends` 与 `/api/v1/events`，平台适配属于旧业务，后续迁移范围见计划。
+首次连接自动执行 checkpoint 表初始化。一个同步 CLI 持有一个数据库连接，退出时释放。初始化过程使用 migration lock，单轮状态读取、执行和持久化使用会话 advisory lock，同一会话正在执行时另一进程会得到占用提示。
 
-## 主流程
+进入 CLI 后直接输入问题，模型回复后继续追问。默认自动生成会话 ID，首次提交问题时保存 checkpoint，直接退出的空会话不会出现在列表中。退出后重新启动，输入 `/sessions` 选择旧会话，或使用下面的命令接续当前 Workspace 最近的会话。
+
+```bash
+python -m enterprise_agent chat --workspace /tmp/agent-file-task --continue
+```
+
+`--continue` 在没有历史时会提示去掉该参数开始新对话。`--thread-id` 保留用于精确定位，两个参数互斥。恢复后显示最近 6 条消息范围内的用户、助手和工具文本摘要，并提示未完成执行。
+
+`/sessions` 按最近活动时间展示当前 Workspace 的会话，每页 20 条。输入编号恢复，`n` 下一页、`p` 上一页，回车返回当前对话。标题截取首条用户问题的前 60 个字符，换行合并为空格。会话时间按终端所在机器的本地时区显示。选择失败时保留当前会话。
+
+| 命令 | 行为 |
+| --- | --- |
+| `/new` | 生成新会话 ID，继续使用当前 Workspace |
+| `/sessions` | 查看当前 Workspace 的历史会话并按编号恢复 |
+| `/state` | 查看会话、Workspace、消息数量、待执行节点及最近 6 条消息摘要 |
+| `/history` | 查看最近 5 个 checkpoint 的时间、ID 与消息数量 |
+| `/retry` | 接续未完成的图执行，沿用已有输入 |
+| `/help` | 显示命令说明 |
+| `/exit` | 退出 CLI，随后可以使用相同 ID 重新进入 |
+
+`/sessions`、`/state`、`/history`、`/new` 和帮助命令由应用处理。EOF 正常退出，Ctrl+C 返回 130。图执行失败后 CLI 退出，重启后用 `/sessions` 选择原会话，先查看 `/state`，轮次待接续时使用 `/retry` 或 `/new`。未完成的轮次会阻止追加新问题，避免破坏工具调用与结果的配对。`/retry` 可能再次执行尚未保存结果的工具，接续前核对执行记录和已有产物。
+
+会话目录保存在 `agent_sessions` 表，首次启动新版时自动建表。列表从 checkpoint 发现会话，并按需补齐标题、创建时间和最近活动时间，兼容已有保存记录及目录未刷新前的进程中断。读取目录和预览使用数据库中的历史。目录同步依赖当前锁定的 PostgresSaver 表结构，升级依赖时需运行 PostgreSQL 集成回归。分页期间其他进程产生新活动时，列表顺序可能变化。
+
+会话保存 canonical Workspace 路径。恢复到其他目录或读取缺少绑定字段的旧状态时会拒绝执行，需要使用原目录或新会话 ID。首次输入尚未合并进 State 时，通过 checkpoint 元数据核对 Workspace，再按 `/retry` 接续。当前完整历史作为模型上下文，历史裁剪和压缩随后续 Context 管理推进。
+
+单次任务仍使用 `run`，其状态保存在本次执行内。连续对话的数据库配置与服务由 `chat` 使用。
+
+### 连续对话验收
+
+1. 使用默认 `chat` 进入，要求读取字段说明，再追问一个依赖上轮信息的问题。
+2. 使用 `/state`、`/history` 核对消息追加和 checkpoint，检查系统初始化消息仅注入一次。
+3. `/exit` 后重新启动，使用 `/sessions` 按编号恢复并继续追问，再退出后用 `--continue` 接续，核对历史来自 PostgreSQL。
+4. `/new` 后检查新状态，确认其消息独立，再用 `/sessions` 回到旧会话。打开空会话直接退出后，检查列表没有增加空记录。
+5. 使用另一 Workspace 和原 ID 启动，确认绑定检查生效。
+
+真实模型回复、文件产物与数据库恢复结果由用户运行后记录到 PROGRESS.md。
+
+## 四个文件工具
+
+| 工具 | 功能与返回限制 |
+| --- | --- |
+| `list_files` | 列举一个目录的直接子项，最多返回 100 项，结果包含截断状态 |
+| `read_file` | 按字符偏移读取 UTF-8 文本，每次默认 8,000 字符，最高 16,000，单文件上限 1 MiB，通过 next_offset 与 eof 继续翻页 |
+| `search_files` | 大小写敏感的字面量搜索，匹配文件名与文本内容，每次最多 20 项，返回行号、截断及跳过数量 |
+| `write_file` | 将不超过 1 MiB 的 UTF-8 文本写入 `outputs/`，默认拒绝覆盖，显式参数可允许覆盖 |
+
+文本读写支持 `.txt`、`.md`、`.csv`、`.tsv`、`.json`、`.log`、`.yaml` 和 `.yml`，文件名搜索覆盖普通文件。路径经实际解析后校验，根目录外的目标及指向根目录外的符号链接会返回错误。特殊文件拒绝访问。目录列举最多扫描 1,000 个条目。搜索最多扫描 1,000 个条目、200 个普通文件、100 个目录和 4 MiB 文本，跳过目录符号链接与无法读取的目标。检查 `truncated`、`skipped` 和 `scanned_files` 可以判断搜索范围，文件名命中的 `line` 为 `null`，正文命中行号从 1 开始。具体参数可在 `tools.py` 的 Pydantic 模型中查看。
+
+当前边界适用于个人受控、目录结构稳定的本地 Workspace。宿主进程恶意并发替换符号链接的隔离能力尚未验证。任务目录中的文件内容会随工具结果进入模型请求，应使用允许交给模型处理的资料。
+
+## 主流程与执行记录
 
 ```mermaid
 flowchart LR
-    START --> model[模型节点]
+    CLI[CLI 指定 Workspace] --> INIT[组装任务与工具]
+    INIT --> model[模型节点]
     model -->|tool_calls| tools[ToolNode]
+    tools --> workspace[Workspace 文件访问]
+    workspace --> tools
     tools --> model
     model -->|最终回答| END
 ```
 
-`graph.py` 定义图，`tools.py` 声明工具，`data.py` 提供数据查询，`runner.py` 保存执行记录。模型通信由 ChatDeepSeek 提供。
+`__main__.py` 解析任务与 Workspace，`session.py` 管理连续输入和会话状态，`persistence.py` 管理数据库连接、Saver 与锁。`tools.py` 将工具绑定到目录，`workspace.py` 校验路径并执行文件操作，`graph.py` 编排模型和工具，`runner.py` 展示进度并保存执行记录。模型通信由 ChatDeepSeek 提供。
 
-参数错误和查询 I/O 错误通过 ToolMessage 返回给模型。达到图步数上限会结束运行。Ctrl+C 会记录中断并退出。当前版本的 31 个自动化测试已通过，包含从 CLI 到 Graph、runner 的异常链路回归。用户已确认时间窗口修复后的默认问题运行结果正常，这些记录作为旧 Demo 学习成果，后续验收围绕新文件任务开展。
+参数错误与文件 I/O 错误通过 `ToolMessage` 返回模型。超出处理范围的程序错误向 runner 和 CLI 传播。达到图执行上限时退出码为 2，Ctrl+C 为 130，其他失败为 1。
+
+每轮图执行打印 JSONL 记录路径，默认保存在启动命令的当前工作目录下的 `runs/`，可通过 `--trace-dir` 指定位置。记录按 `start → node → end` 排列，保留起始完整历史、工具调用、工具结果、Token 用量和结束状态。持续对话还记录 thread_id、起始 checkpoint、Workspace 与是否接续未完成执行，便于关联多轮日志。
+
+终端按节点完成输出进度。State 继承 MessagesState，使用 `add_messages` 合并消息，并保存 Workspace 绑定。`chat` 首轮提交初始化消息，后续仅追加新 HumanMessage，持久化执行采用 `durability="sync"`。`--recursion-limit` 默认 16，限制每轮图的 superstep 数量。
+
+## 运行后分析日志
+
+激活项目虚拟环境后，将下例路径替换为本次实际生成的 JSONL 文件，使用独立脚本转换。
+
+```bash
+python scripts/trace_to_markdown.py runs/运行记录.jsonl
+python scripts/trace_to_markdown.py runs/运行记录.jsonl -o runs/report.md
+```
+
+默认在源文件旁生成同名 `.md`，可以用 VS Code 预览。阅读版展示系统提示、用户问题、模型回复、工具参数和结果、Token 用量与结束状态。记录缺少结束事件时会显示提示，格式错误会指出行号。
 
 ## 工程检查与计划
 
+Workspace 基线已有 40 项自动化测试通过记录。连续对话初版 9 项受控测试有通过记录。当前累计 20 项会话测试与 4 项 PostgreSQL 集成测试，覆盖列表、选择恢复、最近会话接续、旧数据补齐及目录刷新。最终版本和完整套件待用户运行。Ruff、格式、mypy 静态检查通过，真实 DeepSeek 文件任务与多轮效果待用户验收。
+
 ```bash
+python -m unittest discover -s tests -v
 python -m ruff check .
 python -m ruff format --check .
 python -m mypy
+```
+
+显式启用 PostgreSQL 集成测试，验证独立 Python 进程之间的状态接续及会话锁。测试使用独立会话 ID，读取当前配置的数据库。
+
+```bash
+AGENT_TEST_DATABASE_URL="$AGENT_DATABASE_URL" python -m unittest tests.test_postgres_sessions -v
 ```
 
 后续路径见 [计划](docs/PLAN.md)，完成情况和待验证项见 [进度](docs/PROGRESS.md)，开发约定见 [工程规范](docs/CODING_STANDARDS.md)。

@@ -1,13 +1,10 @@
 import os
-from io import BytesIO
-from unittest import IsolatedAsyncioTestCase, TestCase
+from unittest import IsolatedAsyncioTestCase
 from unittest.mock import patch
-from urllib.request import ProxyHandler
 
 import httpx
 
 from enterprise_agent.config import create_model
-from enterprise_agent.data import QueryAPI
 
 PROXY_ENV = {
     name: "socks://127.0.0.1:12000"
@@ -35,19 +32,3 @@ class ModelConfigTests(IsolatedAsyncioTestCase):
             finally:
                 sync_client.close()
                 await async_client.aclose()
-
-
-class QueryConfigTests(TestCase):
-    def test_query_api_ignores_proxy_environment(self) -> None:
-        with patch.dict(os.environ, PROXY_ENV, clear=True):
-            with patch("enterprise_agent.data.ProxyHandler", wraps=ProxyHandler) as proxy:
-                source = QueryAPI("http://platform.example")
-                proxy.assert_called_once_with({})
-            with patch.object(
-                source.opener, "open", return_value=BytesIO(b'{"items": []}')
-            ) as request:
-                self.assertEqual(source.get("services", start_ms=0, end_ms=1), {"items": []})
-                request.assert_called_once_with(
-                    "http://platform.example/api/v1/services?start_ms=0&end_ms=1", timeout=12
-                )
-            self.assertEqual(dict(os.environ), PROXY_ENV)

@@ -20,6 +20,10 @@ class TraceRecord(BaseModel):
     time: str
     model: str | None = None
     recursion_limit: int | None = None
+    thread_id: str | None = None
+    resuming: bool = False
+    checkpoint_id: str | None = None
+    workspace_root: str | None = None
     node: str | None = None
     status: str | None = None
     error_type: str | None = None
@@ -128,6 +132,19 @@ def render_trace(path: Path) -> str:
                         "",
                     ]
                 )
+                if record.thread_id is not None:
+                    lines.extend(
+                        [
+                            f"会话 `{record.thread_id}` · 接续未完成执行 `{record.resuming}`",
+                            "",
+                            f"Workspace `{record.workspace_root}`",
+                            "",
+                            f"起始 checkpoint `{record.checkpoint_id or '首次输入'}`",
+                            "",
+                            "以下为本次调用前的历史与输入消息。",
+                            "",
+                        ]
+                    )
             elif record.event == "node":
                 if record.node in {"model", "agent"}:
                     model_calls += 1
