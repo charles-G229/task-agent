@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-03T23:50:01+08:00",
+  "updated_at": "2026-12-03T23:53:25+08:00",
   "source": "docs/PROGRESS.md",
   "goal": {
     "title": "把 Task Agent 的进展看清楚",
@@ -13,7 +13,6 @@
     ],
     "next_steps": [
       "用户核对本地看板与初始记录，完成使用验收",
-      "由统筹核对交付并将页面成果整合回主项目",
       "收尾原报告修订和用户终端体验；再安排 03 暂停恢复实验"
     ]
   },
@@ -29,18 +28,17 @@
         "搜索筛选与详情可用，来源可追溯",
         "记录更新后刷新及服务重启仍可读取"
       ],
-      "owner": "助手实现与验证；用户体验和学习验收",
+      "owner": "task-agent｜项目可视化第一版（实现）；项目统筹（集成验收）",
       "conversation_id": "01a23c94-e523-7ef0-9529-ea376f58534e",
       "dependencies": "无新增依赖",
-      "location": "/home/charles/.codex/worktrees/6cca/task-agent · codex/project-dashboard；apps/dashboard/ 与 src/task_agent/dashboard.py",
-      "updated_at": "2026-12-03T23:50:01+08:00",
-      "source": "docs/deliveries/dashboard-v1.md",
-      "result": "只读看板与版本化 JSON 已实现。102 项 Python（含 4 项 PostgreSQL、6 项看板测试）和 5 项 TUI 协议测试通过。搜索、筛选、详情、来源、刷新、错误和空状态已通过浏览器核对。",
+      "location": "/home/charles/project/task-agent；实现来源 codex/project-dashboard：4492e18、e659e12；集成 f8d2ba1",
+      "updated_at": "2026-12-03T23:53:25+08:00",
+      "source": "docs/TASKS.md",
+      "result": "只读看板与版本化 JSON 已实现。102 项 Python（含 4 项 PostgreSQL、6 项看板测试）和 5 项 TUI 协议测试通过。搜索、筛选、详情、来源、刷新、错误和空状态已通过浏览器核对。 已整合主仓库并重新 editable 安装，主仓库页面 http://127.0.0.1:8766 可访问。",
       "remaining": [
-        "用户核对中文页面与初始记录",
-        "统筹集成回主项目并同步总记录"
+        "用户核对中文页面与初始记录"
       ],
-      "engineering": "2026-12-03：自动化与浏览器检查通过；见交付摘要",
+      "engineering": "交付完整 102 项 Python、5 项前端测试通过；主仓库集成后 6 项看板回归及 Ruff、格式、mypy 通过。",
       "learning": "使用体验待用户验收"
     },
     {
@@ -167,6 +165,13 @@
   "daily": [
     {
       "date": "2026-12-03",
+      "category": "验证",
+      "title": "主仓库集成与入口核对完成",
+      "summary": "页面交付已整合，editable 入口安装完成；6 项看板回归和 Python 静态检查通过。8766 为主仓库预览，用户体验待验收。",
+      "source": "docs/TASKS.md"
+    },
+    {
+      "date": "2026-12-03",
       "category": "开发",
       "title": "本地看板完成实现与验证",
       "summary": "本次 Python 102 项、TUI 5 项通过，页面可本地访问；用户体验与统筹集成待验收。",
@@ -213,10 +218,10 @@
       "role": "项目统筹",
       "title": "task-agent｜项目统筹",
       "id": "01a23c94-450a-7de3-a58c-e3d7b729987c",
-      "status": "已初始化并接手进度与验收（最近汇报）",
-      "checked_at": "2026-12-03T23:48:11+08:00",
-      "summary": "位置 /home/charles/.codex/worktrees/4bbe/task-agent；集中维护 PLAN、PROGRESS、TASKS，并同步页面摘要。",
-      "source": "docs/deliveries/dashboard-v1.md"
+      "status": "主仓库已集成，待用户体验验收",
+      "checked_at": "2026-12-03T23:53:25+08:00",
+      "summary": "位置 /home/charles/.codex/worktrees/4bbe/task-agent；集中维护 PLAN、PROGRESS、TASKS，并同步页面摘要。 统筹已完成集成与主仓库回归核对，使用 8766 主仓库页面。",
+      "source": "docs/TASKS.md"
     },
     {
       "role": "学习交流",
@@ -231,10 +236,10 @@
       "role": "执行任务",
       "title": "task-agent｜项目可视化第一版",
       "id": "01a23c94-e523-7ef0-9529-ea376f58534e",
-      "status": "待验收（最近一次汇报）",
-      "checked_at": "2026-12-03T23:50:01+08:00",
-      "summary": "位置 /home/charles/.codex/worktrees/6cca/task-agent；实现与自动化、浏览器验证完成，待用户体验与统筹整合。",
-      "source": "docs/deliveries/dashboard-v1.md"
+      "status": "主仓库已集成，待用户体验验收",
+      "checked_at": "2026-12-03T23:53:25+08:00",
+      "summary": "位置 /home/charles/.codex/worktrees/6cca/task-agent；实现与自动化、浏览器验证完成，待用户体验与统筹整合。 统筹已完成集成与主仓库回归核对，使用 8766 主仓库页面。",
+      "source": "docs/TASKS.md"
     },
     {
       "role": "原讨论",
@@ -276,6 +281,11 @@
       "title": "TUI 使用说明",
       "path": "docs/TUI.md",
       "summary": "现有终端入口和验证说明"
+    },
+    {
+      "title": "任务与交接账目",
+      "path": "docs/TASKS.md",
+      "summary": "负责人、任务状态、主仓库集成与遗留事项"
     }
   ],
   "learning": [
