@@ -15,13 +15,21 @@ PROXY_ENV = {
 class ModelConfigTests(IsolatedAsyncioTestCase):
     async def test_model_ignores_proxy_environment(self) -> None:
         environment = {**PROXY_ENV, "DEEPSEEK_API_KEY": "test-placeholder"}
-        with patch.dict(os.environ, environment, clear=True):
+        with (
+            patch.dict(os.environ, environment, clear=True),
+            patch("task_agent.config.httpx.HTTPTransport", wraps=httpx.HTTPTransport) as transport,
+            patch(
+                "task_agent.config.httpx.AsyncHTTPTransport", wraps=httpx.AsyncHTTPTransport
+            ) as async_transport,
+        ):
             model = create_model()
             sync_client = model.http_client
             async_client = model.http_async_client
             assert isinstance(sync_client, httpx.Client)
             assert isinstance(async_client, httpx.AsyncClient)
             try:
+                transport.assert_called_once_with(local_address="0.0.0.0", trust_env=False)
+                async_transport.assert_called_once_with(local_address="0.0.0.0", trust_env=False)
                 self.assertFalse(sync_client.trust_env)
                 self.assertFalse(async_client.trust_env)
                 self.assertEqual(sync_client.timeout.read, 45)

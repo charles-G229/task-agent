@@ -10,3 +10,7 @@ runs/
 build/
 dist/
 *.egg-info/
+
+# Local terminal frontend dependencies and runtime
+node_modules/
+.tools/

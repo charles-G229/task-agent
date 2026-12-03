@@ -6,6 +6,29 @@
 
 项目目录为 `/home/charles/project/task-agent`，Python 包为 `task_agent`。安装后使用 `task-agent` 命令，也支持 `python -m task_agent`。
 
+## 工程目录
+
+```text
+task-agent/
+├── src/task_agent/       # Python 包，Agent、工具、会话与客户端接入
+├── apps/tui/             # TypeScript 终端客户端，独立 package.json 与 bun.lock
+│   ├── src/              # 界面、协议、子进程通信与演示
+│   └── tests/            # 前端协议测试
+├── tests/                # Python 单元测试与 PostgreSQL 集成测试
+├── scripts/              # 运行后分析脚本
+├── docs/                 # 计划、进度、工程规范与 TUI 使用说明
+├── pyproject.toml        # Python 依赖、入口、打包与静态检查配置
+├── requirements.lock     # Python 完整依赖版本
+├── compose.yaml          # 本地 PostgreSQL 服务
+└── AGENTS.md             # 仓库协作约定
+```
+
+Python 模块按当前职责组织在 `src/task_agent/` 中。阅读主流程可依次查看 `__main__.py`、`session.py`、`runner.py` 和 `graph.py`。TUI 通过 `bridge.py` 复用会话与执行逻辑，`tui.py` 负责启动前端，`paths.py` 集中定位源码目录中的资源。
+
+本地文件包括 `.venv/`、`.tools/`、`apps/tui/node_modules/`、`runs/`、`.env` 和 `api_key`，均由 Git 忽略。任务资料与报告放在 `--workspace` 指定的目录中。项目根目录是安装、检查和 Compose 命令的统一入口。
+
+采用 Python `src` 布局，首次安装或迁移旧 checkout 后执行 `python -m pip install -e '.[dev]'`。安装后可在其他目录使用 `task-agent` 和 `python -m task_agent`，Workspace 及执行记录的相对路径以启动目录为准。TUI 当前随源码 checkout 运行。
+
 ## 交付路线
 
 - V0.1 通过 CLI 读取 CSV 与说明文件、保存有来源的报告，加入 PostgreSQL Checkpoint、多轮会话和跨进程恢复。
@@ -30,7 +53,7 @@ python -m pip install -r requirements.lock
 python -m pip install -e '.[dev]'
 ```
 
-`run` 和 `chat` 中提交的问题调用真实 DeepSeek API，会产生 API 用量。默认使用 `deepseek-flash`、关闭 thinking，基础 URL 为 `https://api.deepseek.com`。密钥优先读取 `DEEPSEEK_API_KEY`，随后读取项目根目录 `api_key`。同步与异步 HTTP 客户端均设置 `trust_env=False`，模型请求固定直连。
+`run` 和 `chat` 中提交的问题调用真实 DeepSeek API，会产生 API 用量。默认使用 `deepseek-flash`、关闭 thinking，基础 URL 为 `https://api.deepseek.com`。密钥优先读取 `DEEPSEEK_API_KEY`，随后读取源码 checkout 根目录的 `api_key`。独立安装 Python 包时可通过 `DEEPSEEK_API_KEY` 配置密钥。同步与异步 HTTP 客户端及 Transport 均设置 `trust_env=False`，模型请求使用 IPv4 直连。Transport 的 `local_address="0.0.0.0"` 避免本机到 DeepSeek 的 IPv6 连接超时。2026-12-03 实测原连接阶段约 90 秒，配置后约 18 毫秒，首段文本约 0.34 秒到达。
 
 ## 准备任务目录并运行
 
@@ -115,6 +138,22 @@ task-agent chat --workspace /tmp/agent-file-task --continue
 
 真实模型回复、文件产物与数据库恢复结果由用户运行后记录到 PROGRESS.md。
 
+## 交互式终端界面
+
+`task-agent` 使用 OpenTUI 与 Solid 提供滚动对话、流式文本、工具详情、会话选择和产物预览。Python Agent 通过本地 JSONL 子进程协议执行任务。安装、协议、取消语义与验收步骤见 [终端客户端说明](docs/TUI.md)。
+
+```bash
+.tools/bun/bin/bun install --cwd apps/tui --frozen-lockfile
+task-agent --demo
+task-agent --continue
+```
+
+省略子命令默认启动 TUI，`task-agent tui` 也可显式启动。`run` 与 `chat` 分别提供单次任务和纯文本对话入口。
+
+TUI 默认 Workspace 为 `/tmp/agent-file-task`，可直接运行 `task-agent`。临时切换目录使用 `task-agent --workspace /你的任务目录`。
+
+真实模式需要先加载上面的 PostgreSQL 环境配置。演示模式使用内置内容，可以独立检查界面。模型调用和工具执行沿用现有项目。取消会等待当前同步操作与图清理完成，实际状态由后端返回。
+
 ## 四个文件工具
 
 | 工具 | 功能与返回限制 |
@@ -147,7 +186,7 @@ flowchart LR
 
 每轮图执行打印 JSONL 记录路径，默认保存在启动命令的当前工作目录下的 `runs/`，可通过 `--trace-dir` 指定位置。记录按 `start → node → end` 排列，保留起始完整历史、工具调用、工具结果、Token 用量和结束状态。持续对话还记录 thread_id、起始 checkpoint、Workspace 与是否接续未完成执行，便于关联多轮日志。
 
-终端按节点完成输出进度。State 继承 MessagesState，使用 `add_messages` 合并消息，并保存 Workspace 绑定。`chat` 首轮提交初始化消息，后续仅追加新 HumanMessage，持久化执行采用 `durability="sync"`。`--recursion-limit` 默认 16，限制每轮图的 superstep 数量。
+终端订阅 messages 与 updates 两种流事件。模型文本片段立即打印并刷新，完整工具调用和结果按节点完成输出。已流式显示的文本在节点结束时去重，JSONL 保存完整节点消息。流式文本可能在最终响应校验前显示，截断或中途失败以结束状态判定。State 继承 MessagesState，使用 `add_messages` 合并消息，并保存 Workspace 绑定。`chat` 首轮提交初始化消息，后续仅追加新 HumanMessage，持久化执行采用 `durability="sync"`。`--recursion-limit` 默认 16，限制每轮图的 superstep 数量。
 
 ## 运行后分析日志
 
@@ -162,13 +201,16 @@ python scripts/trace_to_markdown.py runs/运行记录.jsonl -o runs/report.md
 
 ## 工程检查与计划
 
-Workspace 基线已有 40 项自动化测试通过记录。连续对话初版 9 项受控测试有通过记录。当前累计 20 项会话测试与 4 项 PostgreSQL 集成测试，覆盖列表、选择恢复、最近会话接续、旧数据补齐及目录刷新。用户已反馈改名前的测试套件运行成功，具体条数和跳过项待输出补充。改名后回归与 PostgreSQL 专项待用户运行。Ruff、格式、mypy 静态检查通过，真实 DeepSeek 文件任务与多轮效果待用户验收。
+2026-12-03 最新完整回归为 Python 93 项通过（包含 4 项 PostgreSQL 集成测试，0 项跳过），TypeScript 协议测试 5 项通过。常规自动化测试由助手直接执行，真实模型体验、产物核对与学习验收由用户参与。
+
+Workspace 基线已有 40 项自动化测试通过记录。连续对话初版 9 项受控测试有通过记录。当前累计 20 项会话测试与 4 项 PostgreSQL 集成测试，覆盖列表、选择恢复、最近会话接续、旧数据补齐及目录刷新。用户已反馈改名前的测试套件运行成功，具体条数和跳过项待输出补充。改名后用户按启用 PostgreSQL 集成测试的完整命令运行，并反馈通过。随后助手按用户授权实测流式输出，并完成包含 4 项 PostgreSQL 集成测试的完整 68 项回归。Ruff、格式、mypy 静态检查通过，真实 DeepSeek 文件任务与多轮效果待用户验收。
 
 ```bash
 python -m unittest discover -s tests -v
 python -m ruff check .
 python -m ruff format --check .
 python -m mypy
+.tools/bun/bin/bun run --cwd apps/tui check
 ```
 
 显式启用 PostgreSQL 集成测试，验证独立 Python 进程之间的状态接续及会话锁。测试使用独立会话 ID，读取当前配置的数据库。

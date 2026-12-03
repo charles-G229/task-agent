@@ -2,6 +2,8 @@ from collections.abc import Callable
 from contextlib import AbstractContextManager
 from dataclasses import dataclass
 from pathlib import Path
+from threading import Event
+from typing import TypedDict
 from uuid import uuid4
 
 from langchain_core.messages import AIMessage, HumanMessage
@@ -10,7 +12,12 @@ from langgraph.types import StateSnapshot
 
 from .graph import AgentGraph, AgentState, initial_state
 from .persistence import PersistenceError, SessionInfo, session_title
-from .runner import run_graph
+from .runner import RunObserver, run_graph
+
+
+class RunControls(TypedDict, total=False):
+    observer: RunObserver | None
+    cancel: Event | None
 
 
 class SessionError(ValueError):
@@ -114,7 +121,12 @@ class ChatSession:
             else:
                 print("请输入当前页有效编号或可用的翻页命令。")
 
-    def turn(self, question: str) -> Path:
+    def turn(
+        self, question: str, *, observer: RunObserver | None = None, cancel: Event | None = None
+    ) -> Path:
+        controls: RunControls = {}
+        if observer is not None or cancel is not None:
+            controls = {"observer": observer, "cancel": cancel}
         with self.lock(self.thread_id):
             snapshot = self.snapshot()
             if has_pending_turn(snapshot):
@@ -131,9 +143,13 @@ class ChatSession:
                 self.recursion_limit,
                 self.model_name,
                 thread_id=self.thread_id,
+                **controls,
             )
 
-    def retry(self) -> Path:
+    def retry(self, *, observer: RunObserver | None = None, cancel: Event | None = None) -> Path:
+        controls: RunControls = {}
+        if observer is not None or cancel is not None:
+            controls = {"observer": observer, "cancel": cancel}
         with self.lock(self.thread_id):
             snapshot = self.snapshot()
             if not has_pending_turn(snapshot):
@@ -145,6 +161,7 @@ class ChatSession:
                 self.recursion_limit,
                 self.model_name,
                 thread_id=self.thread_id,
+                **controls,
             )
 
     def new_thread(self) -> None:

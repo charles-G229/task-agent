@@ -8,6 +8,116 @@
 
 当前交付里程碑为 V0.1 基础 Harness。原三工具排查验收、平台联调及原业务报告扩展已从后续计划撤下。下文保留旧 Demo 的实现和失败记录，供迁移与面试回顾。
 
+### 2026-12-03 提交当前基线，准备工作流专题
+
+用户要求提交当前成果，并准备转向此前讨论的开发协作工作流。此次基线包含 TypeScript TUI 与 Python bridge、默认交互入口和 Workspace、src/apps 目录整理、流式显示与 IPv4 连接修复、测试和协作文档。Python 完整回归 96 项通过，包含 4 项 PostgreSQL 集成测试，前端 5 项协议测试和 TypeScript 检查通过，Python 静态检查通过。真实模型端到端与默认启动验收记录见下文。
+
+后续工作围绕多会话分工、任务分发、可持久化的状态与交接、阶段汇报和执行隔离展开，结合已调研的 Codex 能力、Agent Orchestrator 与 Symphony 评估具体方案。Interrupt / Resume 暂缓，继续保留在学习待办中。
+
+### 2026-12-03 默认进入 TUI
+
+按用户要求将无子命令的 `task-agent` 默认设为 TUI，支持直接使用 `--continue`、`--workspace`、`--thread-id` 和 `--demo`。根入口与显式 tui 子命令共用参数声明，帮助展示默认交互选项及 run/chat/tui 入口，README 与 TUI 文档已同步。
+
+新增回归检查省略子命令与显式 tui 参数等价、会话选择互斥及默认入口确实进入 launcher。首次测试发现 argparse 子命令声明覆盖了提前设置的 command 默认值，已将默认值设置移到参数声明完成后。复跑 Python 完整套件 96 项通过，包含 4 项 PostgreSQL 集成测试，无跳过。Ruff、格式检查、mypy 与 git diff --check 通过。正常命令 `task-agent --demo` 已通过 PTY 打开界面并以 Ctrl+Q 退出，退出码为 0。
+
+### 2026-12-03 简化 TUI 启动
+
+按用户要求将 `task-agent tui` 的默认 Workspace 设为当前使用的 `/tmp/agent-file-task`，启动和 `--continue` 接续都可省略目录参数，显式 `--workspace` 支持临时切换。CLI 帮助与 README、TUI 启动文档已同步。新增参数回归覆盖默认目录、接续模式和显式路径覆盖。
+
+Ruff、格式检查、mypy 和 git diff --check 通过。完整 Python 套件 94 项通过，包含 4 项 PostgreSQL 集成测试，跳过项为 0。正常命令入口的 --help 已确认显示默认目录。
+
+用户决定暂缓 Interrupt / Resume，先体验 TUI。此前原会话的 A/B/C 覆盖确认已核对为模型提问后结束一轮，再将用户输入 A 作为下一轮消息执行覆盖，运行记录为 20261203T133631Z-a821271d 与 20261203T133648Z-f9f47387。
+
+### 2026-12-03 真实 TUI 端到端验收
+
+通过正常 `task-agent tui` 入口在 PTY 中连接 DeepSeek Flash 与已有 PostgreSQL，终端尺寸为 110×38。验收采用独立目录 `/tmp/task-agent-tui-e2e-20261203/workspace`，输入复制自原练习数据。共保存 6 次运行，5 次 completed、1 次 cancelled，涉及 4 个独立 Thread。两次 TUI 启动均以 Ctrl+Q 正常退出，退出码为 0。
+
+已实际验证中文粘贴、生成中的增量文本、文件工具执行、Markdown 表格与产物预览、同会话修订、退出后 --continue 恢复、Ctrl+N 新会话隔离、Ctrl+P 历史选择、恢复后的文件列表及 Ctrl+L 日志预览。原报告会话保存 20 条消息，其中 SystemMessage 仅 1 条，3 条用户输入按轮追加。重启后模型可以复述此前修正与仅留在对话中的验收口令，新会话没有取得该口令。
+
+文件任务生成 `outputs/report.md`。用独立 Python CSV/Decimal 计算核对数量合计 67、已知金额合计 3140.00，缺失金额所在行 quantity=1 有效。首版报告把未知金额推断为“实际总金额大于该已知值”，缺少定价依据。已通过同会话追问使模型读取并覆盖修正为完整总额未知，保留修改前报告与运行记录。这是一次有明确反馈的纠错验收，模型对未知值的泛化处理仍需后续评测。
+
+读取不存在的 `inputs/missing.csv` 时，工具卡显示失败，模型收到错误后说明文件不存在并列出可用文件，整轮正常完成。
+
+真实取消在生成约 1 秒后按 Esc，界面立即显示正在取消，整轮约 10.3 秒结束并记录 cancelled。同步模型调用在清理期间完成，PostgreSQL 保存了 1 份 pending write。原始 checkpoint 含 2 条消息，graph.get_state() 合并结果后含 3 条消息、next 为空且 has_pending_turn=False，因此 /retry 返回“当前会话没有待接续的执行”。这次验证了同步取消等待及已完成节点结果的保存，真实模型的未完成节点接续场景仍待专项实验，已有受控失败接续测试继续作为回归依据。
+
+独立验收证据位于 `/tmp/task-agent-tui-e2e-20261203/`，包含 `verification.json`、`report-before-correction.md`、修正后的报告和 6 份 JSONL。本轮仅更新进度与验证说明。用户原目录 `/tmp/agent-file-task` 中旧报告的字段语义修订仍待处理。用户实际终端的操作体验及 03 Interrupt / Resume 理解验收继续由用户参与。
+
+### 2026-12-03 自动化测试分工更新与完整回归
+
+用户明确授权后续常规自动化测试由助手直接执行，遇到问题先定位、修复和复跑，再报告结果。已同步 AGENTS.md、工程规范、计划与 TUI 验证说明。真实模型体验、产物核对与学习验收继续由用户参与。
+
+首轮运行 25 项 bridge、launcher 与路径测试，历史截断用例失败。定位为 FakeMessagesListChatModel 重复返回同一个 AIMessage，其 ID 被 add_messages 视作已有消息更新，第二轮覆盖历史回复，随后轮次进入未完成状态，未能生成预期的 24 条可见消息。用例改为每轮独立模拟回复，补充每轮请求接受、执行完成、完整 checkpoint 保留 25 条消息，以及界面返回最近 20 条的起止内容断言。
+
+前端 package script 首次因本地 Bun 未加入 PATH 而启动失败。文档命令改为直接使用 `.tools/bun/bin/bun test --cwd apps/tui tests`，5 项协议测试全部通过。随后启用已有 PostgreSQL 配置运行完整 Python 套件，93 项全部通过，包含 4 项真实数据库集成测试，跳过项为 0，用时约 14 秒。Ruff、格式检查、mypy（25 个源码文件）、TypeScript 检查和 git diff --check 全部通过。
+
+TUI 与目录迁移的自动化回归已完成。真实模型参与的 TUI 端到端体验、报告字段语义修正与人工核对，以及 03 Interrupt / Resume 实验继续按计划推进。
+
+### 2026-12-03 后续工作顺序确认
+
+用户决定先完成手头的工程与学习计划，之后再专题研究多会话工作流及外部编排平台。已完成 Codex 多任务、Agent Orchestrator 与 Symphony 的资料调研和本机环境核对，安装及完整流程评估列入后续待办。此前提出的 Master、独立交流会话、任务记录和自动化测试分工调整属于候选方案，具体配置与协作规则在专题落地时确定。
+
+当前顺序为 TUI 与目录迁移的回归及真实使用验收、V0.1 文件报告修正和恢复/隔离验收、03 的 Interrupt / Resume 最小实验。近期学习已讨论节点参数注入及 State 到模型消息的组织，Interrupt / Resume 已开始讲解，实验与副作用位置的理解验收待完成。今晚优先运行 TUI 和目录迁移的受控回归，按实际结果继续收尾。
+
+### 2026-12-03 工程目录整理
+
+按用户要求将 Python 包迁入 `src/task_agent/`，终端客户端迁入 `apps/tui/`。Python 测试位于根目录 `tests/`，前端测试位于 `apps/tui/tests/`，分析脚本和文档分别位于 `scripts/`、`docs/`。根目录集中保存项目配置与说明，Python 模块名沿用现有职责。
+
+已同步 setuptools 包发现、mypy 扫描目录、前端子进程的仓库根路径、launcher 的 Bun 与前端定位，以及文档安装和检查命令。新增 `paths.py` 供模型配置与 launcher 共用源码 checkout 定位。环境变量优先配置密钥，源码运行继续读取 checkout 根目录 api_key，独立安装 Python 包通过环境变量配置。Workspace 和执行记录相对启动目录解析。
+
+本机 editable 包已重新安装，旧根目录的构建元数据已清理，新元数据位于 src 下并由 Git 忽略。首次安装时默认镜像出现 TLS 连接失败，切换本次命令的索引到 PyPI 后完成安装。补充两项目录定位回归与现有 TUI launcher 的新目录断言。此前流式修复和 TUI 实现随目录整体迁移。
+
+迁移后 Ruff、格式检查、mypy（25 个源码文件）、TypeScript 检查、pip 依赖一致性及 git diff --check 全部通过。从 /tmp 调用两种 CLI 帮助入口，确认导入定位到 src/task_agent。正常 TUI 演示入口通过 PTY 启动并以 Ctrl+Q 退出，退出码为 0。另从 /tmp 直接启动前端 Transport，核对其默认 Python 路径、bridge ready 事件和正常关闭，退出码为 0。以上入口检查使用演示或协议握手。新增功能回归与真实 TUI 模型、数据库验收继续由用户运行。
+
+### 2026-12-03 TUI 客户端并行实施
+
+用户批准采用 TypeScript、OpenTUI 与 Solid 建设长期 CLI 交互，授权 subagent 后台实现，主对话继续 Agent 学习。拆分为前端、Python 协议与执行控制、入口及文档整合三个职责。
+
+新增 `task-agent tui` 入口，自动使用当前虚拟环境解释器运行 Python bridge，支持 Workspace、历史接续、指定 Thread 和受控演示。前端运行时 Bun 1.4.5 安装在项目 `.tools/bun/bin/bun`，OpenTUI 0.9.13、Solid 1.9.20 与 TypeScript 5.9.3 由 package.json 与 bun.lock 固定。运行时和 node_modules 已加入忽略规则。
+
+Python bridge 初版已实现版本化 JSONL 请求与事件，复用原 ChatSession 和 runner，支持会话管理、模型文本、工具摘要、文件产物、日志预览及协作取消。取消等待当前同步操作、图清理和会话锁释放后报告完成。历史与预览有显示上限，完整记录仍保存在 checkpoint 和执行 JSONL。前端已接入固定输入区、中文多行粘贴、流式 Markdown 与表格、可展开工具、会话列表、产物预览和日志查看。
+
+新增 18 项 bridge、5 项 launcher 和 5 项 TypeScript 协议回归代码。Python Ruff、格式、mypy 与 TypeScript 检查通过，git diff --check 通过。离屏原型在 100×36 与 64×25 尺寸实际检查中文三行粘贴与 Ctrl+J、完整演示流、工具展开、滚动、会话列表和文件预览。正常 task-agent tui --demo 入口已通过 PTY 启动，并使用 Ctrl+Q 正常退出，退出码为 0。
+
+新增功能测试、真实数据库和模型验收尚未执行，本轮结果与此前 68 项测试通过记录分开记录。既有未提交的流式与 IPv4 修改已保留。当前显示最近 20 条历史，会话搜索限当前页，文件预览 16,000 字符，日志预览 256,000 字符；完整消息与记录保留在持久层。Shift/Alt+Enter 与剪贴板复制取决于终端支持，Ctrl+J 提供换行入口。
+
+实现细节和运行方式见 TUI.md。原 V0.1 文件报告修正、恢复与隔离验收继续保留，03 学习继续 State 到 Context 和最小 interrupt/resume。
+
+### 2026-12-03 用户确认流式修复，回到 V0.1 验收
+
+用户反馈“现在没问题了”，确认修复后的实际输出体验。完整 68 项回归已通过，接下来继续文件报告与会话恢复验收。
+
+核对用户运行记录，20261203T130330Z-a72d1138 完成文件任务并保存 outputs/report.md，20261203T131020Z-dfdf737b 在同一 Thread 追加追问并完成。报告中的两项缺失字段、零值记录及对应行号可对照输入确认。报告第 4 节将 P003 当日的“销量与类别信息均不完整”作为关联结论，其中销量 quantity=1 已明确，实际缺失字段为 sales_amount 和 category。保留这条字段语义混淆作为真实失败案例，下一步在恢复原会话后让 Agent 据原始文件修正并保存。
+
+20261203T131804Z-f58216d8 仅有 start 记录，恢复原会话时应按实际待执行状态处理。用户最近一次成功问候位于另一个新 Thread，因此恢复文件任务时通过 /sessions 选择首条问题为“阅读 inputs 中的 CSV 和说明文件”的会话。随后用 /new 与 /state 验证新会话状态，再进入 State 到 Context 的代码讲解。
+
+### 2026-12-03 真实流式调用与连接延迟定位
+
+用户反馈仍有集中输出，明确要求助手实际运行。首轮真实 DeepSeek 调用确认 HTTP 请求 stream=true，响应为 text/event-stream。90.333 秒收到响应头，90.593 秒输出首段文本，92.243 秒完成。消息片段在约 1.6 秒内持续显示，长等待发生在响应到达前。
+
+第二轮沿正常 chat 入口接入 PostgreSQL，并在进程内临时记录 HTTP 连接事件。TCP 建连从 0.105 秒持续到 90.208 秒，后续 TLS 和请求正常完成。独立 DNS 测量约 2 毫秒，两个 IPv6 地址均连接超时，两个 IPv4 地址均约 10 毫秒连通。结合同步 socket 逐地址连接及每次 45 秒超时，定位到 IPv6 超时后回退 IPv4 的连接等待。
+
+config.py 的同步及异步 HTTP Transport 配置 local_address="0.0.0.0" 与 trust_env=False，使用项目级 IPv4 直连。配置测试核对两个 Transport 的参数。修复后再次通过 chat 入口实测，TCP 建连约 18 毫秒，响应头在 0.243 秒到达，首段文本在 0.341 秒显示，0.975 秒完成，共观察到请求发起后 89 次非空 stdout 写入，包括文本及 CLI 换行和提示。
+
+诊断通过临时进程的 HTTP hook 与 stdout 观察器完成，执行记录位于 /tmp/task-agent-stream-diagnosis。诊断 chat 使用该目录下的独立 Workspace。用户原会话的文件报告与恢复验收继续单独记录。
+
+修复后完整 68 项测试通过，包含 4 项真实 PostgreSQL 集成测试，跳过项为 0。Ruff、格式检查、mypy 与 git diff --check 通过。
+
+HTTPX Transport 配置参考其[官方文档](https://www.python-httpx.org/advanced/transports/)。
+
+### 2026-12-03 CLI 流式显示修正
+
+用户反馈整轮结束后才集中显示。核对两条真实运行记录，文件任务多次产生 model/tools 节点更新，后续追问只执行一次 model 节点，约 93 秒后返回完整回答。原 runner 只订阅 updates，单模型节点轮次的输出与整轮结束相邻。现有日志尚不能分解服务等待、生成与重试耗时，终端收集器是否额外缓冲也尚未确认。
+
+runner 改为同时订阅 messages 与 updates，模型文本片段立即打印并 flush，工具调用与结果显式刷新，完整节点消息写入 JSONL。忽略消息通道中的完整消息，避免与 updates 重复打印，并在失败或取消时结束已输出的文本行。显示过的片段仍需经过最终响应校验，最终运行状态保留在 end 记录中。
+
+补充四项回归，覆盖首段文本在模型调用完成前刷新、工具参数片段合并与 checkpoint 完整消息、流中断以及最终响应截断校验。随后用户授权助手实际运行，四项回归及真实显示验证结果见上方记录。
+
+### 2026-12-03 改名后完整测试通过
+
+改名提交为 28254f1。用户按加载 .env 并设置 AGENT_TEST_DATABASE_URL="$AGENT_DATABASE_URL" 的完整 unittest 命令运行后反馈“跑成功了，没问题”。记录为用户报告完整套件通过，命令已启用 PostgreSQL 集成测试，未提供逐项输出与测试数量。
+
+下一步由用户通过真实 DeepSeek 完成文件报告、同会话追问、退出后恢复与新会话隔离验收，再结合执行记录讲解 State 到 Context。
+
 ### 2026-12-03 项目改名
 
 改名前提交为 f09be28，包含 Workspace、持久化连续对话、会话选择、测试与学习计划。用户已反馈该版本测试套件运行成功。
@@ -16,7 +126,7 @@
 
 Compose 项目标识 enterprise-agent 关联已有 PostgreSQL 容器与 Volume，advisory lock 延用原命名以维持新旧客户端互斥。应用连接标识更新为 task-agent。历史学习记录保留当时项目名称。
 
-改名后 Ruff、格式、mypy、pip 依赖检查及两种 CLI 帮助入口核对通过。Compose 在新目录仍定位到原健康容器与原 Volume。改名后的功能回归由用户运行。当前仓库配置了本地 Git 历史，远程地址尚未配置。
+改名后 Ruff、格式、mypy、pip 依赖检查及两种 CLI 帮助入口核对通过。Compose 在新目录仍定位到原健康容器与原 Volume。改名后的完整测试已由用户运行并反馈通过，见上方记录。当前仓库配置了本地 Git 历史，远程地址尚未配置。
 
 ### 2026-12-03 用户测试反馈与改名前基线
 
@@ -30,10 +140,10 @@ Compose 项目标识 enterprise-agent 关联已有 PostgreSQL 容器与 Volume�
 | --- | --- |
 | 模型接入、图循环、ToolNode、节点日志与错误反馈 | 已复用到文件任务 |
 | Ruff、mypy、受控模型测试、日志阅读脚本 | 沿用并调整通用回归 |
-| Workspace、list_files/read_file/search_files/write_file | 本轮实现，真实模型验收待用户执行 |
+| Workspace、list_files/read_file/search_files/write_file | 真实文件任务与报告落盘已完成，发现一处字段语义错误待修正验收 |
 | 文件任务 Prompt 与 CLI 入口 | 本轮接入，Workspace 绑定到四个工具 |
 | Sandbox 代码执行、真实 CSV 指标计算与图表 | V0.2 推进，具体运行方案及真实数据集待选定 |
-| PostgreSQL Checkpoint、多轮输入、会话分隔与跨进程恢复 | 已接入，真实数据库跨进程恢复与模型验收待用户执行 |
+| PostgreSQL Checkpoint、多轮输入、会话分隔与跨进程恢复 | 数据库集成回归通过，真实同会话追问完成，用户恢复与隔离验收继续推进 |
 | CLI 会话列表、编号恢复、--continue、恢复预览 | 已实现，功能验收待用户执行 |
 | Skills、RAG、MCP、隔离执行与基础 FastAPI | V0.2 待推进 |
 | 异步服务、SSE、数据库、授权、Web 与部署 | V0.3 待推进 |
@@ -48,7 +158,7 @@ Compose 项目标识 enterprise-agent 关联已有 PostgreSQL 容器与 Volume�
 
 多 Task 模式、五字段 Schema、Artifact 版本及跨存储一致性保留为候选方向，随具体功能需要评估。前次同步将这些设计直接纳入近期工程工作，已据最新讨论调整。下文 03 同步记录保留当时的学习过程与设计选择。
 
-V0.1 文件工具、CLI 连续对话和恢复机制已实现，完整回归、真实文件任务及数据库恢复验收待用户执行。当前运行目录仅发现旧 Demo 记录，尚无新版验收结果可登记。
+V0.1 文件工具、CLI 连续对话和恢复机制已实现。改名后的完整回归已由用户反馈通过，真实 DeepSeek 文件任务、连续追问及重启恢复验收待用户执行。
 
 ### 2026-12-03 最新 03 学习进度同步
 
@@ -56,7 +166,7 @@ V0.1 文件工具、CLI 连续对话和恢复机制已实现，完整回归、�
 
 | 专项任务 | 学习进度 | 本地工程状态 |
 | --- | --- | --- |
-| 一，Session 与 Checkpoint | 基础机制已学，工程验收暂挂 | PostgreSQL、连续对话、历史选择及恢复入口已实现，完整回归与真实模型验收待用户运行 |
+| 一，Session 与 Checkpoint | 基础机制已学，工程验收暂挂 | PostgreSQL、连续对话、历史选择及恢复入口已实现，完整 93 项自动化回归通过，真实模型体验与理解验收待用户完成 |
 | 二，通用任务 State | 2.1～2.8 已讲解，部分问答通过，第一版 Schema 已形成 | AgentState 当前为 messages 与 workspace_root，业务字段及多 Task 管理待落实 |
 | 三，Graph State 与 Context | 专项待学习 | 当前 model 节点直接使用 State.messages，后续对照实际请求学习 Context Assembly |
 | 四，Interrupt 与 HITL | 专项待学习 | 最小暂停、恢复与副作用实验待开展 |
@@ -278,7 +388,7 @@ DeepSeek 初始化曾因终端环境中的 socks:// 代理地址失败。已为�
 
 ## 当前边界
 
-CLI 展示节点完成后的进度，逐 token 输出留到后续学习。run 执行单次任务，chat 使用 PostgreSQL checkpoint 延续同一会话，每轮单独保存执行记录。记录包含节点输出的完整框架消息，响应完整性检查失败时保存原始 AIMessage，其他运行异常记录错误类型。未完成执行可显式 /retry 接续，完整取消语义及部分失败恢复随后续专题推进。
+run/chat 已接入模型文本片段与节点进度，tui 在独立终端界面消费同一执行链路的事件。run 执行单次任务，chat 与 tui 使用 PostgreSQL checkpoint 延续同一会话，每轮单独保存执行记录。记录包含节点输出的完整框架消息，响应完整性检查失败时保存原始 AIMessage，其他运行异常记录错误类型。未完成执行可显式 /retry 接续，完整取消语义及部分失败恢复随后续专题推进。
 
 当前可读取和搜索受限文本、保存报告，并通过 chat 接入连续对话与 PostgreSQL 持久化。接下来的多轮和数据库跨进程恢复验收由用户执行。Sandbox 代码执行、计算绘图和服务化按后续里程碑推进。旧 QueryAPI 及排查业务已从当前实现移除，历史记录保留在本文和 Git 基线。
 
