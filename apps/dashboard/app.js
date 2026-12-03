@@ -1,5 +1,10 @@
 const $ = (selector) => document.querySelector(selector);
-const statuses = ["待开始", "进行中", "阻塞", "待验收", "已完成"];
+import { filterTasks, groupTasks, homeTasks, groupLearning, activityDate, sortActivity, recentDeliveries } from "/model.mjs";
+let currentView = "home";
+let scope = "current";
+let completedOpen = false;
+const scrollPositions = {};
+const labels = { home: "当前重点", tasks: "任务", learning: "学习路径", activity: "活动与成果" };
 const tones = { "进行中": "active", "阻塞": "blocked", "待验收": "review", "已完成": "done" };
 let project = null;
 let documentRequest = 0;
@@ -70,6 +75,7 @@ function openTask(task) {
   const grid = el("div", "detail-grid");
   const fields = [
     ["任务编号", task.id], ["状态", badge(task.status)], ["目标", task.goal, true],
+    ["需要你参与", value(task.user_action, "无已登记动作"), true], ["暂缓原因", value(task.deferred_reason, "无"), true],
     ["范围", task.scope, true], ["验收条件", list(task.acceptance), true],
     ["负责人", task.owner], ["对应对话 ID", value(task.conversation_id, "待配置")],
     ["依赖", task.dependencies, true], ["执行位置", task.location, true],
@@ -81,80 +87,121 @@ function openTask(task) {
   $("#detail-content").replaceChildren(grid);
   $("#detail-dialog").showModal();
 }
-function renderGoal() {
-  const goal = project.goal;
+function showDetail(title, content) {
+  $("#detail-title").textContent = title;
+  $("#detail-content").replaceChildren(content);
+  $("#detail-dialog").showModal();
+}
+function row(title, summary, status, action) {
+  const button = el("button", "record-row");
+  const text = el("span", "row-text");
+  text.append(el("strong", "", title));
+  if (summary) text.append(el("span", "row-summary", summary));
+  button.append(text);
+  if (status) button.append(badge(status));
+  button.addEventListener("click", action);
+  return button;
+}
+function taskRow(task, participation = false) {
+  const button = row(task.title, participation ? task.user_action : task.goal, task.status, () => openTask(task));
+  if (task.deferred_reason?.trim()) button.querySelector(".row-text").append(el("span", "deferred", `暂缓 · ${task.deferred_reason}`));
+  return button;
+}
+function populate(selector, nodes, message = "暂无记录，待阶段交接补充。") {
+  $(selector).replaceChildren(...(nodes.length ? nodes : [empty(message)]));
+}
+function fields(items) {
+  const grid = el("div", "detail-grid");
+  for (const field of items) grid.append(detailField(...field));
+  return grid;
+}
+function openActivity(item) {
+  showDetail(item.title, fields([["类别", item.category], ["记录日期", item.date], ["内容", item.summary], ["来源", sourceButton(item.source, item.source)]]));
+}
+function openLearning(item) {
+  showDetail(item.title, fields([["学习阶段", item.stage || "待归类"], ["理解进度", item.status], ["学习接续", item.summary], ["工程验证（独立记录）", item.engineering || "待核对"], ["记录核对时间（非学习发生时间）", time(project.updated_at)], ["来源", sourceButton(item.source, item.source)]]));
+}
+function renderHome() {
+  const goal = project.product_goal;
   const panel = el("div", "goal-panel");
-  const main = el("div", "goal-main");
-  main.append(el("span", "milestone", `当前里程碑 · ${value(goal.milestone)}`), el("h2", "", goal.title), el("p", "", goal.summary));
-  const criteria = el("details", "criteria");
-  criteria.append(el("summary", "", "查看里程碑完成条件"), list(goal.criteria));
-  main.append(criteria);
-  const next = el("div", "goal-next");
-  next.append(el("p", "eyebrow", "NEXT STEPS"), el("h3", "", "接下来做什么"), list(goal.next_steps, true));
-  panel.append(main, next);
+  if (goal) {
+    panel.append(el("p", "label", `产品里程碑 · ${value(goal.milestone)}`), el("h2", "", goal.title), el("p", "", goal.summary));
+    const criteria = el("details", "criteria");
+    criteria.append(el("summary", "", "里程碑完成条件与计划"), list(goal.criteria), el("h3", "", "产品下一步"), list(goal.next_steps, true), sourceButton("docs/PLAN.md", "产品计划来源"));
+    panel.append(criteria);
+  } else panel.append(el("h2", "", "产品目标待配置"), el("p", "", "阶段记录尚未填写产品里程碑，请由项目统筹补充。"));
   $("#goal").replaceChildren(panel);
-  $("#stats").replaceChildren(...statuses.map((status) => {
-    const button = el("button", "stat");
-    const count = project.tasks.filter((task) => task.status === status).length;
-    button.append(el("span", "", status), el("strong", "", count));
-    button.setAttribute("aria-label", `筛选${status}任务，共 ${count} 项`);
-    button.addEventListener("click", () => { $("#status-filter").value = status; renderTasks(); $("#tasks").scrollIntoView({ behavior: "smooth" }); });
-    return button;
-  }));
+  const tasks = homeTasks(project.tasks);
+  populate("#participation-list", tasks.participation.map(task => taskRow(task, true)), "暂无已登记的用户参与事项。");
+  populate("#next-list", tasks.next.map(task => taskRow(task)), "暂无可推进事项，暂缓原因可在任务详情查看。");
+  populate("#recent-list", recentDeliveries(project.daily).map(item => row(item.title, "", item.category, () => openActivity(item))), "暂无开发、交付或验证记录。");
+  populate("#learning-current", groupLearning(project.learning).find(group => group.stage === "当前停留").items.map(item => row(item.title, item.summary, item.status, () => openLearning(item))), "当前学习接续点待配置，可在学习路径查看全部主题。");
 }
 function renderTasks() {
   if (!project) return;
-  const query = $("#search").value.trim().toLocaleLowerCase();
+  const query = $("#search").value;
   const status = $("#status-filter").value;
-  const tasks = project.tasks.filter((task) => (!status || task.status === status) && JSON.stringify(task).toLocaleLowerCase().includes(query));
-  $("#task-total").textContent = `${tasks.length} / ${project.tasks.length}`;
-  $("#task-list").replaceChildren(...tasks.map((task) => {
-    const card = el("button", "task-card");
-    card.type = "button";
-    const body = el("div");
-    const title = el("div", "task-title");
-    title.append(badge(task.status), el("h3", "", task.title));
-    const meta = el("div", "task-meta");
-    meta.append(el("span", "", `负责人 · ${value(task.owner)}`), el("span", "", `更新 · ${time(task.updated_at)}`));
-    body.append(title, el("p", "", value(task.goal)), meta);
-    card.append(body, el("span", "task-arrow", "详情"));
-    card.addEventListener("click", () => openTask(task));
-    return card;
-  }));
-  if (!tasks.length) $("#task-list").append(empty("没有匹配的任务。试试其他关键词或切换为全部状态。"));
+  const tasks = filterTasks(project.tasks, { scope, query, status });
+  $("#task-total").textContent = `显示 ${tasks.length} 项任务`;
+  const nodes = [];
+  for (const group of groupTasks(tasks)) {
+    if (!group.tasks.length) continue;
+    const section = el(group.status === "已完成" ? "details" : "section", "task-group");
+    if (group.status === "已完成") {
+      section.open = completedOpen || Boolean(query.trim()) || status === "已完成";
+      section.append(el("summary", "", `已完成 · ${group.tasks.length} 项`));
+      section.addEventListener("toggle", () => { if (section.isConnected) completedOpen = section.open; });
+    } else section.append(el("h2", "", group.status));
+    section.append(...group.tasks.map(task => taskRow(task)));
+    nodes.push(section);
+  }
+  populate("#task-list", nodes, "没有匹配的任务。清空筛选或切换全部任务后重试。");
+  for (const button of document.querySelectorAll("[data-scope]")) button.setAttribute("aria-pressed", String(button.dataset.scope === scope));
+}
+function renderLearning() {
+  const nodes = [];
+  for (const group of groupLearning(project.learning)) {
+    if (!group.items.length && group.stage === "待归类") continue;
+    const section = el("section", `learning-stage ${group.stage === "当前停留" ? "current" : ""}`);
+    section.append(el("h2", "", group.stage));
+    if (!group.items.length) section.append(empty("此阶段暂无记录。"));
+    for (const item of group.items) {
+      const article = el("article", "learning-item");
+      article.append(row(item.title, item.summary, item.status, () => openLearning(item)), el("p", "engineering", `工程验证 · ${item.engineering || "待核对"}`));
+      section.append(article);
+    }
+    nodes.push(section);
+  }
+  populate("#learning-list", nodes);
 }
 function renderDaily() {
   if (!project) return;
-  const date = $("#date-filter").value;
-  const rows = project.daily.filter((item) => !date || item.date === date).slice().sort((a, b) => b.date.localeCompare(a.date));
-  $("#daily-list").replaceChildren(...rows.map((item) => {
-    const row = el("article", "daily-row");
-    const body = el("div");
-    body.append(badge(item.category), el("h3", "", item.title), el("p", "", item.summary), sourceButton(item.source));
-    row.append(el("p", "daily-date", item.date), body);
-    return row;
-  }));
-  if (!rows.length) $("#daily-list").append(empty("该日期暂无记录。阶段交接后会在这里显示更新。"));
+  populate("#daily-list", sortActivity(project.daily, $("#date-filter").value).map(item => {
+    const article = el("article", "activity-item");
+    article.append(el("p", "label muted", item.date), row(item.title, item.summary, item.category, () => openActivity(item)));
+    return article;
+  }), "该日期暂无活动记录。");
 }
-function renderCards() {
-  $("#conversation-list").replaceChildren(...project.conversations.map((item) => {
-    const card = el("article", "card");
-    card.append(el("p", "eyebrow", item.role), el("h3", "", item.title), badge(item.status), el("p", "", item.summary), el("div", "conversation-id", `对话 ID · ${value(item.id, "待配置")}`), el("p", "timestamp", `最近核对 · ${time(item.checked_at)}`), sourceButton(item.source));
-    return card;
-  }));
-  $("#learning-list").replaceChildren(...project.learning.map((item) => {
-    const card = el("article", "card");
-    card.append(badge(item.status), el("h3", "", item.title), el("p", "", item.summary), sourceButton(item.source));
-    return card;
-  }));
-  $("#artifact-list").replaceChildren(...project.artifacts.map((item) => {
-    const card = el("article", "card artifact");
-    card.append(el("p", "eyebrow", "DOCUMENT"), el("h3", "", item.title), el("p", "", item.summary), sourceButton(item.path, item.path));
-    return card;
-  }));
-  for (const selector of ["#conversation-list", "#learning-list", "#artifact-list"]) {
-    if (!$(selector).children.length) $(selector).append(empty("暂无记录，待阶段交接补充。"));
+function renderActivity() {
+  renderDaily();
+  populate("#artifact-list", project.artifacts.map(item => row(item.title, item.summary, "文档", () => openDocument(item.path))));
+  populate("#conversation-list", project.conversations.map(item => row(item.title, item.role, "", () => {
+    showDetail(item.title, fields([["职责", item.role], ["状态", item.status], ["对话 ID", value(item.id, "待配置")], ["最近核对", time(item.checked_at)], ["交接摘要", item.summary], ["来源", sourceButton(item.source, item.source)]]));
+  })));
+}
+function switchView(view) {
+  if (!labels[view] || view === currentView) return;
+  scrollPositions[currentView] = window.scrollY;
+  currentView = view;
+  for (const pane of document.querySelectorAll("[data-pane]")) pane.hidden = pane.dataset.pane !== view;
+  for (const button of document.querySelectorAll("nav [data-view]")) {
+    if (button.dataset.view === view) button.setAttribute("aria-current", "page");
+    else button.removeAttribute("aria-current");
   }
+  $("#crumb").textContent = labels[view];
+  document.title = `Task Agent · ${labels[view]}`;
+  window.scrollTo(0, scrollPositions[view] || 0);
+  if (document.activeElement?.closest("[hidden]")) $("main").focus({ preventScroll: true });
 }
 async function load() {
   const refresh = $("#refresh");
@@ -163,34 +210,34 @@ async function load() {
   $("#feedback").replaceChildren();
   try {
     const data = await fetchJSON("/api/project");
-    if (data.schema_version !== 1 || !data.goal || !["tasks", "daily", "conversations", "artifacts", "learning"].every((key) => Array.isArray(data[key]))) throw new Error("项目记录格式不受支持");
+    if (data.schema_version !== 1 || !["tasks", "daily", "conversations", "artifacts", "learning"].every(key => Array.isArray(data[key]))) throw new Error("项目记录格式不受支持");
+    // Close nested documents before replacing the rows that own their focus targets.
+    for (const id of ["#document-dialog", "#detail-dialog"]) if ($(id).open) $(id).close();
+    documentRequest++;
     project = data;
-    $("#updated").textContent = `记录更新于 ${time(data.updated_at)}`;
-    $("#record-source").replaceChildren(sourceButton(data.source, `记录来源 · ${data.source}`));
+    $("#updated").textContent = `记录更新于 ${time(data.updated_at)} · 非实时`;
+    $("#record-source").replaceChildren(sourceButton(data.source, "记录来源"));
     const selectedDate = $("#date-filter").value;
-    const dates = [...new Set(data.daily.map((item) => item.date))].sort().reverse();
-    $("#date-filter").replaceChildren(new Option("全部日期", ""), ...dates.map((date) => new Option(date, date)));
+    const dates = [...new Set(data.daily.map(activityDate))].sort().reverse();
+    $("#date-filter").replaceChildren(new Option("全部日期", ""), ...dates.map(date => new Option(date, date)));
     if (dates.includes(selectedDate)) $("#date-filter").value = selectedDate;
-    renderGoal(); renderTasks(); renderDaily(); renderCards();
+    renderHome(); renderTasks(); renderLearning(); renderActivity();
     $("#feedback").append(el("p", "success", "已读取保存的项目记录"));
   } catch (error) {
-    $("#feedback").append(el("p", "error", `无法刷新项目记录：${error.message}。${project ? "当前保留上次成功读取的内容；" : ""}请检查本地服务与记录文件，然后点击“刷新记录”重试。`));
+    $("#feedback").append(el("p", "error", `无法刷新项目记录：${error.message}。${project ? "当前保留上次成功读取的内容；" : ""}请检查本地服务与记录文件，再点击“刷新记录”重试。`));
     if (!project) $("#updated").textContent = "项目记录暂不可用";
-  } finally { refresh.disabled = false; refresh.textContent = "↻ 刷新记录"; }
+  } finally { refresh.disabled = false; refresh.textContent = "刷新记录"; }
 }
 $("#refresh").addEventListener("click", load);
 $("#search").addEventListener("input", renderTasks);
-$("#status-filter").addEventListener("change", renderTasks);
+$("#status-filter").addEventListener("change", () => { if ($("#status-filter").value === "已完成") scope = "all"; renderTasks(); });
 $("#date-filter").addEventListener("change", renderDaily);
+$("#clear-filters").addEventListener("click", () => { $("#search").value = ""; $("#status-filter").value = ""; renderTasks(); });
+for (const button of document.querySelectorAll("[data-scope]")) button.addEventListener("click", () => { scope = button.dataset.scope; if (scope === "current" && $("#status-filter").value === "已完成") $("#status-filter").value = ""; renderTasks(); });
+for (const button of document.querySelectorAll("[data-view]")) button.addEventListener("click", () => switchView(button.dataset.view));
 $("#close-detail").addEventListener("click", () => $("#detail-dialog").close());
 $("#close-document").addEventListener("click", () => $("#document-dialog").close());
 for (const dialog of document.querySelectorAll("dialog")) {
-  dialog.addEventListener("click", (event) => { if (event.target === dialog) { const rect = dialog.getBoundingClientRect(); if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close(); } });
+  dialog.addEventListener("click", event => { if (event.target === dialog) { const rect = dialog.getBoundingClientRect(); if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close(); } });
 }
-const observer = new IntersectionObserver((entries) => {
-  for (const entry of entries) if (entry.isIntersecting) {
-    for (const link of document.querySelectorAll("nav a")) { const active = link.hash === `#${entry.target.id}`; link.classList.toggle("active", active); if (active) link.setAttribute("aria-current", "location"); else link.removeAttribute("aria-current"); }
-  }
-}, { rootMargin: "-5% 0px -65% 0px" });
-for (const section of document.querySelectorAll("main section")) observer.observe(section);
 load();

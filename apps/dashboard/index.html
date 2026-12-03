@@ -1,54 +1,40 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light">
-  <title>Task Agent · 项目总览</title>
-  <link rel="stylesheet" href="/styles.css">
-  <script type="module" src="/app.js"></script>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light">
+<title>Task Agent · 项目工作台</title><link rel="stylesheet" href="/styles.css"><script type="module" src="/app.js"></script>
 </head>
 <body>
-  <a class="skip" href="#main">跳转到内容</a>
-  <aside class="sidebar">
-    <a class="brand" href="#overview"><span class="brand-mark">ta</span><span>Task Agent<small>项目工作台</small></span></a>
-    <p class="nav-label">工作空间</p>
-    <nav aria-label="页面导航">
-      <a href="#overview" class="active"><span>◫</span>项目总览</a>
-      <a href="#tasks"><span>☷</span>任务进度</a>
-      <a href="#daily"><span>◷</span>每日记录</a>
-      <a href="#conversations"><span>◎</span>对话分工</a>
-      <a href="#learning"><span>◇</span>学习理解</a>
-      <a href="#artifacts"><span>▤</span>成果与文档</a>
-    </nav>
-    <div class="sidebar-foot"><span class="local-dot"></span> 本地项目记录<p>阶段交接时更新<br>状态以最近核对时间为准</p></div>
-  </aside>
-  <div class="workspace">
-    <header class="topbar"><span>工作空间 <span class="slash">/</span> task-agent</span><span class="local-label">仅本地使用</span></header>
-    <main id="main">
-      <section id="overview" aria-labelledby="page-title">
-        <div class="page-heading"><div><p class="eyebrow">GENERAL-PURPOSE TASK AGENT</p><h1 id="page-title">项目总览</h1><p class="muted">当前目标、推进情况，以及接下来要做的事。</p></div><button id="refresh" class="secondary">↻ 刷新记录</button></div>
-        <div class="record-meta"><span id="updated">正在读取项目记录…</span><span id="record-source"></span></div>
-        <div id="feedback" role="status" aria-live="polite"></div>
-        <div id="goal"></div>
-        <div id="stats" class="stats" aria-label="任务状态统计"></div>
-      </section>
-      <section id="tasks" class="section" aria-labelledby="tasks-title">
-        <div class="section-heading"><div><p class="eyebrow">WORK IN PROGRESS</p><h2 id="tasks-title">任务进度 <span id="task-total" class="count"></span></h2></div><p class="muted">工程验证与学习理解独立记录</p></div>
-        <div class="toolbar"><label class="search"><span>⌕</span><input id="search" type="search" placeholder="搜索任务、负责人、结果…" aria-label="搜索任务"></label><label class="select-label">状态 <select id="status-filter"><option value="">全部状态</option><option>待开始</option><option>进行中</option><option>阻塞</option><option>待验收</option><option>已完成</option></select></label></div>
-        <div id="task-list" class="task-list"></div>
-      </section>
-      <section id="daily" class="section" aria-labelledby="daily-title">
-        <div class="section-heading"><div><p class="eyebrow">DAILY LOG</p><h2 id="daily-title">每日记录</h2></div><label class="select-label">日期 <select id="date-filter"><option value="">全部日期</option></select></label></div>
-        <div id="daily-list" class="panel"></div>
-      </section>
-      <section id="conversations" class="section" aria-labelledby="conversations-title"><div class="section-heading"><div><p class="eyebrow">COLLABORATION</p><h2 id="conversations-title">对话分工</h2></div><p class="muted">最近核对或汇报的状态，非实时运行状态</p></div><div id="conversation-list" class="card-grid"></div></section>
-      <section id="learning" class="section" aria-labelledby="learning-title"><div class="section-heading"><div><p class="eyebrow">LEARNING TRACK</p><h2 id="learning-title">学习理解</h2></div><p class="muted">代码验证通过后，继续追踪理解与验收</p></div><div id="learning-list" class="card-grid"></div></section>
-      <section id="artifacts" class="section" aria-labelledby="artifacts-title"><div class="section-heading"><div><p class="eyebrow">PROJECT LIBRARY</p><h2 id="artifacts-title">成果与文档</h2></div></div><div id="artifact-list" class="card-grid"></div></section>
-      <footer>Task Agent · 项目记录工作台 <span>由阶段交接记录驱动</span></footer>
-    </main>
-  </div>
-  <dialog id="detail-dialog" aria-labelledby="detail-title"><div class="dialog-header"><h2 id="detail-title">任务详情</h2><button id="close-detail" class="secondary" aria-label="关闭任务详情">关闭 ×</button></div><div id="detail-content"></div></dialog>
-  <dialog id="document-dialog" aria-labelledby="document-title"><div class="dialog-header"><h2 id="document-title">来源文档</h2><button id="close-document" class="secondary" aria-label="关闭来源文档">关闭 ×</button></div><div id="document-content" aria-live="polite"></div></dialog>
-</body>
-</html>
+<a class="skip" href="#main">跳转到内容</a>
+<aside class="sidebar">
+ <div class="brand">task agent<small>项目工作台</small></div>
+ <nav aria-label="工作台导航"><button data-view="home" aria-current="page">当前重点</button><button data-view="tasks">任务</button><button data-view="learning">学习路径</button><button data-view="activity">活动与成果</button></nav>
+ <div class="sidebar-foot">本地项目记录<p>阶段交接时更新<br>状态以最近核对时间为准</p></div>
+</aside>
+<div class="workspace">
+<header class="topbar"><span>task-agent / <span id="crumb">当前重点</span></span><button id="refresh" class="secondary">刷新记录</button></header>
+<main id="main" tabindex="-1">
+ <div class="record-meta"><span id="updated">正在读取项目记录…</span><span id="record-source"></span></div>
+ <div id="feedback" role="status" aria-live="polite"></div>
+ <section data-pane="home" aria-labelledby="home-title"><div class="page-heading"><h1 id="home-title">当前重点</h1><p class="muted">先看需要推进的事，再查看完整记录。</p></div>
+  <div id="goal"></div>
+  <div class="columns"><div><section><div class="section-heading"><h2>需要你参与</h2><button data-view="tasks" class="text-button">查看任务</button></div><div id="participation-list"></div></section><section class="section"><h2>随后推进</h2><div id="next-list"></div></section></div>
+   <div><section><h2>最近交付</h2><div id="recent-list"></div></section><section class="section"><div class="section-heading"><h2>学习接续点</h2><button data-view="learning" class="text-button">学习路径</button></div><div id="learning-current"></div></section></div></div>
+ </section>
+ <section data-pane="tasks" hidden aria-labelledby="tasks-title"><div class="page-heading"><h1 id="tasks-title">任务</h1><p class="muted">按处理阶段归组，点击查看验收、暂缓原因与证据。</p></div>
+  <div class="scope-buttons" aria-label="任务范围"><button data-scope="current" aria-pressed="true">当前待办</button><button data-scope="all" aria-pressed="false">全部任务</button></div>
+  <div class="toolbar"><label class="search"><span class="sr-only">搜索任务</span><input id="search" type="search" placeholder="搜索任务、负责人、结果…"></label><label>状态 <select id="status-filter"><option value="">全部状态</option><option>待开始</option><option>进行中</option><option>阻塞</option><option>待验收</option><option>已完成</option></select></label><button id="clear-filters" class="text-button">清空筛选</button></div>
+  <p id="task-total" class="muted label" aria-live="polite"></p><div id="task-list"></div>
+ </section>
+ <section data-pane="learning" hidden aria-labelledby="learning-title"><div class="page-heading"><h1 id="learning-title">学习路径</h1><p class="muted">学习掌握情况与工程验证分别记录。</p></div><div id="learning-list"></div></section>
+ <section data-pane="activity" hidden aria-labelledby="activity-title"><div class="page-heading"><h1 id="activity-title">活动与成果</h1><p class="muted">按时间查看交付、验证、决定与可追溯的协作记录。</p></div>
+  <div class="toolbar"><label>日期 <select id="date-filter"><option value="">全部日期</option></select></label></div>
+  <div class="columns"><section><h2>活动记录</h2><div id="daily-list"></div></section><section><h2>成果与文档</h2><div id="artifact-list"></div></section></div>
+  <section class="section"><h2>对话分工</h2><p class="muted label">记录最近核对或汇报状态，非实时运行状态。</p><div id="conversation-list"></div></section>
+ </section>
+ <footer>Task Agent · 由阶段交接记录驱动</footer>
+</main>
+</div>
+<dialog id="detail-dialog" aria-labelledby="detail-title"><div class="dialog-header"><span class="label muted">记录详情</span><button id="close-detail" class="secondary">关闭</button></div><div class="detail-heading"><h2 id="detail-title"></h2></div><div id="detail-content"></div></dialog>
+<dialog id="document-dialog" aria-labelledby="document-title"><div class="dialog-header"><h2 id="document-title">来源文档</h2><button id="close-document" class="secondary">关闭</button></div><div id="document-content" aria-live="polite"></div></dialog>
+</body></html>
