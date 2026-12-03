@@ -1250,7 +1250,7 @@
     {
       "id": "stage-handoff",
       "title": "COORD-003｜统一记录与双端阶段交接",
-      "status": "进行中",
+      "status": "待验收",
       "goal": "COORD-003｜统一记录与双端阶段交接",
       "scope": "P1；待领取第2项。仓库为统一基准，以变化/依据/待办/来源阶段摘要同步；先手动格式，再核实接口权限。 已归并用户授权的上下文减负规则，当前只落实文档与人工流程。",
       "acceptance": [
@@ -1261,23 +1261,24 @@
         "先核实两端能力与权限，再确定自动化范围，不承诺未验证读写"
       ],
       "owner": "COORD-003独立执行负责人；统筹整合",
-      "conversation_id": "01a23c94-450a-7de3-a58c-e3d7b729987c",
+      "conversation_id": "01a23cc5-d100-7f71-83da-859130ef037f",
       "dependencies": "已有短交接规则；调查/增量验证可独立并行，最终队列整合等待COORD-002契约。",
-      "location": "新独立Codex worktree任务准备中：client-new-thread:d066f1fd-1b8a-44da-a96f-40f062920350",
+      "location": "worktree 7236；codex/stage-handoff；执行51cd0e1整合46c5e7a",
       "updated_at": "2026-12-04T00:33:15+08:00",
       "source": "docs/TASKS.md",
       "source_refs": [
         "学习交流交接：01a23c94-9242-7e33-b06f-e2d78e86cb79；2026-12-04用户批准登记，不中断当前执行",
-        "学习交流任务01a23c94-9242-7e33-b06f-e2d78e86cb79于2026-12-04转交：落实统筹少做具体执行、统一短交接、短当前状态入口。"
+        "学习交流任务01a23c94-9242-7e33-b06f-e2d78e86cb79于2026-12-04转交：落实统筹少做具体执行、统一短交接、短当前状态入口。",
+        "docs/deliveries/stage-handoff.md"
       ],
-      "result": "已按用户新授权派发独立任务task-agent｜COORD-003 双端阶段交接，与COORD-002/004并行；不重复修改队列模块或总记录。",
+      "result": "六项短模板与真实Codex→ChatGPT→回读闭环通过；单次增量按最新用户决定纠正旧方案。人工去重与草稿冲突检查通过。报告docs/deliveries/stage-handoff.md。",
       "remaining": [
-        "继续验证双端增量接续与冲突处理",
-        "核实实际接口与权限后决定自动同步范围；不承诺未经验证的写入能力"
+        "统筹将交付写入COORD-002运行结果并显示",
+        "用户接续体验与长期减负效果待观察；ChatGPT直读写本地仓库及自动同步未验证"
       ],
       "engineering": "仅登记，机制未完成验证",
-      "implementation": "文档和人工规则已落盘；完整任务未完成",
-      "validation": "记录结构与文档差异检查；流程持续效果未验证",
+      "implementation": "人工交接与能力核对完成；自动同步未实现",
+      "validation": "真实list/read/send/read及人工增量/去重/冲突/四维验证通过；静态通过；产品回归不适用未执行",
       "experience": "本次规则已采用；接续可靠性和上下文效果待观察",
       "learning": "不涉及新增教学验收",
       "user_action": "",
@@ -1288,7 +1289,7 @@
     {
       "id": "orchestrator-trial",
       "title": "COORD-004｜Agent Orchestrator 小范围试用",
-      "status": "进行中",
+      "status": "待验收",
       "goal": "用真实小任务验证现成工具，作为自建自动调度器决策的前置证据。",
       "scope": "P1；待领取第3项，COORD-002之后，暂保持COORD-003第2项。仅试Agent Orchestrator，在独立工作目录/分支执行低影响任务链；核对安装要求、模型、认证、成本和环境适配。不购买订阅、不扩大凭据权限、不全面迁移或部署多个平台。",
       "acceptance": [
@@ -1302,20 +1303,22 @@
       "owner": "项目统筹；适配子任务orchestrator_fit",
       "conversation_id": "01a23c94-450a-7de3-a58c-e3d7b729987c",
       "dependencies": "COORD-002轻量登记与接续约定；领取时核对安装、模型接入、认证和环境条件。COORD-003无技术前置关系，暂按既有优先顺序安排。本试用结论是自建自动调度器或全面实现enqueue/claim/submit候选设计的前置证据。",
-      "location": "统筹worktree 4bbe；接续从docs/TASKS.md与project/records.json读取",
+      "location": "子代理orchestrator_fit；/tmp/coord004-evidence；最终报告docs/deliveries/orchestrator-trial.md",
       "updated_at": "2026-12-04T00:36:50+08:00",
       "source": "docs/TASKS.md",
       "source_refs": [
         "学习交流任务01a23c94-9242-7e33-b06f-e2d78e86cb79于2026-12-04转交用户明确授权：添加一次Agent Orchestrator小范围试用到任务列表，交给统筹",
-        "https://github.com/OrchestratorInc/agent-orchestrator"
+        "https://github.com/OrchestratorInc/agent-orchestrator",
+        "docs/deliveries/orchestrator-trial.md"
       ],
-      "result": "适配核对与隔离低影响试用已安排，作为COORD-002现成调度选择证据；四场景未通过前不声明可复用。",
+      "result": "建议部分复用会话、隔离、持久记录与恢复；本批采用轻量队列+Codex heartbeat。失败记录保留，所有试用Agent/daemon已停止，未留周期自动化。成本金额未知。",
       "remaining": [
-        "统筹在阶段边界安排环境适配核对、四场景试用与结论整理"
+        "结果归档进运行批次及页面",
+        "扩大Orchestrator复用前另验证原生依赖接口/网络故障幂等；本轮不扩张"
       ],
       "engineering": "仅登记，工具能力与环境适配未验证",
-      "implementation": "适配核对中",
-      "validation": "未完成",
+      "implementation": "固定v0.15.9隔离真实三任务试用完成",
+      "validation": "8项实证通过；依赖门控/恢复决定由外部协调，未证明原生自动DAG",
       "experience": "用户已批准登记；试用未开始",
       "learning": "不涉及新增教学验收",
       "user_action": "",
