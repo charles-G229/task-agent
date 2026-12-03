@@ -118,3 +118,78 @@ class DashboardTests(unittest.TestCase):
         record["tasks"].append(record["tasks"][0])
         path.write_text(json.dumps(record))
         self.assertEqual(self.request("/api/project")[0], 503)
+
+    def test_legacy_records_have_explicit_unknown_defaults(self) -> None:
+        path = self.root / "project/records.json"
+        record = json.loads(path.read_text())
+        record.pop("product_goal", None)
+        for task in record["tasks"]:
+            task.pop("user_action", None)
+            task.pop("deferred_reason", None)
+        for topic in record["learning"]:
+            topic.pop("stage", None)
+            topic.pop("engineering", None)
+        path.write_text(json.dumps(record))
+        status, data = self.request("/api/project")
+        self.assertEqual(status, 200)
+        self.assertIsNone(data["product_goal"])
+        self.assertEqual(data["tasks"][0]["user_action"], "")
+        self.assertEqual(data["tasks"][0]["deferred_reason"], "")
+        self.assertEqual(data["learning"][0]["stage"], "待归类")
+        self.assertEqual(data["learning"][0]["engineering"], "待核对")
+        self.assertEqual(json.loads(path.read_text()), record)
+
+    def test_independent_learning_and_deferred_metadata_roundtrip(self) -> None:
+        path = self.root / "project/records.json"
+        record = json.loads(path.read_text())
+        record["product_goal"] = dict(record["goal"], title="独立产品目标")
+        record["tasks"][0].update(
+            status="待开始", user_action="核对产物", deferred_reason="等待用户安排时间"
+        )
+        record["learning"][0].update(
+            stage="当前停留", status="理解待验收", engineering="自动化通过"
+        )
+        path.write_text(json.dumps(record))
+        status, data = self.request("/api/project")
+        self.assertEqual(status, 200)
+        self.assertEqual(data["product_goal"]["title"], "独立产品目标")
+        self.assertEqual(data["tasks"][0]["status"], "待开始")
+        self.assertEqual(data["tasks"][0]["deferred_reason"], "等待用户安排时间")
+        self.assertEqual(data["learning"][0]["status"], "理解待验收")
+        self.assertEqual(data["learning"][0]["engineering"], "自动化通过")
+        self.stop_server()
+        self.start_server()
+        self.assertEqual(self.request("/api/project")[1], data)
+
+    def test_new_metadata_rejects_unknown_stage_and_wrong_types(self) -> None:
+        path = self.root / "project/records.json"
+        original = path.read_text()
+        for key, bad_value in [("stage", "已完成"), ("engineering", True)]:
+            record = json.loads(original)
+            record["learning"][0][key] = bad_value
+            path.write_text(json.dumps(record))
+            self.assertEqual(self.request("/api/project")[0], 503)
+        for key in ["user_action", "deferred_reason"]:
+            record = json.loads(original)
+            record["tasks"][0][key] = ["invalid"]
+            path.write_text(json.dumps(record))
+            self.assertEqual(self.request("/api/project")[0], 503)
+        record = json.loads(original)
+        record["product_goal"] = {"title": "incomplete"}
+        path.write_text(json.dumps(record))
+        self.assertEqual(self.request("/api/project")[0], 503)
+
+    def test_frontend_module_is_allowlisted_without_exposing_tests(self) -> None:
+        assets = self.root / "apps/dashboard"
+        assets.mkdir(parents=True)
+        (assets / "model.mjs").write_text("export const value = 1;")
+        connection = HTTPConnection("127.0.0.1", self.server.server_port)
+        try:
+            connection.request("GET", "/model.mjs")
+            response = connection.getresponse()
+            self.assertEqual(response.status, 200)
+            self.assertEqual(response.getheader("Content-Type"), "text/javascript; charset=utf-8")
+            self.assertEqual(response.read(), b"export const value = 1;")
+        finally:
+            connection.close()
+        self.assertEqual(self.request("/tests/model.test.mjs")[0], 404)

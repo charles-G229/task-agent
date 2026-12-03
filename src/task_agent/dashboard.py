@@ -22,6 +22,7 @@ DOCUMENTS = frozenset(
         "docs/TASKS.md",
         "docs/DASHBOARD.md",
         "docs/deliveries/dashboard-v1.md",
+        "docs/deliveries/dashboard-redesign.md",
     }
 )
 MAX_BYTES = 2 * 1024 * 1024
@@ -56,6 +57,8 @@ class Task(Record):
     remaining: list[str]
     engineering: str
     learning: str
+    user_action: str = ""
+    deferred_reason: str = ""
 
 
 class Daily(Record):
@@ -83,6 +86,8 @@ class Artifact(Record):
 
 
 class Learning(Record):
+    stage: Literal["已建立基线", "当前停留", "后续主题", "待归类"] = "待归类"
+    engineering: str = "待核对"
     title: str
     status: str
     summary: str
@@ -94,6 +99,7 @@ class Project(Record):
     updated_at: str
     source: str
     goal: Goal
+    product_goal: Goal | None = None
     tasks: list[Task]
     daily: list[Daily]
     conversations: list[Conversation]
@@ -171,6 +177,7 @@ def make_handler(root: Path) -> type[BaseHTTPRequestHandler]:
                         "/": ("index.html", "text/html"),
                         "/index.html": ("index.html", "text/html"),
                         "/app.js": ("app.js", "text/javascript"),
+                        "/model.mjs": ("model.mjs", "text/javascript"),
                         "/styles.css": ("styles.css", "text/css"),
                     }
                     if url.path not in assets:
