@@ -92,3 +92,36 @@ test('补充来源只为白名单文档提供预览，保留外部链接和交�
     assert.equal(previewableSource(ref), false);
   }
 });
+
+test('队列汇总分别保留工程状态、用户验收与尝试数', async () => {
+  const { batchSummary } = await import('../model.mjs');
+  const batch = { tasks: [
+    { id: 'one', status: 'succeeded', requires_review: true, user_acceptance: 'pending', attempts: [{}, {}] },
+    { id: 'two', status: 'failed', requires_review: false, user_acceptance: 'not_required', attempts: [{}] },
+    { id: 'three', status: 'running', requires_review: true, user_acceptance: 'pending', attempts: [{}] },
+    { id: 'four', status: 'blocked', requires_review: true, user_acceptance: 'rejected', attempts: [] },
+    { id: 'five', status: 'cancelled', requires_review: false, user_acceptance: 'not_required', attempts: [{}] },
+  ] };
+  const summary = batchSummary(batch);
+  assert.equal(summary.counts.succeeded, 1);
+  assert.equal(summary.counts.failed, 1);
+  assert.equal(summary.counts.blocked, 1);
+  assert.equal(summary.counts.cancelled, 1);
+  assert.deepEqual(summary.running.map(task => task.id), ['three']);
+  assert.deepEqual(summary.pendingReview.map(task => task.id), ['one', 'three']);
+  assert.deepEqual(summary.rejected.map(task => task.id), ['four']);
+  assert.equal(summary.attempts, 5);
+  assert.equal(batch.tasks[0].status, 'succeeded');
+});
+test('空队列合法，损坏结构拒绝，未运行与跳过不映射为通过', async () => {
+  const { batchSummary, validCoordination, validationLabels } = await import('../model.mjs');
+  assert.equal(validCoordination({ schema_version: 1, batches: [] }), true);
+  assert.equal(validCoordination({ schema_version: 2, batches: [] }), false);
+  assert.equal(validCoordination({ schema_version: 1, batches: [{ id: 'a', tasks: [{}] }] }), false);
+  assert.equal(validCoordination(null), false);
+  assert.deepEqual(batchSummary({tasks: []}).running, []);
+  assert.equal(batchSummary({tasks: []}).attempts, 0);
+  assert.equal(validationLabels.failed, '失败');
+  assert.equal(validationLabels.skipped, '跳过');
+  assert.equal(validationLabels.not_run, '未运行');
+});
