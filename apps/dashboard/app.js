@@ -1,5 +1,5 @@
 const $ = (selector) => document.querySelector(selector);
-import { previewableSource, filterTasks, groupMilestones, taskPlanning, taskMilestone, dimensions, currentLearning, learningCheckedAt, homeTasks, groupLearning, activityDate, sortActivity, recentDeliveries } from "/model.mjs";
+import { executionLabels, acceptanceLabels, validationLabels, batchSummary, validCoordination, previewableSource, filterTasks, groupMilestones, taskPlanning, taskMilestone, dimensions, currentLearning, learningCheckedAt, homeTasks, groupLearning, activityDate, sortActivity, recentDeliveries } from "/model.mjs";
 let currentView = "home";
 let scope = "current";
 const completedOpen = new Map();
@@ -243,7 +243,10 @@ function metadataFiles(files = []) {
   return container;
 }
 function executionLabel(status) { return executionLabels[status] || value(status); }
-function acceptanceLabel(status) { return acceptanceLabels[status] || value(status); }
+function acceptanceLabel(task) {
+  if (task.user_acceptance === "pending" && task.status !== "succeeded") return "尚未进入用户验收";
+  return acceptanceLabels[task.user_acceptance] || value(task.user_acceptance);
+}
 function queueResult(result) {
   if (!result) return empty("结果尚未提交。");
   const container = fields([["结果状态", executionLabel(result.status)], ["变更", result.changes],
@@ -263,7 +266,7 @@ function queueResult(result) {
 }
 function openQueueTask(batch, task) {
   const content = fields([["批次", `${batch.title} · ${batch.id}`], ["任务 ID", task.id], ["稳定请求 ID", task.request_id],
-    ["工程执行状态", executionLabel(task.status)], ["用户验收", acceptanceLabel(task.user_acceptance)],
+    ["工程执行状态", executionLabel(task.status)], ["用户验收", acceptanceLabel(task)],
     ["要求用户验收", task.requires_review ? "是" : "否"], ["验收意见", value(task.review_note, "未记录")],
     ["指令", task.instructions], ["依赖", task.depends_on], ["阻塞原因", value(task.blocked_reason, "无已记录原因")],
     ["尝试次数", `${task.attempts.length} / ${task.max_attempts}`], ["允许安全重试", task.retry_safe ? "是" : "否"],
@@ -296,7 +299,7 @@ function renderCoordination() {
     const ordered = el("ol", "queue-order");
     for (const task of batch.tasks) {
       const item = el("li");
-      item.append(row(task.title, `尝试 ${task.attempts.length}/${task.max_attempts} · ${acceptanceLabel(task.user_acceptance)}${task.blocked_reason ? ` · 阻塞：${task.blocked_reason}` : ""}`,
+      item.append(row(task.title, `尝试 ${task.attempts.length}/${task.max_attempts} · ${acceptanceLabel(task)}${task.blocked_reason ? ` · 阻塞：${task.blocked_reason}` : ""}`,
         executionLabel(task.status), () => openQueueTask(batch, task)));
       ordered.append(item);
     }

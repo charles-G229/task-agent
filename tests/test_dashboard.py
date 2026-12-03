@@ -112,6 +112,24 @@ class DashboardTests(unittest.TestCase):
         self.assertEqual(self.request("/api/project")[0], 200)
         self.assertEqual(self.request("/api/project", "attacker.invalid")[0], 403)
 
+    def test_coordination_is_independent_and_never_serves_logs(self) -> None:
+        status, empty = self.request("/api/coordination")
+        self.assertEqual(status, 200)
+        self.assertEqual(empty["batches"], [])
+        directory = self.root / "runs/coordination"
+        directory.mkdir(parents=True)
+        state = directory / "state.json"
+        state.write_text("{")
+        self.assertEqual(self.request("/api/coordination")[0], 503)
+        self.assertEqual(self.request("/api/project")[0], 200)
+        state.write_text(json.dumps({"schema_version": 1, "updated_at": "test", "batches": []}))
+        self.assertEqual(self.request("/api/coordination")[1]["updated_at"], "test")
+        for path in ["/runs/coordination/state.json", "/runs/coordination/evidence/log.txt"]:
+            self.assertEqual(self.request(path)[0], 404)
+        state.unlink()
+        state.symlink_to(self.root / ".env")
+        self.assertEqual(self.request("/api/coordination")[0], 503)
+
     def test_duplicate_ids_are_rejected(self) -> None:
         path = self.root / "project/records.json"
         record = json.loads(path.read_text())

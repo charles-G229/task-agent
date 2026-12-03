@@ -9,6 +9,7 @@ from urllib.parse import parse_qs, urlsplit
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+from task_agent.coordination import load_state
 from task_agent.paths import checkout_root
 
 DOCUMENTS = frozenset(
@@ -144,7 +145,9 @@ def load_project(root: Path) -> Project:
     return project
 
 
-def make_handler(root: Path) -> type[BaseHTTPRequestHandler]:
+def make_handler(
+    root: Path, coordination_state: Path | None = None
+) -> type[BaseHTTPRequestHandler]:
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, format: str, *args: object) -> None:
             # Request URLs can contain arbitrary text; keep them out of logs.
@@ -181,6 +184,9 @@ def make_handler(root: Path) -> type[BaseHTTPRequestHandler]:
             try:
                 if url.path == "/api/project":
                     self.json_response(200, load_project(root).model_dump())
+                elif url.path == "/api/coordination":
+                    state_path = coordination_state or root / "runs/coordination/state.json"
+                    self.json_response(200, load_state(state_path).model_dump())
                 elif url.path == "/api/document":
                     path = parse_qs(url.query).get("path", [""])[0]
                     if path not in DOCUMENTS:
@@ -216,6 +222,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="本地项目看板（只读，无模型或数据库要求）")
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--check", action="store_true", help="校验持久化项目记录后退出")
+    parser.add_argument("--coordination-state", type=Path, help="开发协作运行记录路径（只读）")
     args = parser.parse_args()
     root = checkout_root()
     if root is None:
@@ -231,7 +238,9 @@ def main() -> int:
     if not 0 <= args.port <= 65535:
         parser.error("端口必须在 0–65535 之间")
     try:
-        with ThreadingHTTPServer(("127.0.0.1", args.port), make_handler(root)) as server:
+        with ThreadingHTTPServer(
+            ("127.0.0.1", args.port), make_handler(root, args.coordination_state)
+        ) as server:
             print(f"项目看板 http://127.0.0.1:{server.server_port}", flush=True)
             server.serve_forever()
     except KeyboardInterrupt:
