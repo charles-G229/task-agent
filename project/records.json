@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-04T00:06:55+08:00",
+  "updated_at": "2026-12-04T00:15:26+08:00",
   "source": "docs/PROGRESS.md",
   "goal": {
     "title": "把 Task Agent 的进展看清楚",
@@ -12,16 +12,16 @@
       "工程验证与用户理解分别记录"
     ],
     "next_steps": [
-      "执行四视图改版并完成自动化与浏览器验证",
-      "统筹集成后由用户核对页面体验与初始内容",
-      "原报告修订、终端体验和 03 学习待后续安排"
+      "用户体验四视图看板并核对初始内容",
+      "按反馈修订或确认体验验收",
+      "原报告修订、终端体验和 03 学习按后续安排推进"
     ]
   },
   "tasks": [
     {
       "id": "dashboard-redesign",
       "title": "项目看板四视图改版",
-      "status": "进行中",
+      "status": "待验收",
       "goal": "突出产品目标和需要用户参与的事项，减少长页面平铺",
       "scope": "当前重点、任务、学习路径、活动与成果四视图",
       "acceptance": [
@@ -33,18 +33,16 @@
       "owner": "task-agent｜项目可视化第一版（实现）；项目统筹（集成验收）",
       "conversation_id": "01a23c94-e523-7ef0-9529-ea376f58534e",
       "dependencies": "已批准设计；主仓库 4a24644",
-      "location": "/home/charles/.codex/worktrees/6cca/task-agent · codex/dashboard-redesign；基础 4a24644",
-      "updated_at": "2026-12-04T00:06:55+08:00",
+      "location": "/home/charles/project/task-agent；执行分支 codex/dashboard-redesign；代码 e69ed28、c116799，交付 69d3c0a；统筹集成 9299c39",
+      "updated_at": "2026-12-04T00:15:26+08:00",
       "source": "docs/TASKS.md",
-      "result": "用户已在学习交流批准交互原型，统筹已派发改版。",
+      "result": "四视图实现与浏览器验收已交付；主仓库已集成并重启 8766 服务。",
       "remaining": [
-        "实现与相关验证",
-        "统筹核对并整合主仓库",
-        "用户页面体验验收"
+        "用户核对新版页面体验与初始内容"
       ],
-      "engineering": "改版尚未验证；首版历史测试不代表改版结果",
+      "engineering": "执行方完整 Python 106 项（含 PG4、看板10）、前端模型5与 TUI协议5通过；统筹整合分支复跑看板10、前端5、Ruff、格式、mypy通过。",
       "learning": "设计已由用户确认，学习理解继续独立追踪",
-      "user_action": "",
+      "user_action": "体验四个独立视图，核对首页重点、任务详情与初始记录是否清晰准确，并反馈需要调整之处。",
       "deferred_reason": ""
     },
     {
@@ -207,6 +205,13 @@
   "daily": [
     {
       "date": "2026-12-04",
+      "category": "交付",
+      "title": "四视图改版已集成主仓库",
+      "summary": "当前重点、任务、学习路径、活动与成果已交付；统筹复跑看板10与前端5及静态检查通过，待用户页面体验。",
+      "source": "docs/TASKS.md"
+    },
+    {
+      "date": "2026-12-04",
       "category": "决定",
       "title": "用户批准四视图改版并交统筹执行",
       "summary": "按当前重点、任务、学习路径、活动与成果重组；已派发执行负责人，改版验证待完成。",
@@ -267,9 +272,9 @@
       "role": "项目统筹",
       "title": "task-agent｜项目统筹",
       "id": "01a23c94-450a-7de3-a58c-e3d7b729987c",
-      "status": "主仓库已集成，待用户体验验收",
-      "checked_at": "2026-12-03T23:53:25+08:00",
-      "summary": "位置 /home/charles/.codex/worktrees/4bbe/task-agent；集中维护 PLAN、PROGRESS、TASKS，并同步页面摘要。 统筹已完成集成与主仓库回归核对，使用 8766 主仓库页面。",
+      "status": "四视图已集成，待用户体验验收",
+      "checked_at": "2026-12-04T00:15:26+08:00",
+      "summary": "四视图代码与扩展记录已集成主仓库，8766 已重启；交付与统筹回归通过。",
       "source": "docs/TASKS.md"
     },
     {
@@ -285,9 +290,9 @@
       "role": "执行任务",
       "title": "task-agent｜项目可视化第一版",
       "id": "01a23c94-e523-7ef0-9529-ea376f58534e",
-      "status": "四视图改版进行中（已派发）",
-      "checked_at": "2026-12-04T00:06:55+08:00",
-      "summary": "用户已批准设计，继续负责 DASH-002 实现、验证和交付。",
+      "status": "四视图已集成，待用户体验验收",
+      "checked_at": "2026-12-04T00:15:26+08:00",
+      "summary": "四视图代码与扩展记录已集成主仓库，8766 已重启；交付与统筹回归通过。",
       "source": "docs/TASKS.md"
     },
     {
@@ -335,6 +340,11 @@
       "title": "任务与交接账目",
       "path": "docs/TASKS.md",
       "summary": "负责人、任务状态、主仓库集成与遗留事项"
+    },
+    {
+      "title": "四视图改版交付摘要",
+      "path": "docs/deliveries/dashboard-redesign.md",
+      "summary": "实现、106项Python回归与浏览器交互证据"
     }
   ],
   "learning": [
