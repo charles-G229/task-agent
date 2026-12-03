@@ -193,3 +193,86 @@ class DashboardTests(unittest.TestCase):
         finally:
             connection.close()
         self.assertEqual(self.request("/tests/model.test.mjs")[0], 404)
+
+    def test_roadmap_defaults_do_not_infer_acceptance(self) -> None:
+        path = self.root / "project/records.json"
+        record = json.loads(path.read_text())
+        fields = ["implementation", "validation", "experience", "source_refs"]
+        for task in record["tasks"]:
+            for key in [*fields, "milestone", "planning"]:
+                task.pop(key, None)
+            task.update(status="已完成", engineering="验证通过", learning="尚未讲解")
+        for topic in record["learning"]:
+            for key in [*fields, "topic", "curriculum", "next_step", "checked_at"]:
+                topic.pop(key, None)
+        path.write_text(json.dumps(record))
+        status, data = self.request("/api/project")
+        self.assertEqual(status, 200)
+        self.assertEqual(data["tasks"][0]["milestone"], "未归类")
+        self.assertEqual(data["tasks"][0]["planning"], "近期")
+        self.assertEqual(data["tasks"][0]["learning"], "尚未讲解")
+        for item in [data["tasks"][0], data["learning"][0]]:
+            for key in fields[:3]:
+                self.assertEqual(item[key], "待核对")
+            self.assertEqual(item["source_refs"], [])
+        for key in ["topic", "next_step", "checked_at"]:
+            self.assertEqual(data["learning"][0][key], "")
+        self.assertEqual(data["learning"][0]["curriculum"], [])
+        self.assertEqual(json.loads(path.read_text()), record)
+
+    def test_roadmap_dimensions_and_curriculum_survive_restart(self) -> None:
+        path = self.root / "project/records.json"
+        record = json.loads(path.read_text())
+        dimensions = dict(implementation="已实现", validation="自动化通过", experience="待体验")
+        record["tasks"][0].update(
+            **dimensions,
+            milestone="V0.2",
+            planning="后续",
+            learning="未讲解",
+            source_refs=["docs/ROADMAP_AUDIT.md"],
+        )
+        record["learning"][0].update(
+            **dimensions,
+            topic="03",
+            curriculum=["节点重入", "副作用位置"],
+            next_step="设计中断实验",
+            checked_at="2026-12-04T10:00:00+08:00",
+            source_refs=["docs/PLAN.md"],
+            status="理解待验收",
+        )
+        path.write_text(json.dumps(record))
+        status, data = self.request("/api/project")
+        self.assertEqual(status, 200)
+        for section in ["tasks", "learning"]:
+            for key, expected in record[section][0].items():
+                self.assertEqual(data[section][0][key], expected)
+        self.stop_server()
+        self.start_server()
+        self.assertEqual(self.request("/api/project")[1], data)
+        (self.root / "docs/ROADMAP_AUDIT.md").write_text("# 审计证据")
+        self.assertEqual(
+            self.request("/api/document?path=docs/ROADMAP_AUDIT.md"),
+            (200, {"path": "docs/ROADMAP_AUDIT.md", "content": "# 审计证据"}),
+        )
+
+    def test_roadmap_types_and_planning_are_strict(self) -> None:
+        path = self.root / "project/records.json"
+        original = path.read_text()
+        invalid = [
+            ("tasks", "planning", "马上"),
+            ("tasks", "milestone", 1),
+            ("tasks", "source_refs", [1]),
+            ("tasks", "implementation", True),
+            ("learning", "curriculum", "课程"),
+            ("learning", "topic", 3),
+            ("learning", "checked_at", False),
+            ("learning", "source_refs", [False]),
+            ("learning", "validation", []),
+            ("learning", "experience", 1),
+        ]
+        for section, key, bad in invalid:
+            with self.subTest(section=section, key=key):
+                record = json.loads(original)
+                record[section][0][key] = bad
+                path.write_text(json.dumps(record))
+                self.assertEqual(self.request("/api/project")[0], 503)

@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Literal
 from urllib.parse import parse_qs, urlsplit
 
-from pydantic import BaseModel, ConfigDict, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from task_agent.paths import checkout_root
 
@@ -21,6 +21,7 @@ DOCUMENTS = frozenset(
         "docs/TUI.md",
         "docs/TASKS.md",
         "docs/DASHBOARD.md",
+        "docs/ROADMAP_AUDIT.md",
         "docs/deliveries/dashboard-v1.md",
         "docs/deliveries/dashboard-redesign.md",
     }
@@ -59,6 +60,12 @@ class Task(Record):
     learning: str
     user_action: str = ""
     deferred_reason: str = ""
+    milestone: str = "未归类"
+    planning: Literal["近期", "后续", "候选"] = "近期"
+    implementation: str = "待核对"
+    validation: str = "待核对"
+    experience: str = "待核对"
+    source_refs: list[str] = Field(default_factory=list)
 
 
 class Daily(Record):
@@ -88,6 +95,14 @@ class Artifact(Record):
 class Learning(Record):
     stage: Literal["已建立基线", "当前停留", "后续主题", "待归类"] = "待归类"
     engineering: str = "待核对"
+    topic: str = ""
+    curriculum: list[str] = Field(default_factory=list)
+    next_step: str = ""
+    checked_at: str = ""
+    source_refs: list[str] = Field(default_factory=list)
+    implementation: str = "待核对"
+    validation: str = "待核对"
+    experience: str = "待核对"
     title: str
     status: str
     summary: str
