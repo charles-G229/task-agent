@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { filterTasks, groupTasks, homeTasks, groupLearning, sortActivity, recentDeliveries } from '../model.mjs';
+import { filterTasks, groupTasks, groupMilestones, dimensions, currentLearning, learningCheckedAt, homeTasks, groupLearning, sortActivity, recentDeliveries } from '../model.mjs';
 const tasks = [
   { id: 'a', title: '报告', status: '待开始', user_action: '', deferred_reason: '' },
   { id: 'b', title: '恢复', status: '已完成', owner: 'Alice' },
@@ -47,6 +47,41 @@ test('时间排序考虑时区、最近交付最多三项，空记录安全', ()
   ];
   assert.equal(sortActivity(rows)[0].category, '开发');
   assert.equal(recentDeliveries(rows).length, 3);
-  assert.deepEqual(homeTasks([]), { participation: [], next: [] });
+  assert.deepEqual(homeTasks([]), { participation: [], deferred: [], next: [] });
   assert.deepEqual(filterTasks([]), []);
+});
+
+test('旧任务默认近期未归类，规划与里程碑筛选能找到后续候选', () => {
+  const rows = [...tasks, { id: 'f', status: '进行中', planning: '后续', milestone: 'V0.2' }, { id: 'g', status: '待开始', planning: '候选', milestone: 'V0.3' }];
+  assert.equal(filterTasks(rows).length, 4);
+  assert.deepEqual(filterTasks(rows, { scope: 'all', planning: '后续', milestone: 'V0.2', status: '进行中' }).map(t => t.id), ['f']);
+  assert.deepEqual(filterTasks(rows, { scope: 'all', planning: '候选', milestone: 'V0.2' }), []);
+  const groups = groupMilestones(rows);
+  assert.deepEqual(groups.map(g => g.milestone), ['未归类', 'V0.2', 'V0.3']);
+  assert.equal(groups.flatMap(g => g.groups.flatMap(s => s.tasks)).length, rows.length);
+});
+test('未来事项不进入首页，近期暂缓与参与分离', () => {
+  const home = homeTasks([
+    { id: 'future', status: '进行中', planning: '后续', user_action: '未来体验' },
+    { id: 'candidate', status: '待开始', planning: '候选' },
+    { id: 'paused', status: '待开始', user_action: '等待用户', deferred_reason: '暂缓' },
+    { id: 'active', status: '进行中' },
+  ]);
+  assert.deepEqual(home.participation, []);
+  assert.deepEqual(home.deferred.map(t => t.id), ['paused']);
+  assert.deepEqual(home.next.map(t => t.id), ['active']);
+});
+test('实现验证体验理解独立，历史工程通过不推断新字段', () => {
+  assert.deepEqual(dimensions({ engineering: '已通过', learning: '待理解' }), { implementation: '待核对', validation: '待核对', experience: '待核对', understanding: '待理解' });
+  const learning = { implementation: '完成', validation: '通过', experience: '待体验', status: '待验收', stage: '当前停留' };
+  assert.equal(dimensions(learning, true).understanding, '待验收');
+  assert.equal(dimensions(learning, true).experience, '待体验');
+  assert.equal(groupLearning([learning]).find(g => g.stage === '已建立基线').items.length, 0);
+});
+test('当前学习最多三条，主题核对时间优先且标明全局fallback', () => {
+  const rows = Array.from({length: 5}, (_, i) => ({ topic: '03', title: String(i), stage: '当前停留' }));
+  assert.equal(currentLearning(rows).length, 3);
+  assert.equal(rows.length, 5);
+  assert.deepEqual(learningCheckedAt({checked_at: 'topic-date'}, 'global-date'), { time: 'topic-date', inherited: false });
+  assert.deepEqual(learningCheckedAt({}, 'global-date'), { time: 'global-date', inherited: true });
 });

@@ -2,10 +2,12 @@ export const statuses = ["待验收", "进行中", "阻塞", "待开始", "已�
 export const stages = ["已建立基线", "当前停留", "后续主题", "待归类"];
 const present = (value) => typeof value === "string" && value.trim().length > 0;
 
-export function filterTasks(tasks, { scope = "current", query = "", status = "" } = {}) {
+export function filterTasks(tasks, { scope = "current", query = "", status = "", planning = "", milestone = "" } = {}) {
   const term = query.trim().toLocaleLowerCase();
   return tasks.filter((task) =>
-    (scope === "all" || task.status !== "已完成") &&
+    (scope === "all" || (task.status !== "已完成" && taskPlanning(task) === "近期")) &&
+    (!planning || taskPlanning(task) === planning) &&
+    (!milestone || taskMilestone(task) === milestone) &&
     (!status || task.status === status) &&
     (!term || Object.values(task).flat().join(" ").toLocaleLowerCase().includes(term)));
 }
@@ -13,9 +15,10 @@ export function groupTasks(tasks) {
   return statuses.map((status) => ({ status, tasks: tasks.filter((task) => task.status === status) }));
 }
 export function homeTasks(tasks) {
-  const active = tasks.filter((task) => task.status !== "已完成");
+  const active = filterTasks(tasks);
   return {
-    participation: active.filter((task) => present(task.user_action)),
+    participation: active.filter((task) => present(task.user_action) && !present(task.deferred_reason)),
+    deferred: active.filter((task) => present(task.deferred_reason)),
     next: active.filter((task) => !present(task.user_action) && !present(task.deferred_reason))
       .sort((a, b) => Number(b.status === "进行中") - Number(a.status === "进行中")),
   };
@@ -34,4 +37,22 @@ export function sortActivity(items, date = "") {
 }
 export function recentDeliveries(items) {
   return sortActivity(items.filter((item) => ["开发", "交付", "验证"].includes(item.category))).slice(0, 3);
+}
+
+export function taskPlanning(task) { return task.planning || "近期"; }
+export function taskMilestone(task) { return task.milestone || "未归类"; }
+export function groupMilestones(tasks) {
+  return [...new Set(tasks.map(taskMilestone))].map(milestone => ({
+    milestone, groups: groupTasks(tasks.filter(task => taskMilestone(task) === milestone)),
+  }));
+}
+export function dimensions(item, learning = false) {
+  return { implementation: item.implementation || "待核对", validation: item.validation || "待核对",
+    experience: item.experience || "待核对", understanding: (learning ? item.status : item.learning) || "待核对" };
+}
+export function currentLearning(items) {
+  return items.filter(item => item.stage === "当前停留").slice(0, 3);
+}
+export function learningCheckedAt(item, globalTime) {
+  return { time: item.checked_at || globalTime, inherited: !item.checked_at };
 }

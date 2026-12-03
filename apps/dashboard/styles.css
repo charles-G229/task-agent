@@ -7,3 +7,11 @@ dialog { border:0; color:inherit; background:var(--paper); box-shadow:-10px 0 50
 
 input::placeholder { color:var(--muted); opacity:1; }
 ::selection { background:#37796d; color:#ffffff; }
+/* Planning controls stay inside the task view. */
+.toolbar { flex-wrap:wrap; }
+.milestone-group { margin-top:30px; }
+.milestone-group>h2 { padding-bottom:12px; border-bottom:1px solid var(--line); color:var(--accent); }
+.milestone-group .task-group { margin-top:18px; }
+.milestone-group .task-group>h3,.milestone-group .task-group>summary { font-size:16px; font-weight:600; }
+.source-refs { display:grid; gap:10px; }
+@media(max-width:760px) { #milestone-filter { max-width:220px; } }
