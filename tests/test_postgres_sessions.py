@@ -15,11 +15,11 @@ from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, BaseMessage
 from langchain_core.runnables import RunnableLambda
 
-from enterprise_agent.__main__ import main
-from enterprise_agent.graph import build_graph
-from enterprise_agent.persistence import PersistenceError, open_postgres
-from enterprise_agent.tools import build_tools
-from enterprise_agent.workspace import Workspace
+from task_agent.__main__ import main
+from task_agent.graph import build_graph
+from task_agent.persistence import PersistenceError, open_postgres
+from task_agent.tools import build_tools
+from task_agent.workspace import Workspace
 
 
 def controlled_response(messages: Sequence[BaseMessage]) -> AIMessage:
@@ -37,7 +37,7 @@ def run_child() -> int:
     """每个子进程通过真实 CLI 和数据库完成一轮，然后关闭连接并退出。"""
     workspace, trace_dir, thread_id, question, mode = sys.argv[1:]
     arguments = [
-        "enterprise-agent",
+        "task-agent",
         "chat",
         "--workspace",
         workspace,
@@ -54,7 +54,7 @@ def run_child() -> int:
     with (
         patch("sys.argv", arguments),
         patch("builtins.input", side_effect=inputs),
-        patch("enterprise_agent.__main__.create_model", return_value=controlled_model()),
+        patch("task_agent.__main__.create_model", return_value=controlled_model()),
     ):
         return main()
 

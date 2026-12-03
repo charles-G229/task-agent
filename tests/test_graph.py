@@ -13,10 +13,10 @@ from langchain_core.runnables import RunnableLambda
 from langgraph.errors import GraphRecursionError
 from pydantic import ValidationError
 
-from enterprise_agent.__main__ import main
-from enterprise_agent.graph import build_graph, initial_state
-from enterprise_agent.tools import build_tools
-from enterprise_agent.workspace import Workspace
+from task_agent.__main__ import main
+from task_agent.graph import build_graph, initial_state
+from task_agent.tools import build_tools
+from task_agent.workspace import Workspace
 
 
 class GraphTests(TestCase):
@@ -196,7 +196,7 @@ class GraphTests(TestCase):
         model.bind_tools.return_value = RunnableLambda(respond)
         logs = Path(self.directory.name) / "runs"
         arguments = [
-            "enterprise-agent",
+            "task-agent",
             "run",
             "--workspace",
             str(self.root),
@@ -206,7 +206,7 @@ class GraphTests(TestCase):
         stdout, stderr = StringIO(), StringIO()
         with (
             patch("sys.argv", arguments),
-            patch("enterprise_agent.__main__.create_model", return_value=model),
+            patch("task_agent.__main__.create_model", return_value=model),
             redirect_stdout(stdout),
             redirect_stderr(stderr),
         ):
@@ -221,10 +221,10 @@ class GraphTests(TestCase):
         self.assertIn(str(self.root), records[0]["messages"][0]["data"]["content"])
 
     def test_invalid_workspace_fails_before_model_initialization(self) -> None:
-        arguments = ["enterprise-agent", "run", "--workspace", str(self.root / "missing")]
+        arguments = ["task-agent", "run", "--workspace", str(self.root / "missing")]
         with (
             patch("sys.argv", arguments),
-            patch("enterprise_agent.__main__.create_model") as create_model,
+            patch("task_agent.__main__.create_model") as create_model,
             redirect_stderr(StringIO()),
         ):
             self.assertEqual(main(), 1)

@@ -1,8 +1,10 @@
-# Enterprise Agent
+# Task Agent
 
 项目目标为 General-purpose Task Agent，使用 Python、LangGraph 与 DeepSeek，通过通用工具完成任务。首个完整 MVP 综合文档、数据和外部信息生成带图表与引用的研究分析报告。
 
 当前已实现 Workspace 文件任务、CLI 连续对话与 PostgreSQL Checkpoint。Agent 能列举、读取、搜索文本文件，将报告保存到 `outputs/`，并按会话标识继续追问。真实数据库跨进程恢复和 DeepSeek 多轮效果待用户验收。Sandbox 代码执行和图表生成安排在 V0.2。旧服务排查 Demo 保存在 Git 标签 `demo-langgraph-baseline`，其后的 `057cb1c` 提交补充了注释。
+
+项目目录为 `/home/charles/project/task-agent`，Python 包为 `task_agent`。安装后使用 `task-agent` 命令，也支持 `python -m task_agent`。
 
 ## 交付路线
 
@@ -15,7 +17,7 @@
 当前机器已创建 `.venv` 并安装依赖。在项目目录激活环境即可运行。
 
 ```bash
-cd /home/charles/project/enterprise-agent
+cd /home/charles/project/task-agent
 source .venv/bin/activate
 ```
 
@@ -36,14 +38,14 @@ python -m pip install -e '.[dev]'
 
 ```bash
 mkdir -p /tmp/agent-file-task/inputs /tmp/agent-file-task/outputs
-python -m enterprise_agent run --workspace /tmp/agent-file-task '读取 inputs 中的 CSV 和说明，整理文件来源、字段含义和可确认的信息，将简短报告保存为 outputs/report.md。'
+task-agent run --workspace /tmp/agent-file-task '读取 inputs 中的 CSV 和说明，整理文件来源、字段含义和可确认的信息，将简短报告保存为 outputs/report.md。'
 ```
 
 `--workspace` 指向已存在的任务根目录。工具可读取根目录内的文本文件，`inputs/` 是便于组织文件的约定。省略问题时使用默认文件检查与简短报告任务。
 
 ```bash
-python -m enterprise_agent run --workspace /tmp/agent-file-task
-python -m enterprise_agent run --help
+task-agent run --workspace /tmp/agent-file-task
+task-agent run --help
 ```
 
 写入范围限定为 `outputs/`，工具成功后返回 Workspace 相对路径。默认拒绝覆盖已有文件，需要覆盖时明确要求 Agent 使用 `overwrite=true`。单次运行的自动化验证与真实模型验收分别记录在 [进度](docs/PROGRESS.md)。
@@ -52,7 +54,7 @@ python -m enterprise_agent run --help
 
 ## 连续对话与数据库
 
-`chat` 使用 PostgreSQL 保存会话。项目 `compose.yaml` 提供 PostgreSQL 17，以命名 Volume 保存数据库文件，端口绑定在本机 `127.0.0.1:55432`。
+`chat` 使用 PostgreSQL 保存会话。Compose 项目标识固定为 `enterprise-agent`，关联已有容器 `enterprise-agent-postgres-1` 和数据卷 `enterprise-agent_agent_pgdata`。数据库 advisory lock 延用已有命名，以支持改名前后客户端互斥。项目 `compose.yaml` 提供 PostgreSQL 17，以命名 Volume 保存数据库文件，端口绑定在本机 `127.0.0.1:55432`。
 
 本机已生成包含随机密码的 `.env`，文件权限为 0600，PostgreSQL 容器已通过健康检查。当前机器直接使用已有配置。换电脑时在项目根目录准备 `.env`，填写下列两项，将两处 `CHANGE_ME` 替换为同一个随机密码，使用十六进制字符可直接放入连接 URL。`.env` 已加入 Git 忽略规则。
 
@@ -64,13 +66,13 @@ AGENT_DATABASE_URL=postgresql://agent:CHANGE_ME@127.0.0.1:55432/agent
 应用从环境变量读取数据库 URL。每个新终端先加载 `.env`，再启动数据库和会话。
 
 ```bash
-cd /home/charles/project/enterprise-agent
+cd /home/charles/project/task-agent
 source .venv/bin/activate
 set -a
 source .env
 set +a
 docker compose up -d --wait postgres
-python -m enterprise_agent chat --workspace /tmp/agent-file-task
+task-agent chat --workspace /tmp/agent-file-task
 ```
 
 首次连接自动执行 checkpoint 表初始化。一个同步 CLI 持有一个数据库连接，退出时释放。初始化过程使用 migration lock，单轮状态读取、执行和持久化使用会话 advisory lock，同一会话正在执行时另一进程会得到占用提示。
@@ -78,7 +80,7 @@ python -m enterprise_agent chat --workspace /tmp/agent-file-task
 进入 CLI 后直接输入问题，模型回复后继续追问。默认自动生成会话 ID，首次提交问题时保存 checkpoint，直接退出的空会话不会出现在列表中。退出后重新启动，输入 `/sessions` 选择旧会话，或使用下面的命令接续当前 Workspace 最近的会话。
 
 ```bash
-python -m enterprise_agent chat --workspace /tmp/agent-file-task --continue
+task-agent chat --workspace /tmp/agent-file-task --continue
 ```
 
 `--continue` 在没有历史时会提示去掉该参数开始新对话。`--thread-id` 保留用于精确定位，两个参数互斥。恢复后显示最近 6 条消息范围内的用户、助手和工具文本摘要，并提示未完成执行。
@@ -160,7 +162,7 @@ python scripts/trace_to_markdown.py runs/运行记录.jsonl -o runs/report.md
 
 ## 工程检查与计划
 
-Workspace 基线已有 40 项自动化测试通过记录。连续对话初版 9 项受控测试有通过记录。当前累计 20 项会话测试与 4 项 PostgreSQL 集成测试，覆盖列表、选择恢复、最近会话接续、旧数据补齐及目录刷新。最终版本和完整套件待用户运行。Ruff、格式、mypy 静态检查通过，真实 DeepSeek 文件任务与多轮效果待用户验收。
+Workspace 基线已有 40 项自动化测试通过记录。连续对话初版 9 项受控测试有通过记录。当前累计 20 项会话测试与 4 项 PostgreSQL 集成测试，覆盖列表、选择恢复、最近会话接续、旧数据补齐及目录刷新。用户已反馈改名前的测试套件运行成功，具体条数和跳过项待输出补充。改名后回归与 PostgreSQL 专项待用户运行。Ruff、格式、mypy 静态检查通过，真实 DeepSeek 文件任务与多轮效果待用户验收。
 
 ```bash
 python -m unittest discover -s tests -v

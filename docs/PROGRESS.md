@@ -8,6 +8,16 @@
 
 当前交付里程碑为 V0.1 基础 Harness。原三工具排查验收、平台联调及原业务报告扩展已从后续计划撤下。下文保留旧 Demo 的实现和失败记录，供迁移与面试回顾。
 
+### 2026-12-03 项目改名
+
+改名前提交为 f09be28，包含 Workspace、持久化连续对话、会话选择、测试与学习计划。用户已反馈该版本测试套件运行成功。
+
+项目目录与发行包统一为 task-agent，Python 包为 task_agent，命令为 task-agent。导入、测试替换目标和文档入口同步调整。虚拟环境已随目录迁移，激活路径和脚本解释器路径已更新，editable 包已重新安装为 task-agent。
+
+Compose 项目标识 enterprise-agent 关联已有 PostgreSQL 容器与 Volume，advisory lock 延用原命名以维持新旧客户端互斥。应用连接标识更新为 task-agent。历史学习记录保留当时项目名称。
+
+改名后 Ruff、格式、mypy、pip 依赖检查及两种 CLI 帮助入口核对通过。Compose 在新目录仍定位到原健康容器与原 Volume。改名后的功能回归由用户运行。当前仓库配置了本地 Git 历史，远程地址尚未配置。
+
 ### 2026-12-03 用户测试反馈与改名前基线
 
 用户在收到 `python -m unittest discover -s tests -v` 命令后反馈运行成功。记录为改名前测试套件通过的用户反馈，具体测试数量、跳过项与 PostgreSQL 专项结果待实际输出补充。真实 DeepSeek 文件任务和持续对话验收继续按计划推进。
@@ -155,7 +165,7 @@ V0.1 文件工具、CLI 连续对话和恢复机制已实现，完整回归、�
 4. 结合实际代码完成 State 到 Context 的输入核对与简短 State 验收，再做一次最小 Interrupt / Resume 实验，结束 03 专项。
 5. V0.2 按计划确定 Sandbox 接入方案，选择真实 CSV，完成代码执行、计算与图表验收，再结合任务推进 RAG、MCP、Skills 和服务化。
 
-文件修改范围、执行边界和分版本验收见 PLAN.md。项目目录暂沿用 enterprise-agent，会话入口为 chat，单次任务入口为 run，Sandbox 具体方案在代码执行阶段选型。
+文件修改范围、执行边界和分版本验收见 PLAN.md。项目目录为 task-agent，Python 包为 task_agent，会话入口为 chat，单次任务入口为 run，Sandbox 具体方案在代码执行阶段选型。
 
 ### 学习联动
 

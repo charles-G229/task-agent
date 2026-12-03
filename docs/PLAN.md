@@ -6,7 +6,7 @@
 
 近期面向深圳、广州的 Python Agent 应用开发、AI 工具集成和 Agent 后端岗位，以八周在职学习作为求职准备参考。长期向 Agent Systems / Platform Engineer 发展，沿 Harness、任务生命周期、执行环境、恢复和并发控制深入。
 
-产品目标已确认为 General-purpose Task Agent，类似轻量级 Cowork。首个完整 MVP 综合本地文档、数据和外部信息完成研究分析任务，在 Workspace 中生成带数据、图表和可核对引用的报告。项目目录与 Python 包名暂沿用 enterprise-agent / enterprise_agent。
+产品目标已确认为 General-purpose Task Agent，类似轻量级 Cowork。首个完整 MVP 综合本地文档、数据和外部信息完成研究分析任务，在 Workspace 中生成带数据、图表和可核对引用的报告。项目目录与发行包名为 task-agent，Python 包名为 task_agent。
 
 采用 Python、LangGraph、DeepSeek / ChatDeepSeek，基于通用工具、Skills 和模型动态决策逐步建设 Harness。Graph Runtime、工具节点和 checkpoint 使用框架能力，RAG 采用成熟组件集成，MCP 使用标准协议与 SDK。Deep Agents、OpenHands、OpenCode 作为遇到具体问题时的架构参考。
 
@@ -14,7 +14,7 @@
 
 ## 当前代码与迁移起点
 
-旧手写项目 service-triage-agent 的学习基线提交为 6f86567。当前 enterprise-agent 已有 ChatDeepSeek、LangGraph 工具循环、CLI、消息与节点记录、参数校验和测试基础。
+旧手写项目 service-triage-agent 的学习基线提交为 6f86567。当前 task-agent 已有 ChatDeepSeek、LangGraph 工具循环、CLI、消息与节点记录、参数校验和测试基础。
 
 服务异常排查 Demo 已完成技术验证使命。其三工具业务扩展、平台联调和原业务报告评测从当前交付计划中撤下。旧 Demo 已完成异常链路回归与用户理解验收，迁移前代码和文档使用 Git 标签 demo-langgraph-baseline 保存。
 

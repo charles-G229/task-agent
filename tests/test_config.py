@@ -4,7 +4,7 @@ from unittest.mock import patch
 
 import httpx
 
-from enterprise_agent.config import create_model
+from task_agent.config import create_model
 
 PROXY_ENV = {
     name: "socks://127.0.0.1:12000"

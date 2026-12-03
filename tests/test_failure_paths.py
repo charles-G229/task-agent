@@ -15,7 +15,7 @@ from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, ToolMe
 from langchain_core.runnables import RunnableLambda
 from langchain_core.tools import BaseTool, tool
 
-from enterprise_agent.__main__ import main
+from task_agent.__main__ import main
 
 
 @tool
@@ -40,7 +40,7 @@ class FailurePathTests(TestCase):
         stdout, stderr = StringIO(), StringIO()
         with TemporaryDirectory() as directory:
             arguments = [
-                "enterprise-agent",
+                "task-agent",
                 "run",
                 "测试异常处理",
                 "--workspace",
@@ -52,8 +52,8 @@ class FailurePathTests(TestCase):
             ]
             with (
                 patch("sys.argv", arguments),
-                patch("enterprise_agent.__main__.create_model", return_value=model),
-                patch("enterprise_agent.__main__.build_tools", return_value=list(tools)),
+                patch("task_agent.__main__.create_model", return_value=model),
+                patch("task_agent.__main__.build_tools", return_value=list(tools)),
                 redirect_stdout(stdout),
                 redirect_stderr(stderr),
             ):

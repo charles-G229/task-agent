@@ -19,12 +19,12 @@ from langchain_core.tools import BaseTool, tool
 from langgraph.checkpoint.base import CheckpointMetadata
 from langgraph.checkpoint.memory import InMemorySaver
 
-from enterprise_agent.__main__ import main
-from enterprise_agent.graph import build_graph
-from enterprise_agent.persistence import PersistenceError, SessionInfo, session_title
-from enterprise_agent.session import ChatSession, SessionError, has_pending_turn
-from enterprise_agent.tools import build_tools
-from enterprise_agent.workspace import Workspace
+from task_agent.__main__ import main
+from task_agent.graph import build_graph
+from task_agent.persistence import PersistenceError, SessionInfo, session_title
+from task_agent.session import ChatSession, SessionError, has_pending_turn
+from task_agent.tools import build_tools
+from task_agent.workspace import Workspace
 
 
 class SessionTests(TestCase):
@@ -96,7 +96,7 @@ class SessionTests(TestCase):
         continue_session: bool = False,
     ) -> tuple[int, str, str]:
         arguments = [
-            "enterprise-agent",
+            "task-agent",
             "chat",
             "--workspace",
             str(root or self.root),
@@ -116,8 +116,8 @@ class SessionTests(TestCase):
         with (
             patch("sys.argv", arguments),
             patch("builtins.input", side_effect=[*inputs, EOFError()]),
-            patch("enterprise_agent.__main__.create_model", return_value=self.model(self.respond)),
-            patch("enterprise_agent.__main__.open_postgres", return_value=nullcontext(connection)),
+            patch("task_agent.__main__.create_model", return_value=self.model(self.respond)),
+            patch("task_agent.__main__.open_postgres", return_value=nullcontext(connection)),
             redirect_stdout(stdout),
             redirect_stderr(stderr),
         ):
@@ -197,7 +197,7 @@ class SessionTests(TestCase):
         with (
             patch.object(session.graph, "get_state", return_value=snapshot),
             patch(
-                "enterprise_agent.session.run_graph", return_value=self.trace_dir / "retry.jsonl"
+                "task_agent.session.run_graph", return_value=self.trace_dir / "retry.jsonl"
             ) as run,
         ):
             self.assertEqual(session.snapshot(), snapshot)
@@ -247,7 +247,7 @@ class SessionTests(TestCase):
                 if pending:
                     with (
                         patch.object(session.graph, "get_state", return_value=snapshot),
-                        patch("enterprise_agent.session.run_graph") as run,
+                        patch("task_agent.session.run_graph") as run,
                     ):
                         with self.assertRaises(SessionError):
                             session.turn("不允许插入新轮次")

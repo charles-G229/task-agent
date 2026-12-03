@@ -131,6 +131,7 @@ class PostgresPersistence:
     @contextmanager
     def lock(self, thread_id: str) -> Iterator[None]:
         """从读取状态到一轮持久化结束，保证同一会话只有一个执行者。"""
+        # 延用已有数据库的锁命名，使改名前后客户端共享互斥锁。
         key = lock_key(f"enterprise-agent:thread:{thread_id}")
         row = self.connection.execute(
             "SELECT pg_try_advisory_lock(%s) AS acquired", (key,)
@@ -157,7 +158,7 @@ def open_postgres() -> Iterator[PostgresPersistence]:
             row_factory=dict_row,
             prepare_threshold=0,
             connect_timeout=5,
-            application_name="enterprise-agent",
+            application_name="task-agent",
         )
     except (psycopg.Error, ValueError):
         raise PersistenceError(
@@ -165,6 +166,7 @@ def open_postgres() -> Iterator[PostgresPersistence]:
         ) from None
     with connection:
         saver = PostgresSaver(connection, serde=JsonPlusSerializer(allowed_msgpack_modules=[]))
+        # 与已部署客户端共享初始化锁。
         migration_key = lock_key("enterprise-agent:checkpoint-setup")
         try:
             connection.execute("SET lock_timeout = '10s'")

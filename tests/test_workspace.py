@@ -7,7 +7,7 @@ from threading import Barrier
 from unittest import TestCase
 from unittest.mock import patch
 
-from enterprise_agent.workspace import Workspace, WorkspaceError
+from task_agent.workspace import Workspace, WorkspaceError
 
 
 class WorkspaceTests(TestCase):
@@ -93,7 +93,7 @@ class WorkspaceTests(TestCase):
             ("MAX_SEARCH_BYTES", 7, 2, 1),
         ]
         for name, budget, max_scanned, max_matches in budgets:
-            with self.subTest(budget=name), patch(f"enterprise_agent.workspace.{name}", budget):
+            with self.subTest(budget=name), patch(f"task_agent.workspace.{name}", budget):
                 result = self.workspace.search_files("needle", path="budget")
                 self.assertTrue(result["truncated"])
                 self.assertLessEqual(result["scanned_files"], max_scanned)
@@ -229,7 +229,7 @@ class WorkspaceTests(TestCase):
     def test_failed_atomic_replace_preserves_file_and_cleans_temporary_file(self) -> None:
         self.workspace.write_file("outputs/report.md", "original")
         outputs = self.root / "outputs"
-        with patch("enterprise_agent.workspace.os.replace", side_effect=OSError("disk failure")):
+        with patch("task_agent.workspace.os.replace", side_effect=OSError("disk failure")):
             with self.assertRaises(OSError):
                 self.workspace.write_file("outputs/report.md", "updated", overwrite=True)
         self.assertEqual((outputs / "report.md").read_text(encoding="utf-8"), "original")

@@ -1,3 +1,4 @@
+# 固定已有部署标识，以连接原 PostgreSQL 容器和持久化卷。
 name: enterprise-agent
 
 services:

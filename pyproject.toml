@@ -3,7 +3,7 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "enterprise-agent"
+name = "task-agent"
 version = "0.1.0"
 description = "LangGraph workspace task agent"
 requires-python = ">=3.11"
@@ -21,10 +21,10 @@ dependencies = [
 dev = ["ruff==0.17.6", "mypy==2.4.1"]
 
 [project.scripts]
-enterprise-agent = "enterprise_agent.__main__:main"
+task-agent = "task_agent.__main__:main"
 
 [tool.setuptools.packages.find]
-include = ["enterprise_agent*"]
+include = ["task_agent*"]
 
 [tool.ruff]
 target-version = "py311"
@@ -36,4 +36,4 @@ select = ["E", "F", "I", "UP", "B"]
 [tool.mypy]
 python_version = "3.11"
 strict = true
-files = ["enterprise_agent", "tests"]
+files = ["task_agent", "tests"]

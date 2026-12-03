@@ -5,7 +5,7 @@ import stat
 import tempfile
 from pathlib import Path
 
-from enterprise_agent.contracts import (
+from task_agent.contracts import (
     FileEntry,
     ListResult,
     ReadResult,
