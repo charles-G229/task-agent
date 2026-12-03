@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-04T00:28:11+08:00",
+  "updated_at": "2026-12-04T00:30:19+08:00",
   "source": "docs/PROGRESS.md",
   "goal": {
     "title": "把 Task Agent 的进展看清楚",
@@ -1219,7 +1219,7 @@
       ],
       "owner": "项目统筹",
       "conversation_id": "01a23c94-450a-7de3-a58c-e3d7b729987c",
-      "dependencies": "当前DASH-003交付到阶段边界",
+      "dependencies": "当前DASH-003交付到阶段边界；可先完成轻量规则，自建自动调度器及全面enqueue/claim/submit实现须先取得COORD-004试用证据。",
       "location": "统筹worktree 4bbe；接续从docs/TASKS.md与project/records.json读取",
       "updated_at": "2026-12-04T00:25:23+08:00",
       "source": "docs/TASKS.md",
@@ -1273,6 +1273,44 @@
       "learning": "不涉及新增教学验收",
       "user_action": "",
       "deferred_reason": "当前DASH-003优先，依赖满足后领取。",
+      "milestone": "项目协作",
+      "planning": "近期"
+    },
+    {
+      "id": "orchestrator-trial",
+      "title": "COORD-004｜Agent Orchestrator 小范围试用",
+      "status": "待开始",
+      "goal": "用真实小任务验证现成工具，作为自建自动调度器决策的前置证据。",
+      "scope": "P1；待领取第3项，COORD-002之后，暂保持COORD-003第2项。仅试Agent Orchestrator，在独立工作目录/分支执行低影响任务链；核对安装要求、模型、认证、成本和环境适配。不购买订阅、不扩大凭据权限、不全面迁移或部署多个平台。",
+      "acceptance": [
+        "记录实际版本、配置、启动与停止方式、环境及模型认证适配；不支持则保留实证与阻塞",
+        "连续提交三个小任务，核对无遗漏和重复",
+        "B依赖A，A未满足完成条件时B不启动",
+        "受控失败或中断后定位并接续，区分工具恢复与人工恢复",
+        "区分Agent停止/报告完成与测试审查验收通过，关联代码、测试和交付证据",
+        "记录用户介入/搬运消息次数及环节、限制与成本（未知明确标记），给出复用/部分复用/不采用建议"
+      ],
+      "owner": "项目统筹",
+      "conversation_id": "01a23c94-450a-7de3-a58c-e3d7b729987c",
+      "dependencies": "COORD-002轻量登记与接续约定；领取时核对安装、模型接入、认证和环境条件。COORD-003无技术前置关系，暂按既有优先顺序安排。本试用结论是自建自动调度器或全面实现enqueue/claim/submit候选设计的前置证据。",
+      "location": "统筹worktree 4bbe；接续从docs/TASKS.md与project/records.json读取",
+      "updated_at": "2026-12-04T00:30:19+08:00",
+      "source": "docs/TASKS.md",
+      "source_refs": [
+        "学习交流任务01a23c94-9242-7e33-b06f-e2d78e86cb79于2026-12-04转交用户明确授权：添加一次Agent Orchestrator小范围试用到任务列表，交给统筹",
+        "https://github.com/OrchestratorInc/agent-orchestrator"
+      ],
+      "result": "已持久登记，待领取顺序3；本轮未安装、未试用。COORD-002可继续推进，COORD-003保持已确认范围。",
+      "remaining": [
+        "统筹在阶段边界安排环境适配核对、四场景试用与结论整理"
+      ],
+      "engineering": "仅登记，工具能力与环境适配未验证",
+      "implementation": "待开始",
+      "validation": "未执行",
+      "experience": "用户已批准登记；试用未开始",
+      "learning": "不涉及新增教学验收",
+      "user_action": "",
+      "deferred_reason": "当前DASH-003阶段收尾；COORD-002后按优先级领取。",
       "milestone": "项目协作",
       "planning": "近期"
     }
