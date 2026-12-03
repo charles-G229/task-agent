@@ -1,5 +1,5 @@
 const $ = (selector) => document.querySelector(selector);
-import { filterTasks, groupMilestones, taskPlanning, taskMilestone, dimensions, currentLearning, learningCheckedAt, homeTasks, groupLearning, activityDate, sortActivity, recentDeliveries } from "/model.mjs";
+import { previewableSource, filterTasks, groupMilestones, taskPlanning, taskMilestone, dimensions, currentLearning, learningCheckedAt, homeTasks, groupLearning, activityDate, sortActivity, recentDeliveries } from "/model.mjs";
 let currentView = "home";
 let scope = "current";
 const completedOpen = new Map();
@@ -121,7 +121,7 @@ function openActivity(item) {
 }
 function sourceRefs(refs = []) {
   const container = el("div", "source-refs");
-  for (const path of refs) container.append(sourceButton(path, path));
+  for (const reference of refs) container.append(previewableSource(reference) ? sourceButton(reference, reference) : el("p", "source-reference", reference));
   if (!refs.length) container.append(el("p", "muted", "暂无补充来源"));
   return container;
 }
@@ -130,7 +130,7 @@ function dimensionFields(item, learning = false) {
   return [["实现", values.implementation], ["验证", values.validation], ["体验", values.experience], ["理解", values.understanding]];
 }
 function learningTitle(item) {
-  return item.topic ? `${item.topic} · ${item.title}` : item.title;
+  return item.topic && !item.title.startsWith(item.topic) ? `${item.topic} · ${item.title}` : item.title;
 }
 function openLearning(item) {
   const checked = learningCheckedAt(item, project.updated_at);

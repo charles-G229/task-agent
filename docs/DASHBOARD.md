@@ -43,7 +43,7 @@ python -m task_agent.dashboard
 | `learning[].topic` / `curriculum` / `next_step` | 空串 / 空列表 / 空串；主题编号、课程内容和下一步。一个编号允许多个子主题。 |
 | `learning[].checked_at` | 空串；独立核对时间，缺失时明确回退到全局记录核对时间。 |
 | `learning[].implementation` / `validation` / `experience` | 各自默认 `待核对`；原 `status` 继续记录理解，不能依据工程结果推断。 |
-| `tasks[].source_refs` / `learning[].source_refs` | 空列表；额外证据路径，仍受文档白名单限制。 |
+| `tasks[].source_refs` / `learning[].source_refs` | 空列表；额外证据引用；仅白名单仓库文档提供预览，外部对话链接和交接说明按可复制原文保留。 |
 | `engineering` | 任务和学习的历史兼容字段，不替代独立四维验收信息。 |
 
 首页需要用户参与只选近期、未暂缓、未完成且显式填写 `user_action` 的记录；随后推进只选近期并排除已完成、暂缓和已有用户动作的记录。暂缓记录单独呈现。首页学习接续点最多三项，其余通过学习路径查看。学习归组只看显式阶段，不分析正文或工程结果。没有学习独立时间时，展示顶层记录核对时间并标明，不当作学习发生时间。活动同日期内保持记录顺序，由统筹按最新在前维护。

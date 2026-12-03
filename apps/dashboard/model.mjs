@@ -56,3 +56,11 @@ export function currentLearning(items) {
 export function learningCheckedAt(item, globalTime) {
   return { time: item.checked_at || globalTime, inherited: !item.checked_at };
 }
+
+// Keep previews limited to documents explicitly served by the backend.
+export function previewableSource(path) {
+  return ["README.md", "docs/PLAN.md", "docs/PROGRESS.md", "docs/WORKFLOW.md",
+    "docs/CODING_STANDARDS.md", "docs/TUI.md", "docs/TASKS.md", "docs/DASHBOARD.md",
+    "docs/ROADMAP_AUDIT.md", "docs/deliveries/dashboard-v1.md",
+    "docs/deliveries/dashboard-redesign.md"].includes(path);
+}
