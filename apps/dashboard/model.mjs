@@ -64,3 +64,23 @@ export function previewableSource(path) {
     "docs/ROADMAP_AUDIT.md", "docs/deliveries/dashboard-v1.md",
     "docs/deliveries/dashboard-redesign.md"].includes(path);
 }
+
+export const executionLabels = { pending: "待执行", running: "执行中", succeeded: "工程成功", failed: "失败", cancelled: "已取消", blocked: "阻塞" };
+export const acceptanceLabels = { pending: "待用户验收", not_required: "不要求用户验收", accepted: "用户已验收", rejected: "用户验收未通过" };
+export const validationLabels = { passed: "通过", failed: "失败", skipped: "跳过", not_run: "未运行" };
+export function batchSummary(batch) {
+  const counts = Object.fromEntries(Object.keys(executionLabels).map(status => [status, 0]));
+  for (const task of batch.tasks) if (Object.hasOwn(counts, task.status)) counts[task.status]++;
+  return {
+    counts,
+    running: batch.tasks.filter(task => task.status === "running"),
+    pendingReview: batch.tasks.filter(task => task.requires_review && task.user_acceptance === "pending"),
+    rejected: batch.tasks.filter(task => task.user_acceptance === "rejected"),
+    attempts: batch.tasks.reduce((total, task) => total + task.attempts.length, 0),
+  };
+}
+export function validCoordination(data) {
+  return data?.schema_version === 1 && Array.isArray(data.batches) && data.batches.every(batch =>
+    batch && typeof batch.id === "string" && Array.isArray(batch.tasks) && batch.tasks.every(task =>
+      task && typeof task.id === "string" && Array.isArray(task.attempts)));
+}
