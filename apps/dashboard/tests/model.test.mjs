@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { filterTasks, groupTasks, groupMilestones, dimensions, currentLearning, learningCheckedAt, homeTasks, groupLearning, sortActivity, recentDeliveries } from '../model.mjs';
+import { previewableSource, filterTasks, groupTasks, groupMilestones, dimensions, currentLearning, learningCheckedAt, homeTasks, groupLearning, sortActivity, recentDeliveries } from '../model.mjs';
 const tasks = [
   { id: 'a', title: '报告', status: '待开始', user_action: '', deferred_reason: '' },
   { id: 'b', title: '恢复', status: '已完成', owner: 'Alice' },
@@ -84,4 +84,11 @@ test('当前学习最多三条，主题核对时间优先且标明全局fallback
   assert.equal(rows.length, 5);
   assert.deepEqual(learningCheckedAt({checked_at: 'topic-date'}, 'global-date'), { time: 'topic-date', inherited: false });
   assert.deepEqual(learningCheckedAt({}, 'global-date'), { time: 'global-date', inherited: true });
+});
+
+test('补充来源只为白名单文档提供预览，保留外部链接和交接文字', () => {
+  assert.equal(previewableSource('docs/ROADMAP_AUDIT.md'), true);
+  for (const ref of ['https://chatgpt.com/c/example', '学习交流交接：task-id', '../.env', 'docs/PLAN.md#topic']) {
+    assert.equal(previewableSource(ref), false);
+  }
 });
