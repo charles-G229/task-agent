@@ -1,6 +1,6 @@
 # General-purpose Task Agent 路径与计划
 
-更新于 2026-12-03。本次补充 03 的 State 学习进度、模式 B 交互选择与工程衔接。会话持久化与代码执行路线依据当天用户确认更新。依据 ChatGPT「00｜学习规划与进度管理」中用户确认“锁定方案，更新三份内容”后的正式规划。本文件作为后续工程执行基线，当前实现状态见 PROGRESS.md。
+更新于 2026-12-04。当前工程范围以本文件为准，验证结果见 PROGRESS.md；完整任务映射与学习来源核对见 ROADMAP_AUDIT.md。旧对话中已撤销的执行过渡方案不恢复。
 
 ## 职业与产品目标
 
@@ -181,9 +181,17 @@ State 补一次简短设计验收，说明字段用途、更新方、Reducer、�
 
 ### 04 当前学习位置
 
-最近一次直接读取 04 时处于 Message Roles 工程验收，下一项为 Prompt Template 与变量注入。后续按 Prompt Engineering → Context Engineering → History Management → Memory → LangGraph 集成推进。先前讲解与实际验收分别记录，本次 00 更新未提供新的 04 验收结果。
+2026-12-04重新读取04最新专题摘要：Message Roles基础理解已验收；下一节为System Prompt设计，再推进Prompt Template与变量注入。Few-shot、Structured Output、Injection待复核；Context部分理解，Token预算、历史裁剪/压缩和Memory待推进。基础Roles通过不代表整个04通过。来源与核对范围见ROADMAP_AUDIT.md。
 
 Prompt Template、结构化输出、版本管理和注入处理结合通用任务实现。Context Assembly 围绕任务、历史、工具结果和文件引用展开，避免重新引入已结束的排查业务依赖。
+
+### 09 当前学习位置与按需边界
+
+最新专题断点为FastAPI Exception Handling收尾：异常处理器与Middleware执行关系、流式响应开始后的异常语义。ASGI、DI、Middleware已学不等于完整工程验收；Routing、Request/Response、Pydantic及异步部分学习，Lifespan、SSE、多Worker及综合实践待推进。Docker基础为V0.2适当前置；数据库、Redis和后端部署课程范围详见学习路径。Redis工程按实际缓存/限流需要接入，Kafka/Kubernetes与复杂分布式不作为近期硬依赖。
+
+### 当前看板补齐交付
+
+用户已认可四视图布局，DASH-003实施默认深色和完整工程/学习路线展示。规划项补录不等于授权立即实施；首页聚焦近期，完整V0.1/V0.2/V0.3及候选按里程碑查询。01～09专题覆盖与核对来源见ROADMAP_AUDIT.md，面试专题10作为补充。工程实现、自动化、用户体验、学习理解分别记录。
 
 ## 评测与协作
 
