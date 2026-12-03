@@ -8,7 +8,7 @@
 <a class="skip" href="#main">跳转到内容</a>
 <aside class="sidebar">
  <div class="brand">task agent<small>项目工作台</small></div>
- <nav aria-label="工作台导航"><button data-view="home" aria-current="page">当前重点</button><button data-view="tasks">任务</button><button data-view="learning">学习路径</button><button data-view="activity">活动与成果</button></nav>
+ <nav aria-label="工作台导航"><button data-view="home" aria-current="page">当前重点</button><button data-view="tasks">任务</button><button data-view="learning">学习路径</button><button data-view="activity">活动与成果</button><button data-view="coordination">执行批次</button></nav>
  <div class="sidebar-foot">本地项目记录<p>阶段交接时更新<br>状态以最近核对时间为准</p></div>
 </aside>
 <div class="workspace">
@@ -31,6 +31,12 @@
   <div class="toolbar"><label>日期 <select id="date-filter"><option value="">全部日期</option></select></label></div>
   <div class="columns"><section><h2>活动记录</h2><div id="daily-list"></div></section><section><h2>成果与文档</h2><div id="artifact-list"></div></section></div>
   <section class="section"><h2>对话分工</h2><p class="muted label">记录最近核对或汇报状态，非实时运行状态。</p><div id="conversation-list"></div></section>
+ </section>
+ <section data-pane="coordination" hidden aria-labelledby="coordination-title"><div class="page-heading"><h1 id="coordination-title">执行批次</h1><p class="muted">查看已授权批次的执行顺序、尝试与结果。此页面只读，不派发任务。</p></div>
+  <p class="queue-notice">证据校验不替代语义或用户验收。工程执行状态与用户验收分别记录。</p>
+  <p id="coordination-updated" class="label muted">正在读取队列记录…</p>
+  <div id="coordination-feedback" role="status" aria-live="polite"></div>
+  <div id="batch-list"></div>
  </section>
  <footer>Task Agent · 由阶段交接记录驱动</footer>
 </main>

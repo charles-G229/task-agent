@@ -4,9 +4,10 @@ let currentView = "home";
 let scope = "current";
 const completedOpen = new Map();
 const scrollPositions = {};
-const labels = { home: "当前重点", tasks: "任务", learning: "学习路径", activity: "活动与成果" };
-const tones = { "进行中": "active", "阻塞": "blocked", "待验收": "review", "已完成": "done" };
+const labels = { home: "当前重点", tasks: "任务", learning: "学习路径", activity: "活动与成果", coordination: "执行批次" };
+const tones = { "进行中": "active", "阻塞": "blocked", "待验收": "review", "已完成": "done", "工程成功": "done", "执行中": "active", "失败": "blocked" };
 let project = null;
+let coordination = null;
 let documentRequest = 0;
 
 function el(tag, className = "", text = "") {
@@ -231,10 +232,93 @@ function switchView(view) {
   window.scrollTo(0, scrollPositions[view] || 0);
   if (document.activeElement?.closest("[hidden]")) $("main").focus({ preventScroll: true });
 }
-async function load() {
-  const refresh = $("#refresh");
-  refresh.disabled = true;
-  refresh.textContent = "正在刷新…";
+function metadataFiles(files = []) {
+  const container = el("div", "queue-files");
+  for (const file of files) {
+    const entry = el("div");
+    entry.append(el("p", "", value(file.path)), el("p", "label muted", `SHA256 · ${value(file.sha256)}`));
+    container.append(entry);
+  }
+  if (!files.length) container.append(el("p", "muted", "无已记录文件"));
+  return container;
+}
+function executionLabel(status) { return executionLabels[status] || value(status); }
+function acceptanceLabel(status) { return acceptanceLabels[status] || value(status); }
+function queueResult(result) {
+  if (!result) return empty("结果尚未提交。");
+  const container = fields([["结果状态", executionLabel(result.status)], ["变更", result.changes],
+    ["错误", value(result.error, "无已记录错误")], ["下一步", value(result.next_step, "未记录")],
+    ["证据校验时间", time(result.verified_at)], ["提交", result.commits], ["产物元数据", metadataFiles(result.artifacts)]]);
+  const checks = el("section", "queue-checks");
+  checks.append(el("h3", "", "验证记录"));
+  for (const check of result.validation || []) {
+    const entry = el("article", "queue-check");
+    entry.append(el("h3", "", check.name), fields([["验证状态", validationLabels[check.status] || value(check.status)],
+      ["退出码", value(check.exit_code, "未记录")], ["证据元数据", metadataFiles(check.evidence)]]));
+    checks.append(entry);
+  }
+  if (!result.validation?.length) checks.append(empty("无已提交的验证记录；不代表验证通过。"));
+  container.append(checks);
+  return container;
+}
+function openQueueTask(batch, task) {
+  const content = fields([["批次", `${batch.title} · ${batch.id}`], ["任务 ID", task.id], ["稳定请求 ID", task.request_id],
+    ["工程执行状态", executionLabel(task.status)], ["用户验收", acceptanceLabel(task.user_acceptance)],
+    ["要求用户验收", task.requires_review ? "是" : "否"], ["验收意见", value(task.review_note, "未记录")],
+    ["指令", task.instructions], ["依赖", task.depends_on], ["阻塞原因", value(task.blocked_reason, "无已记录原因")],
+    ["尝试次数", `${task.attempts.length} / ${task.max_attempts}`], ["允许安全重试", task.retry_safe ? "是" : "否"],
+    ["必需产物", task.required_artifacts], ["必需检查", task.required_checks]]);
+  content.append(el("h3", "", "尝试历史（按记录顺序）"));
+  for (const attempt of task.attempts) {
+    const section = el("details", "attempt");
+    section.open = true;
+    section.append(el("summary", "", `第 ${attempt.number} 次 · ${executionLabel(attempt.status)}`),
+      fields([["尝试 ID", attempt.id], ["领取请求 ID", attempt.claim_request_id], ["负责人", attempt.owner],
+        ["执行任务 ID", value(attempt.executor_id, "待绑定")], ["开始", time(attempt.started_at)],
+        ["结束", value(attempt.ended_at ? time(attempt.ended_at) : null, "未结束")]]), queueResult(attempt.result));
+    content.append(section);
+  }
+  if (!task.attempts.length) content.append(empty("尚未领取执行，无尝试记录。"));
+  content.append(el("p", "label muted", "仅展示文件与日志路径、哈希等元数据，不读取或下载日志。"));
+  showDetail(task.title, content);
+}
+function renderCoordination() {
+  populate("#batch-list", coordination.batches.map(batch => {
+    const section = el("section", "queue-batch");
+    const summary = batchSummary(batch);
+    section.append(el("h2", "", batch.title), el("p", "label muted", `批次 ${batch.id}`),
+      el("p", "", `授权 · ${value(batch.authorization)}`));
+    const metadata = el("details", "queue-metadata");
+    metadata.append(el("summary", "", "批次记录"), fields([["请求 ID", batch.request_id], ["工作目录", batch.workspace], ["创建时间", time(batch.created_at)]]));
+    section.append(metadata, el("p", "queue-summary", Object.entries(summary.counts).map(([status, count]) => `${executionLabel(status)} ${count}`).join(" · ")),
+      el("p", "label muted", `累计尝试 ${summary.attempts} · 待用户验收 ${summary.pendingReview.length} · 用户验收未通过 ${summary.rejected.length}`),
+      el("p", "", summary.running.length ? `当前执行 · ${summary.running.map(task => task.title).join("、")}` : "当前无执行中任务"));
+    const ordered = el("ol", "queue-order");
+    for (const task of batch.tasks) {
+      const item = el("li");
+      item.append(row(task.title, `尝试 ${task.attempts.length}/${task.max_attempts} · ${acceptanceLabel(task.user_acceptance)}${task.blocked_reason ? ` · 阻塞：${task.blocked_reason}` : ""}`,
+        executionLabel(task.status), () => openQueueTask(batch, task)));
+      ordered.append(item);
+    }
+    section.append(ordered);
+    if (!batch.tasks.length) section.append(empty("此批次没有任务。"));
+    return section;
+  }), "暂无执行批次。统筹登记授权批次后，可在这里查看顺序与结果。");
+}
+async function loadCoordination() {
+  $("#coordination-feedback").replaceChildren();
+  try {
+    const data = await fetchJSON("/api/coordination");
+    if (!validCoordination(data)) throw new Error("队列记录格式不受支持");
+    coordination = data;
+    $("#coordination-updated").textContent = `队列记录更新于 ${time(data.updated_at)} · 刷新后读取保存状态`;
+    renderCoordination();
+  } catch (error) {
+    $("#coordination-feedback").append(el("p", "error", `无法读取执行批次：${error.message}。${coordination ? "保留上次读取的批次；" : ""}原项目记录不受影响，请点击“刷新记录”重试。`));
+    if (!coordination) $("#coordination-updated").textContent = "队列记录暂不可用";
+  }
+}
+async function loadProject() {
   $("#feedback").replaceChildren();
   try {
     const data = await fetchJSON("/api/project");
@@ -258,7 +342,18 @@ async function load() {
   } catch (error) {
     $("#feedback").append(el("p", "error", `无法刷新项目记录：${error.message}。${project ? "当前保留上次成功读取的内容；" : ""}请检查本地服务与记录文件，再点击“刷新记录”重试。`));
     if (!project) $("#updated").textContent = "项目记录暂不可用";
-  } finally { refresh.disabled = false; refresh.textContent = "刷新记录"; }
+  }
+}
+async function load() {
+  const refresh = $("#refresh");
+  refresh.disabled = true;
+  refresh.textContent = "正在刷新…";
+  // Both sources settle independently: a corrupt queue must not hide project records.
+  for (const id of ["#document-dialog", "#detail-dialog"]) if ($(id).open) $(id).close();
+  documentRequest++;
+  await Promise.allSettled([loadProject(), loadCoordination()]);
+  refresh.disabled = false;
+  refresh.textContent = "刷新记录";
 }
 $("#refresh").addEventListener("click", load);
 $("#search").addEventListener("input", renderTasks);

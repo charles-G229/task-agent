@@ -17,3 +17,20 @@ input::placeholder { color:var(--muted); opacity:1; }
 @media(max-width:760px) { #milestone-filter { max-width:220px; } }
 
 .source-reference { overflow-wrap:anywhere; user-select:text; }
+.queue-notice { border-left:3px solid var(--accent); padding:10px 16px; margin-bottom:18px; background:var(--soft); }
+.queue-batch { margin-top:30px; padding-top:24px; border-top:1px solid var(--line); }
+.queue-batch>p { margin-top:8px; }
+.queue-metadata { margin:16px 0; }
+.queue-metadata>summary { font-size:14px; color:var(--accent); }
+.queue-metadata>.detail-grid { margin-top:16px; }
+.queue-summary { font-size:14px; color:var(--muted); }
+.queue-order { padding-left:24px; }
+.queue-order li::marker { color:var(--accent); }
+.queue-order .record-row { padding-left:8px; }
+.attempt { border-top:1px solid var(--line); padding-top:18px; }
+.attempt>summary { font-weight:600; margin-bottom:18px; }
+.attempt>.detail-grid { margin-bottom:22px; }
+.queue-check { margin-top:16px; padding-top:16px; border-top:1px solid var(--line); }
+.queue-check>.detail-grid { margin-top:12px; }
+.queue-files { display:grid; gap:14px; }
+.queue-files p { overflow-wrap:anywhere; }
