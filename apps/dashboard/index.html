@@ -18,12 +18,12 @@
  <div id="feedback" role="status" aria-live="polite"></div>
  <section data-pane="home" aria-labelledby="home-title"><div class="page-heading"><h1 id="home-title">当前重点</h1><p class="muted">先看需要推进的事，再查看完整记录。</p></div>
   <div id="goal"></div>
-  <div class="columns"><div><section><div class="section-heading"><h2>需要你参与</h2><button data-view="tasks" class="text-button">查看任务</button></div><div id="participation-list"></div></section><section class="section"><h2>随后推进</h2><div id="next-list"></div></section></div>
+  <div class="columns"><div><section><div class="section-heading"><h2>需要你参与</h2><button data-view="tasks" class="text-button">查看任务</button></div><div id="participation-list"></div></section><section class="section"><h2>随后推进</h2><div id="next-list"></div></section><section class="section" id="deferred-section" hidden><h2>暂缓事项</h2><div id="deferred-list"></div></section></div>
    <div><section><h2>最近交付</h2><div id="recent-list"></div></section><section class="section"><div class="section-heading"><h2>学习接续点</h2><button data-view="learning" class="text-button">学习路径</button></div><div id="learning-current"></div></section></div></div>
  </section>
  <section data-pane="tasks" hidden aria-labelledby="tasks-title"><div class="page-heading"><h1 id="tasks-title">任务</h1><p class="muted">按处理阶段归组，点击查看验收、暂缓原因与证据。</p></div>
   <div class="scope-buttons" aria-label="任务范围"><button data-scope="current" aria-pressed="true">当前待办</button><button data-scope="all" aria-pressed="false">全部任务</button></div>
-  <div class="toolbar"><label class="search"><span class="sr-only">搜索任务</span><input id="search" type="search" placeholder="搜索任务、负责人、结果…"></label><label>状态 <select id="status-filter"><option value="">全部状态</option><option>待开始</option><option>进行中</option><option>阻塞</option><option>待验收</option><option>已完成</option></select></label><button id="clear-filters" class="text-button">清空筛选</button></div>
+  <div class="toolbar"><label class="search"><span class="sr-only">搜索任务</span><input id="search" type="search" placeholder="搜索任务、负责人、结果…"></label><label>状态 <select id="status-filter"><option value="">全部状态</option><option>待开始</option><option>进行中</option><option>阻塞</option><option>待验收</option><option>已完成</option></select></label><label>规划 <select id="planning-filter"><option value="">全部规划</option><option>近期</option><option>后续</option><option>候选</option></select></label><label>里程碑 <select id="milestone-filter"><option value="">全部里程碑</option></select></label><button id="clear-filters" class="text-button">清空筛选</button></div>
   <p id="task-total" class="muted label" aria-live="polite"></p><div id="task-list"></div>
  </section>
  <section data-pane="learning" hidden aria-labelledby="learning-title"><div class="page-heading"><h1 id="learning-title">学习路径</h1><p class="muted">学习掌握情况与工程验证分别记录。</p></div><div id="learning-list"></div></section>
