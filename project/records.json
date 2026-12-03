@@ -71,7 +71,7 @@
       "engineering": "交付完整 102 项 Python、5 项前端测试通过；主仓库集成后 6 项看板回归及 Ruff、格式、mypy 通过。",
       "learning": "使用体验待用户验收",
       "user_action": "",
-      "deferred_reason": ""
+      "deferred_reason": "首版体验验收由 dashboard-redesign 承接，保留历史工程证据，不单独推进。"
     },
     {
       "id": "workspace",
