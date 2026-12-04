@@ -6,12 +6,12 @@
 
 本节由统筹从 `project/records.json` 任务卡维护导航摘要，完整字段与证据以对应任务卡为准，不另建队列事实源。
 
-- 当前目标：用户转回讨论Agent项目V0.1下一步；COORD-002/003后续修复与尝试由用户暂缓，等待回来明确继续。保留本地成果、总状态阻塞及真实未完成项，不标完成，不自动重试或启动相关实现。
+- 当前目标：用户已明确恢复Interrupt/Resume最小工程实验；独立执行负责人/root/interrupt_executor已派发，接单/实现状态以records的interrupt卡为准。COORD-002/003后续仍用户暂缓，不因此恢复。
 - 总记录维护：新统筹01a23e96-efee-71f1-aa87-589d9491ae40（a60d）接管完成，本轮归并管理提交597505d及最终交付707bc2d。权威规则见[WORKFLOW](WORKFLOW.md#role-authority)，状态见records的coordination-queue、stage-handoff卡。
 - 执行归属：旧统筹01a23c94-450a-7de3-a58c-e3d7b729987c（4bbe）已完成两项本地交付，限定实现例外结束，不再维护总体记录。未成功派发的6cca/7236不算本轮执行。
 - 交付证据：131项Python含PG4、12项前端、静态及浏览器由执行方完成；8766、editable命令与Skill副本一致。完整能力/成果ID见[最终交付](deliveries/local-collaboration-workflows.md)。
 - 限制：成果账本scope_result仍partial，通知held_policy、发送尝试0、原交付时positions为空；最新显式同步已真实核对入站至397126ff并正式确认，无新增用户决定，出站仍未确认。不重试拒绝或换路，heartbeat仍暂停。
-- 下一步：学习入口依据PLAN/PROGRESS回答Agent下一步；本次仅讨论，不据此启动开发、远期路线或教学验收。协作闭环/同步待用户明确恢复，heartbeat保持暂停。
+- 下一步：执行负责人在/tmp/task-agent-interrupt-resume完成实验、针对性验证和交付；统筹只维护管理记录、审查证据及集成；学习入口展示。工程通过不替代用户理解验收。
 - 证据入口：[接管集成核对](#management-integrated)、[执行迁移交接](deliveries/coordinator-transition.md)、[历史真实运行](deliveries/coordination-native-run.md)、[审批边界](deliveries/approval-boundary-audit.md)。下文历史状态不覆盖本节。
 
 
@@ -191,3 +191,13 @@
 学习入口转交用户“这块不搞了等我回去继续弄吧，现在看下我们的agent项目下一步是做什么”。COORD-002成果闭环及COORD-003双端同步的后续修复/尝试即刻暂缓，不自动重试、不派发或启动新的相关实现；等用户通过学习入口明确继续。既有成果、入站确认位置、未发送出站、工程验证与用户未验收状态保留，总状态仍阻塞，暂缓原因单列deferred_reason，不引入新状态或标完成。
 
 本轮新统筹仅更新PLAN/PROGRESS/TASKS/records并集成管理记录；未调用同步CLI、外发、功能执行或唤醒工具。学习入口自行依据PLAN/PROGRESS回答当前V0.1下一步，此消息不构成开发或教学验收启动授权。
+
+## Interrupt / Resume 恢复派发（2026-12-04）
+
+- 授权：学习入口转交用户“直接交给统筹去完成第一项”，明确补齐暂停的最小实验。不是恢复协作队列/双端同步修复，也不是生产HITL全面改造。
+- 角色/位置：新统筹a60d只管理审查；执行负责人/root/interrupt_executor独占/tmp/task-agent-interrupt-resume、codex/interrupt-resume-experiment，基线beee406。spawn_agent已成功，接单确认另记，不能以派发即推断执行。
+- 验收：真实interrupt与checkpoint、同thread确认值恢复、节点重入、错误/正确文件副作用对照；隔离样本，实际PG跨进程证据及未调用模型限制如实记录；可运行入口、版本/官方依据、必要验证和项目关系。
+- 文件归属：执行方写独立实验、针对性测试、docs/deliveries/interrupt-resume.md及必要README；统筹单写PLAN/PROGRESS/TASKS/records。用户原报告、队列/同步功能和Skill不改。
+- 下一步：接单后执行方完成实现验证并提交；统筹定向审查和集成，代码问题交回执行方，不自行代写；用户理解验收保留。
+
+接单证据：/root/interrupt_executor已回复“已接单”，确认独占执行worktree/分支，并提出独立脚本+针对性测试、Workspace与真实PostgresSaver跨进程start/inspect/resume方案。records interrupt已转进行中；当前尚无实验完成证据。

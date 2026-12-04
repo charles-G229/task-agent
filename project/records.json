@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-04T09:17:30+08:00",
+  "updated_at": "2026-12-04T09:18:56+08:00",
   "source": "docs/PROGRESS.md",
   "goal": {
     "title": "把 Task Agent 的进展看清楚",
-    "summary": "当前转回讨论Task Agent V0.1下一步：已有Workspace/文件工具、连续对话和PostgreSQL恢复；协作队列闭环及双端同步后续由用户暂缓，保留成果与缺口。",
+    "summary": "当前推进V0.1关联的Interrupt/Resume最小工程实验，验证暂停恢复、节点重入与重复写入；协作闭环和双端同步后续仍由用户暂缓。",
     "milestone": "V0.1 · 基础 Harness",
     "criteria": [
       "文件报告可核对输入与来源",
@@ -12,9 +12,9 @@
       "工程验证与用户理解分别记录"
     ],
     "next_steps": [
-      "学习入口依据PLAN/PROGRESS讨论Agent V0.1下一步；讨论不等于启动实现或教学验收",
-      "协作队列成果闭环及双端同步后续暂缓，等用户回来明确继续",
-      "保留原报告字段语义、用户终端体验、State理解及真正未完成节点接续等既有缺口，不启动远期路线"
+      "执行负责人完成隔离Interrupt/Resume实验与针对性验证",
+      "新统筹审查证据、集成管理与实验成果；学习入口展示",
+      "用户理解验收独立；协作队列与双端同步修复继续暂缓"
     ]
   },
   "tasks": [
@@ -202,38 +202,42 @@
     {
       "id": "interrupt",
       "title": "03：Interrupt / Resume 最小实验",
-      "status": "待开始",
+      "status": "进行中",
       "goal": "观察暂停恢复、节点重入及副作用位置",
-      "scope": "03 学习与最小工程实验",
+      "scope": "可复现最小Interrupt/Resume实验；确定性输入、真实checkpoint、节点重入及文件副作用对照，不改生产TUI流程",
       "acceptance": [
-        "能沿代码解释暂停恢复",
-        "说明副作用在重入后的处理"
+        "真实interrupt暂停并保存checkpoint；同thread传确认值恢复",
+        "观察恢复节点从头重入及错误副作用位置导致重复写入",
+        "验证避免重复写入的最小设计，记录确认/拒绝与跨进程恢复证据",
+        "可运行入口、版本/官方机制依据、针对性验证及项目关系说明",
+        "工程验证与用户理解验收分开；不混淆问答、/retry、取消"
       ],
-      "owner": "助手实现与验证；用户体验和学习验收",
-      "conversation_id": null,
-      "dependencies": "完成当前优先级任务后由统筹安排",
-      "location": "src/task_agent/；apps/tui/",
-      "updated_at": "2026-12-03T23:46:24+08:00",
+      "owner": "执行负责人：/root/interrupt_executor；新统筹仅审查/集成",
+      "conversation_id": "01a23e96-efee-71f1-aa87-589d9491ae40",
+      "dependencies": "用户已明确恢复并授权；复用已安装LangGraph/PG/Workspace，隔离临时样本",
+      "location": "/tmp/task-agent-interrupt-resume；codex/interrupt-resume-experiment；基线beee406",
+      "updated_at": "2026-12-04T09:18:56+08:00",
       "source": "docs/PLAN.md",
-      "result": "2026-12-03 用户决定暂缓，当前优先协作工作流和可视化。",
+      "result": "spawn_agent派发成功；/root/interrupt_executor已明确接单并确认独立worktree/分支，正在实施脚本+针对性测试，以真实PostgresSaver跨进程对照副作用。",
       "remaining": [
-        "完成最小实验",
-        "解释重入与副作用重复执行",
-        "真实未完成执行接续"
+        "执行负责人接单并完成实验/针对性验证",
+        "统筹定向证据审查及集成",
+        "学习入口展示结果；用户理解验收独立"
       ],
-      "engineering": "受控恢复回归已有历史证据，专项实验待安排",
+      "engineering": "执行负责人已接单实施；尚无本轮通过结论",
       "learning": "已开始讲解，理解验收未完成",
-      "user_action": "",
-      "deferred_reason": "用户暂缓此主题，当前优先协作工作流和看板改版，之后再安排实验。",
+      "user_action": "无需再次确认工程实施；实验交付后由学习入口展示，理解验收单列。",
+      "deferred_reason": "",
       "milestone": "V0.1",
       "planning": "近期",
-      "implementation": "尚待执行",
-      "validation": "受控恢复回归已有历史证据，专项实验待安排",
-      "experience": "实验尚未开展，不能推断学习已掌握。",
+      "implementation": "待执行负责人提交",
+      "validation": "本轮尚无验证结果",
+      "experience": "用户理解验收未完成",
       "source_refs": [
         "docs/PLAN.md",
         "docs/PROGRESS.md",
-        "docs/TASKS.md"
+        "docs/TASKS.md",
+        "2026-12-04学习入口转交用户“直接交给统筹去完成第一项”：恢复Interrupt/Resume最小实验；spawn_agent /root/interrupt_executor成功。"
       ]
     },
     {
@@ -392,7 +396,7 @@
       ],
       "owner": "待统筹安排执行负责人",
       "conversation_id": null,
-      "dependencies": "与暂缓Interrupt实验统一安排",
+      "dependencies": "Interrupt最小实验此次已恢复；仅据其实际证据更新覆盖范围，不自动宣称生产/retry端到端通过",
       "location": "尚未创建执行任务；未来实现位置按实际设计确定",
       "updated_at": "2026-12-04T00:23:43+08:00",
       "source": "docs/ROADMAP_AUDIT.md",
@@ -411,7 +415,7 @@
       "validation": "受控回归已有；真实专项未验证",
       "experience": "未验收",
       "user_action": "",
-      "deferred_reason": "随暂停恢复专项安排，当前暂缓；避免将已完成节点取消当作未完成恢复。",
+      "deferred_reason": "独立生产入口专项未在本次授权中扩大；先核对interrupt实验覆盖，再登记剩余缺口。",
       "milestone": "V0.1",
       "planning": "近期"
     },
@@ -1360,6 +1364,13 @@
     {
       "date": "2026-12-04",
       "category": "决定",
+      "title": "恢复Interrupt/Resume最小工程实验并派发",
+      "summary": "用户明确批准第一项；独立worktree已建，执行代理已确认接单/位置/实现方案。统筹不实现；COORD-002/003修复继续暂缓。",
+      "source": "docs/TASKS.md"
+    },
+    {
+      "date": "2026-12-04",
+      "category": "决定",
       "title": "用户暂缓协作闭环与双端同步后续",
       "summary": "用户暂缓：等回来明确继续；暂停协作队列成果闭环和双端同步后续修复/尝试，不自动重试、不启动相关实现。已有成果及真实未完成状态保留，不标完成。 当前仅转回讨论Agent项目下一步。",
       "source": "docs/TASKS.md"
@@ -1669,27 +1680,27 @@
     {
       "topic": "03",
       "title": "03｜Interrupt / Resume",
-      "stage": "后续主题",
-      "status": "基础理论已讨论，实验暂缓",
-      "summary": "用户先推进当前工作流；真实未完成接续仍待专项。",
+      "stage": "当前停留",
+      "status": "工程实验已授权派发；理解验收未完成",
+      "summary": "仅恢复最小工程实验，协作闭环及双端同步修复仍暂缓。",
       "curriculum": [
         "interrupt与Command(resume)",
         "节点重入与副作用",
         "checkpoint与恢复入口",
         "区分同步取消已完成节点和真正未完成节点"
       ],
-      "next_step": "按用户后续安排做最小实验",
-      "implementation": "已有/retry入口，最小HITL实验待开展",
+      "next_step": "执行方交付可复现实验后由学习入口展示；不自动开展理解验收",
+      "implementation": "最小实验已派发独立执行负责人",
       "validation": "受控失败恢复有回归，真实未完成节点专项未验证",
       "experience": "未记录用户完整工程验收",
-      "engineering": "已有/retry入口，最小HITL实验待开展；受控失败恢复有回归，真实未完成节点专项未验证",
+      "engineering": "等待执行交付及证据；用户理解不随工程完成更新",
       "source": "docs/ROADMAP_AUDIT.md",
       "source_refs": [
         "docs/PLAN.md",
         "docs/PROGRESS.md",
         "https://chatgpt.com/c/6b100871-2414-83ec-b4a7-a48e2901c0a6"
       ],
-      "checked_at": "2026-12-04T00:23:43+08:00"
+      "checked_at": "2026-12-04T09:18:45+08:00"
     },
     {
       "topic": "04",

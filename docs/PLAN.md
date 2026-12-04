@@ -4,7 +4,7 @@
 
 ## 当前管理与推进入口
 
-总体管理由新统筹a60d接管，职责唯一依据[WORKFLOW](WORKFLOW.md#role-authority)。用户已暂缓COORD-002成果闭环与COORD-003双端同步后续修复/尝试，等回来明确继续；已有本地交付与未完成项保留，任务状态和暂缓原因见records及[TASKS](TASKS.md)。当前仅由学习入口讨论Agent V0.1下一步，不启动开发、远期路线或教学验收。
+总体管理由新统筹a60d接管，职责唯一依据[WORKFLOW](WORKFLOW.md#role-authority)。用户已暂缓COORD-002成果闭环与COORD-003双端同步后续修复/尝试，等回来明确继续；已有本地交付与未完成项保留，任务状态和暂缓原因见records及[TASKS](TASKS.md)。用户随后明确恢复Interrupt/Resume最小工程实验，由独立执行负责人实施并交付；仅此项恢复，远期路线与用户理解验收不自动启动。
 
 ## 职业与产品目标
 
@@ -108,7 +108,7 @@ InMemorySaver 可用于受控测试。SQLite 保留概念了解，当前工程�
 
 2026-12-04 用户已批准四视图改版：当前重点、任务、学习路径、活动与成果。DASH-002 已实现并通过工程与浏览器验证，统筹已集成主仓库并重启 8766；当前待用户体验和初始记录核对，证据见 TASKS.md。
 
-页面发起 Agent 执行、自动编排与模块化工作流作为后续扩展方向，结合实际使用再安排。此前 Agent Orchestrator 与 Symphony 的调研作为参考。Interrupt / Resume 处于暂缓状态，继续记录在学习待办中。
+页面发起 Agent 执行、自动编排与模块化工作流作为后续扩展方向，结合实际使用再安排。此前 Agent Orchestrator 与 Symphony 的调研作为参考。Interrupt / Resume最小实验已于2026-12-04按用户新授权恢复，当前负责人/状态见records的interrupt任务卡；此前暂缓为历史决定。
 
 ### 03 学习收敛与工程衔接
 
