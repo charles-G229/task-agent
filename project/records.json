@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-04T09:11:26+08:00",
+  "updated_at": "2026-12-04T09:12:11+08:00",
   "source": "docs/PROGRESS.md",
   "goal": {
     "title": "把 Task Agent 的进展看清楚",
@@ -12,9 +12,9 @@
       "工程验证与用户理解分别记录"
     ],
     "next_steps": [
-      "学习入口展示COORD-002/003本地交付，收集页面与成果体验验收",
-      "真实通知/双端收发保持受限未验证，不自动重试；新统筹维护后续条件与证据",
-      "既定V0.1缺口保留，后续与候选不提前执行"
+      "学习入口展示本地成果摘要与整体闭环缺口；不能只要求用户验收",
+      "新统筹跟踪逐项可见/学习入口回报/批次总结的端到端验证、自动阶段触发及手机可见入口；不重试受限外发",
+      "heartbeat仍暂停，远期路线不激活；既定V0.1缺口保留"
     ]
   },
   "tasks": [
@@ -1208,7 +1208,7 @@
     {
       "id": "coordination-queue",
       "title": "COORD-002｜轻量收件与任务队列",
-      "status": "待验收",
+      "status": "阻塞",
       "goal": "COORD-002｜轻量收件与任务队列",
       "scope": "归并队列协作与成果交付扩展：统一Skill、版本化交付、独立发布/通知状态、逐项及批次成果通知，复用现有CLI与唤醒；同步Skill另属COORD-003。",
       "acceptance": [
@@ -1224,7 +1224,7 @@
       "conversation_id": "01a23c94-450a-7de3-a58c-e3d7b729987c",
       "dependencies": "DASH-003工程阶段交付已满足；COORD-004并行核对现成Orchestrator适配以支撑调度选择，不阻塞最小记录适配。复杂调度平台仍须试用证据。",
       "location": "/home/charles/.codex/worktrees/4bbe/task-agent；codex/project-coordination",
-      "updated_at": "2026-12-04T09:11:26+08:00",
+      "updated_at": "2026-12-04T09:12:11+08:00",
       "source": "docs/TASKS.md",
       "source_refs": [
         "学习交流交接：01a23c94-9242-7e33-b06f-e2d78e86cb79；2026-12-04用户批准登记，不中断当前执行",
@@ -1237,28 +1237,31 @@
         "docs/deliveries/role-boundary-mechanisms.md",
         "docs/TASKS.md#management-takeover",
         "docs/deliveries/coordinator-transition.md",
-        "功能3653d2b；最终交付707bc2d；接管597505d；本轮管理归并见docs/TASKS.md#management-integrated"
+        "功能3653d2b；最终交付707bc2d；接管597505d；本轮管理归并见docs/TASKS.md#management-integrated",
+        "2026-12-04学习入口转交用户追问：结果展示与回调未见；总状态不能只写待验收。"
       ],
-      "result": "版本化完整交付、通知状态/历史回执、队列阶段事件及页面已交付；第2版31628aab-009d-4d8e-93a8-b567984b6cde。通知held_policy、零发送尝试；用户验收独立，scope_result仍partial。",
+      "result": "版本化完整交付、通知状态/历史回执、队列阶段事件及页面已交付；第2版31628aab-009d-4d8e-93a8-b567984b6cde。通知held_policy、零发送尝试；用户验收独立，scope_result仍partial。 总状态阻塞，不能理解为仅差用户验收；逐项结果、学习入口回报及批次总结的真实端到端交付尚缺。",
       "remaining": [
-        "用户通过学习入口验收本地成果及页面体验",
-        "真实成果通知及新增双端收发受既有审批限制，解除条件未知；不重试或绕过",
-        "入站学习增量本轮未读取，不推断无变化；未来可执行时再核对真实增量与回读"
+        "真实验证每项成果可见→回报学习入口→批次总结；本地发布不能替代送达",
+        "自动阶段处理/唤醒接续未在本轮打通，heartbeat暂停，不能称已启用",
+        "真实通知/双端收发受限未验证；held_policy、零发送，解除条件未知，不重试或换路",
+        "127.0.0.1:8766仅本机页面；用户手机远程可访问入口未验证",
+        "用户体验与学习验收由学习入口收集；入站增量本轮未读，不推断无变化"
       ],
-      "engineering": "本地实现、完整验证、集成和部署完成；真实通信受限未验证，整体部分交付。",
+      "engineering": "本地实现/验证/部署完成；整体交付闭环阻塞：自动阶段触发、真实成果通知/回报与双端收发未打通。",
       "implementation": "3653d2b及707bc2d已集成主仓库；8766部署、editable命令入口及两个Skill副本一致性核验完成。",
       "validation": "执行方131项Python（含PG4，零失败/跳过）、12项前端、Ruff/格式/mypy/JS语法、Skill校验及浏览器桌面/390px/详情/Esc/刷新/重启通过；统筹核对持久日志及最终报告。",
       "experience": "用户页面体验待验收；真实通知及双端收发仍未验证。",
       "learning": "不涉及新增教学验收",
-      "user_action": "通过学习入口核对8766执行批次中的成果详情、历史版本与限制；不以本地页面验收替代真实通信验收。",
-      "deferred_reason": "真实通信受限；本地范围已完成，不继续自动实现或重跑业务。",
+      "user_action": "学习入口先展示文字成果与确切缺口；本地页面可用性不代表手机可访问，用户验收独立。",
+      "deferred_reason": "整体闭环阻塞：受限通知/回报与双端通信未验证，本轮自动阶段触发未打通；heartbeat暂停，手机可见入口未验证。",
       "milestone": "项目协作",
       "planning": "近期"
     },
     {
       "id": "stage-handoff",
       "title": "COORD-003｜统一记录与双端阶段交接",
-      "status": "待验收",
+      "status": "阻塞",
       "goal": "COORD-003｜统一记录与双端阶段交接",
       "scope": "归并双向阶段同步规范化：一个可发现Skill、持久同步记录和既有读写工具；工程阶段与显式同步复用同一流程，不新增轮询。",
       "acceptance": [
@@ -1272,7 +1275,7 @@
       "conversation_id": "01a23c94-450a-7de3-a58c-e3d7b729987c",
       "dependencies": "COORD-002共享账本已集成；本地依赖满足。真实双端通信仍取决于平台可执行权限，不能自动重试。",
       "location": "/home/charles/.codex/worktrees/4bbe/task-agent；codex/project-coordination",
-      "updated_at": "2026-12-04T09:11:26+08:00",
+      "updated_at": "2026-12-04T09:12:11+08:00",
       "source": "docs/TASKS.md",
       "source_refs": [
         "学习交流交接：01a23c94-9242-7e33-b06f-e2d78e86cb79；2026-12-04用户批准登记，不中断当前执行",
@@ -1285,21 +1288,24 @@
         "docs/deliveries/role-boundary-mechanisms.md",
         "docs/TASKS.md#management-takeover",
         "docs/deliveries/coordinator-transition.md",
-        "功能3653d2b；最终交付707bc2d；接管597505d；本轮管理归并见docs/TASKS.md#management-integrated"
+        "功能3653d2b；最终交付707bc2d；接管597505d；本轮管理归并见docs/TASKS.md#management-integrated",
+        "2026-12-04学习入口转交用户追问：结果展示与回调未见；总状态不能只写待验收。"
       ],
-      "result": "统一stage/manual同步Skill、双向独立位置、去重/回声及部分失败恢复已交付；第2版4c1a216e-f444-4202-9238-b2cb33870a23。出站提案已保存但未发送，生产positions为空，真实双端闭环未验证，scope_result仍partial。",
+      "result": "统一stage/manual同步Skill、双向独立位置、去重/回声及部分失败恢复已交付；第2版4c1a216e-f444-4202-9238-b2cb33870a23。出站提案已保存但未发送，生产positions为空，真实双端闭环未验证，scope_result仍partial。 总状态阻塞，不能理解为仅差用户验收；逐项结果、学习入口回报及批次总结的真实端到端交付尚缺。",
       "remaining": [
-        "用户通过学习入口验收本地成果及页面体验",
-        "真实成果通知及新增双端收发受既有审批限制，解除条件未知；不重试或绕过",
-        "入站学习增量本轮未读取，不推断无变化；未来可执行时再核对真实增量与回读"
+        "真实验证每项成果可见→回报学习入口→批次总结；本地发布不能替代送达",
+        "自动阶段处理/唤醒接续未在本轮打通，heartbeat暂停，不能称已启用",
+        "真实通知/双端收发受限未验证；held_policy、零发送，解除条件未知，不重试或换路",
+        "127.0.0.1:8766仅本机页面；用户手机远程可访问入口未验证",
+        "用户体验与学习验收由学习入口收集；入站增量本轮未读，不推断无变化"
       ],
-      "engineering": "本地实现、完整验证、集成和部署完成；真实通信受限未验证，整体部分交付。",
+      "engineering": "本地实现/验证/部署完成；整体交付闭环阻塞：自动阶段触发、真实成果通知/回报与双端收发未打通。",
       "implementation": "3653d2b及707bc2d已集成主仓库；8766部署、editable命令入口及两个Skill副本一致性核验完成。",
       "validation": "执行方131项Python（含PG4，零失败/跳过）、12项前端、Ruff/格式/mypy/JS语法、Skill校验及浏览器桌面/390px/详情/Esc/刷新/重启通过；统筹核对持久日志及最终报告。",
       "experience": "用户页面体验待验收；真实通知及双端收发仍未验证。",
       "learning": "不涉及新增教学验收",
-      "user_action": "通过学习入口核对8766执行批次中的成果详情、历史版本与限制；不以本地页面验收替代真实通信验收。",
-      "deferred_reason": "真实通信受限；本地范围已完成，不继续自动实现或重跑业务。",
+      "user_action": "学习入口先展示文字成果与确切缺口；本地页面可用性不代表手机可访问，用户验收独立。",
+      "deferred_reason": "整体闭环阻塞：受限通知/回报与双端通信未验证，本轮自动阶段触发未打通；heartbeat暂停，手机可见入口未验证。",
       "milestone": "项目协作",
       "planning": "近期"
     },
@@ -1345,6 +1351,13 @@
     }
   ],
   "daily": [
+    {
+      "date": "2026-12-04",
+      "category": "决定",
+      "title": "纠正整体交付闭环状态为阻塞",
+      "summary": "本地成果已保存不代表用户可见或回调成功。两项总状态阻塞：真实通知/双端收发及自动阶段处理未打通，heartbeat暂停，手机访问入口未验证；学习入口负责展示文字摘要。",
+      "source": "docs/TASKS.md"
+    },
     {
       "date": "2026-12-04",
       "category": "交付",
