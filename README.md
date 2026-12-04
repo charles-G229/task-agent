@@ -224,3 +224,7 @@ AGENT_TEST_DATABASE_URL="$AGENT_DATABASE_URL" python -m unittest tests.test_post
 ## 本地项目看板
 
 运行 `task-agent-dashboard`（或 `python -m task_agent.dashboard`），打开 http://127.0.0.1:8765 查看目标、任务、每日记录、对话分工和来源文档。看板独立于默认 TUI，无需模型或数据库连接。记录位于 `project/records.json`，维护和边界见 [看板说明](docs/DASHBOARD.md)。
+
+### 协作成果与阶段同步
+
+执行批次页新增成果版本与同步记录。`python -m task_agent.handoffs --state runs/coordination/handoffs.json status`读取本地账本；完整输入格式、两个Skill和当前通信限制见[协作交付](docs/deliveries/local-collaboration-workflows.md)。队列CLI submit只自动记录阶段事件，实际Skill处理需要助手运行；不新增轮询。

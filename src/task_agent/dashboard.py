@@ -10,6 +10,7 @@ from urllib.parse import parse_qs, urlsplit
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from task_agent.coordination import load_state
+from task_agent.handoffs import load_handoffs
 from task_agent.paths import checkout_root
 
 DOCUMENTS = frozenset(
@@ -187,6 +188,11 @@ def make_handler(
                 elif url.path == "/api/coordination":
                     state_path = coordination_state or root / "runs/coordination/state.json"
                     self.json_response(200, load_state(state_path).model_dump())
+                elif url.path == "/api/handoffs":
+                    queue_path = coordination_state or root / "runs/coordination/state.json"
+                    self.json_response(
+                        200, load_handoffs(queue_path.with_name("handoffs.json")).model_dump()
+                    )
                 elif url.path == "/api/document":
                     path = parse_qs(url.query).get("path", [""])[0]
                     if path not in DOCUMENTS:

@@ -1,13 +1,13 @@
 # 项目任务与交接
 
-更新于 2026-12-04。由项目统筹维护；状态和验收定义见 [WORKFLOW.md](WORKFLOW.md)。本文件承载任务卡，project/records.json 为页面展示摘要，由统筹同步维护。DASH-001 对应稳定页面 ID dashboard-v1，COORD-001 对应 collaboration。
+更新于 2026-12-04。由项目统筹维护；状态和验收定义见 [WORKFLOW.md](WORKFLOW.md)。本文件保存导航与历史交接，当前任务字段以project/records.json为准，由统筹同步维护。职责、派发、角色检查的唯一规则见[WORKFLOW权威规则](WORKFLOW.md#role-authority)，AGENTS.md为强制读取入口。下文历史状态不覆盖当前入口。DASH-001 对应稳定页面 ID dashboard-v1，COORD-001 对应 collaboration。
 
 ## 当前状态入口（2026-12-04）
 
 本节由统筹从 `project/records.json` 任务卡维护导航摘要，完整字段与证据以对应任务卡为准，不另建队列事实源。
 
-- 当前执行：本批次无运行/可执行待办。COORD-002/003/004工程交付及结果归档完成，均待用户核对；不自动激活远期/候选/暂缓项。
-- 实际负责人：COORD-002为01a23c94-e523-7ef0-9529-ea376f58534e（6cca）；COORD-003为01a23cc5-d100-7f71-83da-859130ef037f（7236）；COORD-004为子代理orchestrator_fit（隔离/tmp）。统筹最终整合。
+- 当前执行：用户新增明确角色例外，仅COORD-002/003允许统筹直接接续候选代码、验证及集成；本地范围进行中。真实跨端通信仍单列未验证/受限，不重试已拒绝派发或回调。
+- 实际负责人：统筹01a23c94-450a-7de3-a58c-e3d7b729987c，4bbe工作区；两项本地交付完成后恢复通常分工。此前6cca/7236派发均失败、无新接单。
 - 运行结果：main/runs/coordination/state.json；native-20261204为A/B/C成功、F失败2次、D阻塞0次；coord-deliveries-20261204三项归档成功且用户验收pending。运行记录与路线图分离。
 - 唤醒：原生heartbeat task-agent在2026-12-03T16:51:52.336Z实际唤醒并接续A→B；可执行项耗尽后已PAUSED。新授权批次需重新启用，不能称文件会自行唤醒。
 - 最新决定：独立负责人并行交付；同一有副作用的验收批次单并发，最多2次尝试，失败继续独立项；证据不确定不盲重试。Orchestrator部分复用，依赖与验收仍由外部协调，不扩大自建平台。
@@ -25,7 +25,7 @@
 | 入口 | 名称及 ID | 职责与执行位置 | 最近交接 |
 | --- | --- | --- | --- |
 | 项目统筹 | 当前项目统筹任务；`01a23c94-450a-7de3-a58c-e3d7b729987c` | 维护 PLAN.md、PROGRESS.md、任务清单；核对依赖、阶段结果与最终交付。worktree：`/home/charles/.codex/worktrees/4bbe/task-agent` | 2026-12-03 已读取五份背景文件并核对基线 |
-| 学习交流 | task-agent｜学习交流；`01a23c94-9242-7e33-b06f-e2d78e86cb79` | 跟代码、讨论设计和失败案例；实现需求交执行负责人。worktree：`/home/charles/.codex/worktrees/20ab/task-agent` | 2026-12-03 原讨论交接：初始化完成，等待用户问题 |
+| 学习交流 | task-agent｜学习交流；`01a23c94-9242-7e33-b06f-e2d78e86cb79` | 讨论、解释、确认需求、转交统筹及展示成果；不承担实现。worktree：`/home/charles/.codex/worktrees/20ab/task-agent` | 2026-12-03 原讨论交接：初始化完成，等待用户问题 |
 | 可视化执行 | task-agent｜项目可视化第一版；`01a23c94-e523-7ef0-9529-ea376f58534e` | 负责页面实现、测试、使用说明和交付摘要。worktree：`/home/charles/.codex/worktrees/6cca/task-agent`；分支 codex/project-dashboard | 2026-12-03 已交付并集成，待用户体验验收 |
 | 历史讨论 | 规划 Agent 工程学习路径；`01a21343-3707-7653-b5b9-6a4675ea4b45` | 历史决定来源；实际 Agent 主仓库为 `/home/charles/project/task-agent` | 本次初始化指令来源 |
 
@@ -134,3 +134,14 @@
 ## 本批次接续与停止记录
 
 本批次已收尾，heartbeat task-agent已PAUSED。真实结果以main/runs/coordination/state.json为准，汇总main/runs/coordination/native-verification.json、stop-verification.json；原生派发的独立执行产物已复制备份到main/runs/coordination/native-evidence，保留原workspace引用与hash不改历史。接续时先核对状态，不重派已完成项。完整记录见docs/deliveries/coordination-native-run.md。
+
+## COORD-002/003 历史接手与角色核查（已由本次限定例外接续）
+
+| 本轮范围 | 执行负责人绑定 | 执行位置 | 派发/交接事实 | 当前状态 |
+| --- | --- | --- | --- | --- |
+| COORD-002成果交付扩展 | 01a23c94-e523-7ef0-9529-ea376f58534e | 6cca独立worktree，新接续分支待负责人确认 | 接手清单已写；本轮未派发，无新接单；未伪造单独拒绝调用 | 阻塞（接手派发受限） |
+| COORD-003双向同步扩展 | 01a23cc5-d100-7f71-83da-859130ef037f | 7236独立worktree，新接续分支待负责人确认 | 此前实施派发被自动审批拒绝；清单已写但未成功转交，无新接单 | 阻塞（派发审批拒绝） |
+
+负责人绑定不是接单确认。候选代码仍在4bbe，未提交/集成；原两项任务未取消，历史完成范围及旧验证保留。[接手清单](deliveries/coordination-executor-takeover.md)列出文件、基线、候选完成项、缺口、测试与证据。[拒绝审计](deliveries/approval-boundary-audit.md)保存实际工具结果，解除途径未知；不重试或换路径绕过，用户仍在学习入口沟通。
+
+本次角色核查：当前为统筹；依据WORKFLOW权威规则2026-12-04版；下一步是记录与接手协调，代码/完整测试责任在上述执行方。本轮仅修改管理文档与records，源码/测试/Skill/配置内容哈希前后比对；结果见[机制交付记录](deliveries/role-boundary-mechanisms.md)。本轮无成功派发，不标实现进行中或完成。程序化角色检查未实现，不把流程承诺当技术拦截。

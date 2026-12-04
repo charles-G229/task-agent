@@ -34,3 +34,5 @@ input::placeholder { color:var(--muted); opacity:1; }
 .queue-check>.detail-grid { margin-top:12px; }
 .queue-files { display:grid; gap:14px; }
 .queue-files p { overflow-wrap:anywhere; }
+
+.handoff-detail { white-space: pre-wrap; overflow-wrap: anywhere; }

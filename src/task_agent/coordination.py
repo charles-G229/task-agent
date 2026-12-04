@@ -540,6 +540,16 @@ def main(argv: list[str] | None = None) -> int:
             output = queue.review(args.batch, args.task, args.decision, args.note)
         else:
             output = load_state(args.state).model_dump()
+        if args.command == "submit":
+            # Persist a catch-up event; never send externally or roll back completed execution.
+            from task_agent.handoffs import Handoffs
+
+            try:
+                output["stage_handoffs"] = Handoffs(
+                    args.state.with_name("handoffs.json")
+                ).reconcile(args.state)
+            except (OSError, ValueError):
+                output["stage_handoffs"] = {"pending_reconcile": True}
         # Serialization must happen after value redaction, so JSON stays parseable.
         print(json.dumps(clean_value(output), ensure_ascii=False))
         return 0

@@ -308,7 +308,31 @@ function renderCoordination() {
     return section;
   }), "暂无执行批次。统筹登记授权批次后，可在这里查看顺序与结果。");
 }
+async function loadHandoffs() {
+  $("#handoff-feedback").replaceChildren();
+  try {
+    const data = await fetchJSON("/api/handoffs");
+    if (data.schema_version !== 1 || !Array.isArray(data.entries)) throw new Error("交付记录格式错误");
+    populate("#handoff-list", [...data.entries].reverse().map(entry => {
+      const payload = entry.payload;
+      const title = entry.kind === "delivery" ? `${payload.task_id} · 成果第 ${entry.revision} 版` : entry.kind === "sync" ? "双向阶段同步" : `${payload.task_id} · 阶段${entry.stage_completed ? "已处理" : "待处理"}事件`;
+      return row(title, `${time(entry.created_at)} · 通知 ${entry.notification} · 入站 ${entry.inbound_status}`,
+        entry.kind === "delivery" ? payload.scope_result : entry.kind,
+        () => {
+          const content = el("div", "detail-grid");
+          for (const [label, val] of [["记录 ID", entry.id], ["通知目标", entry.target || "无外发"], ["通知状态", entry.notification], ["通知限制", entry.notification_note || "无"], ["入站确认", entry.inbound_status], ["归并证据", entry.merge_receipt || "尚无"], ["完整交付 / 增量", JSON.stringify(payload, null, 2)], ["通知尝试与回执", JSON.stringify(entry.attempts, null, 2)]]) {
+            const text = el("pre", "handoff-detail", val);
+            content.append(detailField(label, text, true));
+          }
+          showDetail(title, content);
+        });
+    }), "暂无成果发布或同步记录。");
+  } catch (error) {
+    $("#handoff-feedback").append(el("p", "error", `交付记录读取失败：${error.message}`));
+  }
+}
 async function loadCoordination() {
+  await loadHandoffs();
   $("#coordination-feedback").replaceChildren();
   try {
     const data = await fetchJSON("/api/coordination");

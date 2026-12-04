@@ -51,6 +51,40 @@ class DashboardTests(unittest.TestCase):
         finally:
             connection.close()
 
+    def test_handoff_endpoint_persists_and_isolated_failure(self) -> None:
+        from task_agent.handoffs import Delivery, Handoffs
+
+        state = self.root / "runs/coordination/handoffs.json"
+        status, empty = self.request("/api/handoffs")
+        self.assertEqual(status, 200)
+        self.assertEqual(empty["entries"], [])
+        store = Handoffs(state)
+        delivery = Delivery(
+            request_id="r",
+            task_id="T",
+            batch_id="B",
+            attempt_id="A",
+            owner="test",
+            goal="goal",
+            capability="capability",
+            entrypoints=["local"],
+            validation={"passed": [], "failed": [], "skipped": [], "not_run": ["remote"]},
+            limitations=["offline"],
+            next_step="review",
+            evidence=["test"],
+            execution="succeeded",
+            scope_result="partial",
+        )
+        entry = store.publish(delivery)["entry"]
+        store.hold(entry["id"], "policy restriction, not retried")
+        status, data = self.request("/api/handoffs")
+        self.assertEqual(status, 200)
+        self.assertEqual(data["entries"][0]["notification"], "held_policy")
+        self.assertEqual(data["entries"][0]["attempts"], [])
+        state.write_text("broken")
+        self.assertEqual(self.request("/api/handoffs")[0], 503)
+        self.assertEqual(self.request("/api/project")[0], 200)
+
     def test_update_and_restart_preserve_disk_record(self) -> None:
         self.assertEqual(self.request("/api/project")[0], 200)
         path = self.root / "project/records.json"

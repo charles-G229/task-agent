@@ -1,0 +1,4 @@
+interface:
+  display_name: "双向阶段同步"
+  short_description: "核对工程与学习两边增量，分别保存归并确认、发送回执和同步位置"
+  default_prompt: "使用 $bidirectional-stage-sync 同步本项目工程阶段与学习进度。"

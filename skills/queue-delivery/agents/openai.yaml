@@ -1,0 +1,4 @@
+interface:
+  display_name: "队列协作与交付"
+  short_description: "统一项目需求接收、阶段交付和唤醒后的版本化成果及通知处理"
+  default_prompt: "使用 $queue-delivery 核对当前授权批次，保存成果并处理待发布记录。"
