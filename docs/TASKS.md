@@ -10,7 +10,7 @@
 - 总记录维护：新统筹01a23e96-efee-71f1-aa87-589d9491ae40（a60d）接管完成，本轮归并管理提交597505d及最终交付707bc2d。权威规则见[WORKFLOW](WORKFLOW.md#role-authority)，状态见records的coordination-queue、stage-handoff卡。
 - 执行归属：旧统筹01a23c94-450a-7de3-a58c-e3d7b729987c（4bbe）已完成两项本地交付，限定实现例外结束，不再维护总体记录。未成功派发的6cca/7236不算本轮执行。
 - 交付证据：131项Python含PG4、12项前端、静态及浏览器由执行方完成；8766、editable命令与Skill副本一致。完整能力/成果ID见[最终交付](deliveries/local-collaboration-workflows.md)。
-- 限制：成果账本scope_result仍partial，通知held_policy、发送尝试0、同步positions为空；本轮未读取真实入站增量，不推断无变化。不重试拒绝或换路，heartbeat仍暂停。
+- 限制：成果账本scope_result仍partial，通知held_policy、发送尝试0、原交付时positions为空；最新显式同步已真实核对入站至397126ff并正式确认，无新增用户决定，出站仍未确认。不重试拒绝或换路，heartbeat仍暂停。
 - 下一步：学习入口展示文字成果摘要和缺口；新统筹跟踪逐项结果可见→学习入口回报→批次总结的真实端到端验证。当前自动阶段处理未打通、heartbeat暂停；127.0.0.1:8766仅本机，手机远程入口未验证。不以此延长角色例外。
 - 证据入口：[接管集成核对](#management-integrated)、[执行迁移交接](deliveries/coordinator-transition.md)、[历史真实运行](deliveries/coordination-native-run.md)、[审批边界](deliveries/approval-boundary-audit.md)。下文历史状态不覆盖本节。
 
@@ -183,3 +183,5 @@
 ## 用户显式双端同步核对
 
 新统筹按用户授权真实读取绑定ChatGPT，最新仍为397126ff（已知历史回执），无基线之后的新用户决定；分类归并结果见[本次同步](deliveries/manual-stage-sync-20261204.md)，未改变学习理解状态。原未决出站b733c343的claim返回held_policy，程序缺少原ID授权恢复入口，本次没有外发调用。入站独立正式登记后仅推进该方向；整体闭环仍阻塞。最小修复交接已写报告，未派发、未改功能。
+
+显式同步最终回执：入站entry 07ddbcf6-b307-4986-9b5e-4e8b74a8bd10，正式归并964900d，confirmed后位置397126ff-2789-42ca-9e99-4f710ba58468。原出站b733c343仍held_policy，claim拒绝领取，0发送；未外发及回读。HTTP账本7条、仅入站位置、与文件一致。完整证据与可学习摘要、最小修复交接见本次同步报告；总状态仍阻塞。

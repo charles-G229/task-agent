@@ -38,3 +38,11 @@ Task Agent当前V0.1使用ChatDeepSeek作模型调用，LangGraph编排工具循
 ## 结果证据入口
 
 正式管理记录project/records.json、docs/TASKS.md及本报告；原始读取/claim结果在主仓库runs/coordination/manual-sync-20261204。后续回执段记录实际入站entry ID、提交和位置；本轮不向Codex学习任务发送重复成果，由该入口只读获取。
+
+## 最终入站回执与页面核对
+
+正式归并提交964900d已集成main。入站entry=07ddbcf6-b307-4986-9b5e-4e8b74a8bd10，request=manual-inbound-review-397126ff-20261204；merge使用964900d、正式文件、实际远端轮次/消息和读取文件为凭据，返回confirmed。project-learning:inbound由空推进到397126ff-2789-42ca-9e99-4f710ba58468；outbound仍空/未确认。源绑定未改，未决出站b733c343继续held_policy、attempts=[]。入站记录notification=not_required，不包含出站，没有通过新ID规避出站阻断。
+
+真实HTTP核对：/api/project任务字段与主仓库records一致，两项总状态仍阻塞；/api/handoffs与主仓库账本一致，7条记录、仅上述入站位置、发送尝试总数0。本次没有Codex→ChatGPT外发或回读；ChatGPT→Codex读取、审查、正式归并和位置确认完成。此为部分同步结果，不是自动阶段交付/回调闭环成功。手机远程访问仍未经验证。
+
+命令实际结果保存在runs/coordination/manual-sync-20261204/outbound-claim.json、inbound-created.json、inbound-merged.json。对应Skill要求“出站claim→受工具权限约束发送…”，程序claim拒绝领取且无解锁入口，故出站停在本地状态机；没有新平台审批拒绝，也不要求用户到旧统筹重复授权。
