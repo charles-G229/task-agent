@@ -4,7 +4,7 @@
 
 ## 当前管理与推进入口
 
-总体管理由新统筹a60d接管，职责唯一依据[WORKFLOW](WORKFLOW.md#role-authority)。当前收尾COORD-002/003已授权本地扩展，旧统筹4bbe仅保留两项执行及交付职责；最新状态和负责人查records任务卡及[TASKS当前入口](TASKS.md)。本文件只维护范围、优先顺序与依赖，阶段证据写PROGRESS；本次迁移不启动V0.2/V0.3或新管理系统。
+总体管理由新统筹a60d接管，职责唯一依据[WORKFLOW](WORKFLOW.md#role-authority)。COORD-002/003本地扩展已交付部署，待本地用户验收；真实通信受限另列，旧统筹4bbe的限定实现例外已结束；最新状态和负责人查records任务卡及[TASKS当前入口](TASKS.md)。本文件只维护范围、优先顺序与依赖，阶段证据写PROGRESS；本次迁移不启动V0.2/V0.3或新管理系统。
 
 ## 职业与产品目标
 

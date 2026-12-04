@@ -6,13 +6,13 @@
 
 本节由统筹从 `project/records.json` 任务卡维护导航摘要，完整字段与证据以对应任务卡为准，不另建队列事实源。
 
-- 当前目标：收尾COORD-002成果记录/通知及COORD-003双端同步扩展；V0.1缺口保留，不启动远期路线。
-- 总记录维护：新统筹01a23e96-efee-71f1-aa87-589d9491ae40，a60d；已完成只读交接核对。权威分工见[WORKFLOW](WORKFLOW.md#role-authority)，具体状态见records的coordination-queue、stage-handoff卡。
-- 执行负责人：旧统筹01a23c94-450a-7de3-a58c-e3d7b729987c，4bbe，仅保留002/003限定实现与集成交付；已只读确认其停止编辑总管理文件。此前6cca/7236派发失败不作为新接单。
-- 最新核对：3653d2b已在main、4bbe及a60d；131项最终Python回归日志通过，候选页面浏览器核验有执行方工具记录。部署安装/服务重启与最终交付仍待收尾，不能沿用“未提交/未集成”旧结论，也不能称运行发布完成。
-- 历史完成：原生队列唤醒和受控链路已验证，heartbeat已暂停；新增成果通知/双向真实收发仍受限未验证，不重试已拒绝派发/回调。用户体验和理解验收单列。
-- 下一步：4bbe完成部署与独立交付摘要；新统筹核对并归并最终证据，提供管理提交供集成；学习入口展示结果和收集用户验收。
-- 证据入口：[本次接管核对](#management-takeover)、[历史真实运行](deliveries/coordination-native-run.md)、[审批边界](deliveries/approval-boundary-audit.md)。历史候选交接中的状态仅代表当时快照。
+- 当前目标：COORD-002/003本地实现、验证、集成及8766部署已完成，转入本地成果待验收；真实通信仍受限未验证，整体部分交付。V0.1缺口保留，不启动远期路线。
+- 总记录维护：新统筹01a23e96-efee-71f1-aa87-589d9491ae40（a60d）接管完成，本轮归并管理提交597505d及最终交付707bc2d。权威规则见[WORKFLOW](WORKFLOW.md#role-authority)，状态见records的coordination-queue、stage-handoff卡。
+- 执行归属：旧统筹01a23c94-450a-7de3-a58c-e3d7b729987c（4bbe）已完成两项本地交付，限定实现例外结束，不再维护总体记录。未成功派发的6cca/7236不算本轮执行。
+- 交付证据：131项Python含PG4、12项前端、静态及浏览器由执行方完成；8766、editable命令与Skill副本一致。完整能力/成果ID见[最终交付](deliveries/local-collaboration-workflows.md)。
+- 限制：成果账本scope_result仍partial，通知held_policy、发送尝试0、同步positions为空；本轮未读取真实入站增量，不推断无变化。不重试拒绝或换路，heartbeat仍暂停。
+- 下一步：学习入口展示成果、收集用户验收；新统筹维护后续状态和通信可执行条件。无剩余本地实现任务，不以通信阻塞延长角色例外。
+- 证据入口：[接管集成核对](#management-integrated)、[执行迁移交接](deliveries/coordinator-transition.md)、[历史真实运行](deliveries/coordination-native-run.md)、[审批边界](deliveries/approval-boundary-audit.md)。下文历史状态不覆盖本节。
 
 
 ## 当前目标
@@ -24,7 +24,7 @@
 | 入口 | 名称及 ID | 职责与执行位置 | 最近交接 |
 | --- | --- | --- | --- |
 | 项目统筹 | `01a23e96-efee-71f1-aa87-589d9491ae40` | 总体记录唯一维护者；定向核对与集成协调。worktree：`/home/charles/.codex/worktrees/a60d/task-agent` | 见本次接管核对 |
-| COORD-002/003临时执行 | 旧统筹；`01a23c94-450a-7de3-a58c-e3d7b729987c` | 仅两项限定实现、完整验证、独立交付摘要及必要集成；4bbe | 已确认停止总记录编辑 |
+| COORD-002/003本地交付 | 旧统筹；`01a23c94-450a-7de3-a58c-e3d7b729987c` | 4bbe已完成本地交付；临时实现例外结束 | 707bc2d最终报告；停止总记录编辑 |
 | 学习交流 | task-agent｜学习交流；`01a23c94-9242-7e33-b06f-e2d78e86cb79` | 讨论、解释、确认需求、转交统筹及展示成果；不承担实现。worktree：`/home/charles/.codex/worktrees/20ab/task-agent` | 2026-12-03 原讨论交接：初始化完成，等待用户问题 |
 | 可视化执行 | task-agent｜项目可视化第一版；`01a23c94-e523-7ef0-9529-ea376f58534e` | 负责页面实现、测试、使用说明和交付摘要。worktree：`/home/charles/.codex/worktrees/6cca/task-agent`；分支 codex/project-dashboard | 2026-12-03 已交付并集成，待用户体验验收 |
 | 历史讨论 | 规划 Agent 工程学习路径；`01a21343-3707-7653-b5b9-6a4675ea4b45` | 历史决定来源；实际 Agent 主仓库为 `/home/charles/project/task-agent` | 本次初始化指令来源 |
@@ -157,3 +157,13 @@
 6. **证据与生效范围**：功能基线3653d2b；旧任务read_thread及wait_threads；docs/deliveries/coordination-executor-takeover.md、role-boundary-mechanisms.md、approval-boundary-audit.md。本次接管管理变更先提交a60d供整合，不宣称main已包含；权威任务字段在本分支project/records.json，流程在WORKFLOW，历史事实不删除。
 
 本次管理提交前检查：记录Schema校验、Ruff、格式（64文件）、mypy（31文件）及git diff --check通过；未修改或重跑功能测试。随后只读取得4bbe新增独立报告docs/deliveries/coordinator-transition.md（未提交），内容确认管理权交接及部署收尾，保留在执行方位置待其提交；无未提交总管理文件。
+
+<a id="management-integrated"></a>
+## 2026-12-04 接管收尾与管理集成
+
+1. **任务/角色**：新统筹a60d接管收尾，遵循WORKFLOW权威规则；学习入口本轮明确授权继续归并并安全集成main。旧4bbe的002/003限定实现已完成，不延长例外。
+2. **结果**：只读核对main为707bc2d且干净、4bbe无未提交修改；读取两份最终交付与旧任务最终回复，确认部署及Skill入口一致。将707bc2d合入含597505d的管理分支，无冲突，全部功能与报告保留。两任务转待验收，仅指已完成本地范围；真实通信阻塞、整体partial及用户验收独立保留。
+3. **证据/验证**：最终报告local-collaboration-workflows.md、coordinator-transition.md；主仓库runs/coordination/local-delivery-evidence内131项Python日志与browser-check.md；旧任务最终回复。完整工程/浏览器验证为执行方完成，本轮统筹只做管理Schema、静态及HTTP数据一致性集成检查，不写功能或测试。
+4. **限制**：真实通知与新增双端读/归并/发/回读未验证；通知held_policy且发送尝试0，同步positions空，入站增量未知。历史原生唤醒证据不替代本轮通信。用户体验和理解待学习入口反馈。
+5. **下一步/归属**：新统筹单写总记录与后续验收状态，学习入口展示成果并收集反馈。剩余通信条件未知，不重试已拒绝外发；本轮无功能开发派发。旧方仅保留交付溯源责任，不能因平台限制继续扩大实现。
+6. **整合边界**：本轮相对707bc2d仅改AGENTS、WORKFLOW、PLAN、PROGRESS、TASKS、records；main只在干净且仍为预期基线时快进至已核对管理分支，不重置、不覆盖功能成果或运行账本。597505d和707bc2d均保留在提交祖先中。历史“待集成/部署收尾”段按时间留存，由本节及顶部当前入口覆盖。
