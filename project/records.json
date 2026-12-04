@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-04T09:51:02+08:00",
+  "updated_at": "2026-12-04T10:05:32+08:00",
   "source": "docs/PROGRESS.md",
   "goal": {
     "title": "把 Task Agent 的进展看清楚",
-    "summary": "TUI是唯一用户交互入口；现由原执行负责人实施真实TUI工具审批与恢复闭环。03理论已完成，独立CLI实验保留为机制证据；协作队列与双端同步修复继续暂缓。",
+    "summary": "TUI唯一入口规范和生产工具审批/持久恢复已交付；待用户体验与执行记录确认。03理论已完成；协作队列与双端同步修复继续暂缓。",
     "milestone": "V0.1 · 基础 Harness",
     "criteria": [
       "文件报告可核对输入与来源",
@@ -12,8 +12,8 @@
       "工程验证与用户理解分别记录"
     ],
     "next_steps": [
-      "执行负责人完成TUI→bridge/session/runner→Graph审批与PG重开恢复，提供自动化及实际TUI证据",
-      "统筹定向审查集成后，由学习入口确认执行记录并收尾03，不新增理论问答",
+      "学习入口展示TUI审批/拒绝/退出重开成果，用户核对体验与执行记录后收尾03",
+      "本轮受控模型端到端通过；真实ChatDeepSeek效果和其他故障恢复专项分别记录",
       "COORD-002/003保持用户暂缓，不自动重试"
     ]
   },
@@ -202,7 +202,7 @@
     {
       "id": "interrupt",
       "title": "03：TUI Interrupt / Resume 审批闭环",
-      "status": "进行中",
+      "status": "待验收",
       "goal": "在唯一TUI入口完成工具审批与持久恢复；理论已完成，工程和执行记录确认后收尾",
       "scope": "复用已有Gate机制，接入实际TUI→bridge/session/runner→Graph；不新增独立CLI交互，不建复杂权限平台",
       "acceptance": [
@@ -219,24 +219,24 @@
       ],
       "owner": "执行负责人：/root/interrupt_executor；新统筹仅审查/集成",
       "conversation_id": "01a23e96-efee-71f1-aa87-589d9491ae40",
-      "dependencies": "用户最新明确TUI唯一入口；原负责人followup_task派发成功并明确接单，取入4c614b6后实施",
-      "location": "/tmp/task-agent-interrupt-resume；codex/interrupt-resume-experiment；src/task_agent、apps/tui、tests及交付说明",
-      "updated_at": "2026-12-04T09:51:02+08:00",
+      "dependencies": "TUI唯一入口规范bcd8dab；原执行负责人已接单并完成生产链路交付ea6def9",
+      "location": "主仓库src/task_agent与apps/tui；执行位置/tmp/task-agent-interrupt-resume，codex/interrupt-resume-experiment；交付docs/deliveries/tui-approval.md",
+      "updated_at": "2026-12-04T10:05:32+08:00",
       "source": "docs/PLAN.md",
-      "result": "历史机制实验00a26d7与9b510e8已交付并保留；本轮TUI范围已派发且负责人接单，尚无完成结果。",
+      "result": "a9e1d17、c6f688c、ea6def9交付生产TUI审批闭环：实际PTY批准/拒绝/退出重开均通过；model/gate/tools分别2/2/1、2/2/0、2/2/1；暂停0写，批准两项各1次，拒绝0次且匹配ToolMessage。",
       "remaining": [
-        "完成TUI审批/恢复实现、自动化和实际TUI端到端验证",
-        "统筹审查并集成后，学习入口确认执行记录；不新增理论验收"
+        "用户TUI体验与执行记录确认后记录03收尾",
+        "本轮未调用真实ChatDeepSeek，不替代真实模型效果验证；其他故障恢复专项单列"
       ],
-      "engineering": "TUI范围进行中，暂无已报告阻塞；原独立实验已完成不代表新范围完成",
-      "learning": "理论学习已完成；待TUI工程和执行记录确认，不新增理论验收",
-      "user_action": "交付后通过TUI体验审批与恢复并确认执行记录；当前无需独立CLI操作或额外概念问答",
+      "engineering": "执行方实现、完整验证和实际TUI端到端完成；统筹核对证据hash、定向审查并集成，10项针对回归及静态检查通过",
+      "learning": "03理论已完成；TUI工程已交付，待执行记录确认后收尾，不新增理论验收",
+      "user_action": "在现有TUI体验参数核对、批准/拒绝与暂停后退出重开，并确认执行记录；无需独立CLI实验或额外理论问答",
       "deferred_reason": "",
       "milestone": "V0.1",
       "planning": "近期",
-      "implementation": "计划接入生产Graph、runner/session/bridge与TUI审批状态/视图；已有独立Gate机制复用",
-      "validation": "历史证据：原5个PG对照、Gate3个PG场景、9项针对测试和静态检查通过；本轮TUI自动化及端到端待执行负责人交付。",
-      "experience": "新TUI流程尚未交付/验收；历史独立实验未调用真实模型",
+      "implementation": "生产approval/graph/session/runner/bridge及TUI已接通，批次和interrupt绑定；waiting_approval独立状态；旧pending安全拦截，迟到accepted竞态修复",
+      "validation": "执行方147项Python含PG5零跳过、前端14项52断言及Ruff/format/mypy/tsc通过；最终实际PTY3场景通过，受控模型非demo transport；统筹复跑10项与Ruff/format/mypy通过并核对原始证据hash",
+      "experience": "工程TUI由执行方验证；用户真实终端体验与执行记录待确认；未调用真实ChatDeepSeek",
       "source_refs": [
         "docs/PLAN.md",
         "docs/PROGRESS.md",
@@ -249,7 +249,10 @@
         "2026-12-04学习入口转交用户“可以，交给统筹执行一下这块”：最终Gate实验计划获批，归并同一interrupt任务，不新增重复任务。",
         "执行补充9b510e83fbc596632059eb28e59890354ad10c77",
         "runs/tool-gate-delivery-20261204/evidence.json（本机归档）",
-        "2026-12-04学习入口转交用户最新决定：TUI是唯一交互入口，停止独立CLI方向；同一interrupt任务改接生产TUI审批与PG重开恢复。followup_task成功且执行负责人明确接单。"
+        "2026-12-04学习入口转交用户最新决定：TUI是唯一交互入口，停止独立CLI方向；同一interrupt任务改接生产TUI审批与PG重开恢复。followup_task成功且执行负责人明确接单。",
+        "docs/deliveries/tui-approval.md",
+        "执行最终ea6def9fc33106a0555c3614103a73083970e687；前端a9e1d17和c6f688c",
+        "runs/tui-approval-delivery-20261204/summary.json（本机忽略归档），SHA256 3d49fdf2525f24c12b7a1ca26fbd972ed0a983973137b52bee30c3ec40893bd1"
       ]
     },
     {
@@ -410,21 +413,21 @@
       "conversation_id": null,
       "dependencies": "TUI审批暂停/恢复本轮由interrupt任务覆盖；其他故障与未完成节点专项待明确安排",
       "location": "尚未创建执行任务；未来实现位置按实际设计确定",
-      "updated_at": "2026-12-04T09:51:02+08:00",
+      "updated_at": "2026-12-04T10:05:32+08:00",
       "source": "docs/ROADMAP_AUDIT.md",
       "source_refs": [
         "docs/PLAN.md",
         "docs/PROGRESS.md",
         "https://chatgpt.com/c/6b100871-2414-83ec-b4a7-a48e2901c0a6"
       ],
-      "result": "此次interrupt实验已验证隔离图的真实PG interrupt未完成接续及注入写后故障恢复；不等同生产ChatDeepSeek/TUI真实未完成执行专项完成。",
+      "result": "生产TUI真实审批暂停/同thread重开恢复已由interrupt交付并通过实际PTY/PG；其他失败节点、部分副作用与崩溃恢复专项尚未完成。",
       "remaining": [
-        "interrupt交付后核对其TUI审批覆盖，保留未覆盖的真实故障与副作用中断窗口专项"
+        "按interrupt已有覆盖排除重复审批恢复工作，后续明确其他失败节点、写后崩溃窗口与副作用恢复专项范围"
       ],
       "engineering": "规划项，尚无本项完成验证",
       "learning": "专题03按独立学习记录验收",
-      "implementation": "已有/retry入口，真实专项待开展",
-      "validation": "隔离图5场景已有新证据；生产入口专项仍未验证",
+      "implementation": "生产TUI审批Command恢复已接入；普通失败接续保留/retry，旧缺少审批标记pending安全拒绝",
+      "validation": "interrupt有生产TUI审批恢复证据；不能替代其他故障恢复验证",
       "experience": "未验收",
       "user_action": "",
       "deferred_reason": "避免重复：审批暂停及重开恢复归interrupt；其他真实故障恢复专项另行定范围。",
@@ -1375,6 +1378,13 @@
   "daily": [
     {
       "date": "2026-12-04",
+      "category": "开发",
+      "title": "TUI工具审批与持久恢复交付",
+      "summary": "真实TUI批准、拒绝和暂停退出重开通过；147项Python含PG5、前端14项与静态检查通过，统筹定向审查和集成检查完成。受控模型；用户体验与记录待确认。",
+      "source": "docs/deliveries/tui-approval.md"
+    },
+    {
+      "date": "2026-12-04",
       "category": "决定",
       "title": "TUI 唯一入口与审批闭环接续",
       "summary": "入口规范已明确，原执行负责人接单实施生产TUI审批和PG重开恢复；旧CLI实验只作机制证据，run/chat保留且不再扩展；协作修复继续暂停。",
@@ -1570,6 +1580,11 @@
   ],
   "artifacts": [
     {
+      "title": "TUI工具审批与持久恢复",
+      "path": "docs/deliveries/tui-approval.md",
+      "summary": "生产TUI批准/拒绝/退出重开交付，含操作说明、147项Python及14项前端验证、真实PTY证据与边界。"
+    },
+    {
       "title": "总体计划",
       "path": "docs/PLAN.md",
       "summary": "V0.1 范围、验收条件与后续路线"
@@ -1726,19 +1741,19 @@
       "topic": "03",
       "title": "03｜Interrupt / Resume",
       "stage": "当前停留",
-      "status": "理论已完成；TUI审批闭环实施中",
-      "summary": "用户确定TUI唯一入口；独立实验保留为机制证据，本轮接入实际TUI审批及持久恢复。",
+      "status": "理论已完成；TUI工程已交付，待执行记录确认",
+      "summary": "TUI唯一入口审批/拒绝/持久重开恢复通过；旧独立实验保留机制证据，不新增理论验收。",
       "curriculum": [
         "interrupt与Command(resume)",
         "节点重入与副作用",
         "checkpoint与恢复入口",
         "区分同步取消已完成节点和真正未完成节点"
       ],
-      "next_step": "完成TUI工程验证后由学习入口确认执行记录并收尾",
-      "implementation": "原独立实验保留；生产TUI闭环由原执行负责人实施",
-      "validation": "原5个PG对照保留；Gate3个PG场景、合计9项针对测试及静态检查通过",
-      "experience": "TUI新流程待体验与记录确认；理论不重验",
-      "engineering": "本轮TUI范围进行中，旧独立实验不替代实际端到端验证",
+      "next_step": "学习入口展示TUI成果，用户核对体验与执行记录后收尾",
+      "implementation": "ea6def9生产TUI→bridge/session/runner→Graph；旧实验保留",
+      "validation": "147项Python含PG5、前端14项、静态检查及实际PTY3场景通过；统筹10项集成检查通过",
+      "experience": "用户终端体验与执行记录待确认；本轮未调用真实ChatDeepSeek",
+      "engineering": "生产TUI审批链路交付及定向审查完成；不承诺任意崩溃exactly-once",
       "source": "docs/ROADMAP_AUDIT.md",
       "source_refs": [
         "docs/PLAN.md",
@@ -1746,9 +1761,10 @@
         "https://chatgpt.com/c/6b100871-2414-83ec-b4a7-a48e2901c0a6",
         "docs/deliveries/interrupt-resume.md",
         "2026-12-04学习入口核读ChatGPT 03最近8轮后转交：理论已完成，仅需最小工程实验/执行记录确认；补充统一Tool Authorization Gate设计约束（可视化代码含占位，未完整代码审查）。",
-        "2026-12-04学习入口转交用户最新决定：TUI是唯一交互入口，停止独立CLI方向；同一interrupt任务改接生产TUI审批与PG重开恢复。followup_task成功且执行负责人明确接单。"
+        "2026-12-04学习入口转交用户最新决定：TUI是唯一交互入口，停止独立CLI方向；同一interrupt任务改接生产TUI审批与PG重开恢复。followup_task成功且执行负责人明确接单。",
+        "docs/deliveries/tui-approval.md"
       ],
-      "checked_at": "2026-12-04T09:51:02+08:00"
+      "checked_at": "2026-12-04T10:05:32+08:00"
     },
     {
       "topic": "04",

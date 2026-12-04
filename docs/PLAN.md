@@ -4,7 +4,7 @@
 
 ## 当前管理与推进入口
 
-总体管理由新统筹a60d接管，职责唯一依据[WORKFLOW](WORKFLOW.md#role-authority)。用户已暂缓COORD-002成果闭环与COORD-003双端同步后续修复/尝试，等回来明确继续；已有本地交付与未完成项保留，任务状态和暂缓原因见records及[TASKS](TASKS.md)。Interrupt/Resume原独立实验保留为机制证据。用户最新明确TUI为唯一交互入口，现已交原执行负责人实施真实TUI审批/恢复闭环；旧CLI实验不代表此次产品交付。03理论已完成，待TUI工程与执行记录确认后收尾，不追加理论验收，不建复杂权限平台。入口强制规范见[CODING_STANDARDS](CODING_STANDARDS.md#tui-only-entry)。
+总体管理由新统筹a60d接管，职责唯一依据[WORKFLOW](WORKFLOW.md#role-authority)。用户已暂缓COORD-002成果闭环与COORD-003双端同步后续修复/尝试，等回来明确继续；已有本地交付与未完成项保留，任务状态和暂缓原因见records及[TASKS](TASKS.md)。Interrupt/Resume原独立实验保留为机制证据。用户最新明确TUI为唯一交互入口，原执行负责人已交付真实TUI审批/恢复闭环，自动化及实际TUI三场景通过；待用户体验和执行记录确认。旧CLI实验不代表此次产品交付。03理论已完成，待TUI工程与执行记录确认后收尾，不追加理论验收，不建复杂权限平台。入口强制规范见[CODING_STANDARDS](CODING_STANDARDS.md#tui-only-entry)。
 
 ## 职业与产品目标
 
@@ -51,7 +51,7 @@ V0.3 是八周参考目标，按实际投入与求职反馈控制范围。Redis 
 
 ## V0.1 实现范围与顺序
 
-2026-12-03 当前验收结果已补齐。自动化回归 93 项 Python 与 5 项 TypeScript 通过，真实 TUI 已完成报告生成和修订、连续追问、重启恢复、会话隔离、工具错误和同步取消检查。证据见 PROGRESS.md。当前推进 03 的 TUI Interrupt / Resume 审批闭环；理论已完成，旧隔离实验仅作机制证据。原用户报告的字段语义修订、真实未完成执行接续和用户终端体验继续作为待办。
+2026-12-03 当前验收结果已补齐。自动化回归 93 项 Python 与 5 项 TypeScript 通过，真实 TUI 已完成报告生成和修订、连续追问、重启恢复、会话隔离、工具错误和同步取消检查。证据见 PROGRESS.md。03 的 TUI Interrupt / Resume 审批闭环已交付，待用户体验与执行记录确认；理论已完成，旧隔离实验仅作机制证据。原用户报告的字段语义修订、真实未完成执行接续和用户终端体验继续作为待办。
 
 ### 1. 以已保存基线确定验收任务
 

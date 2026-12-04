@@ -6,16 +6,25 @@
 
 本节由统筹从 `project/records.json` 任务卡维护导航摘要，完整字段与证据以对应任务卡为准，不另建队列事实源。
 
-- 当前目标：按用户最新决定实施真实TUI工具审批/恢复闭环；interrupt卡重新进入执行中。原独立CLI实验只作机制证据；03理论已完成，不另加概念问答。入口规范见[CODING_STANDARDS](CODING_STANDARDS.md#tui-only-entry)。记录确认后再记专题收尾。
+- 当前目标：真实TUI工具审批/恢复闭环已交付；interrupt卡待验收指用户体验与执行记录确认。原独立CLI实验只作机制证据；03理论已完成，不另加概念问答。入口规范见[CODING_STANDARDS](CODING_STANDARDS.md#tui-only-entry)。记录确认后再记专题收尾。
 - 总记录维护：新统筹01a23e96-efee-71f1-aa87-589d9491ae40（a60d）接管完成，本轮归并管理提交597505d及最终交付707bc2d。权威规则见[WORKFLOW](WORKFLOW.md#role-authority)，状态见records的coordination-queue、stage-handoff卡。
 - 执行归属：旧统筹01a23c94-450a-7de3-a58c-e3d7b729987c（4bbe）已完成两项本地交付，限定实现例外结束，不再维护总体记录。未成功派发的6cca/7236不算本轮执行。
 - 交付证据：131项Python含PG4、12项前端、静态及浏览器由执行方完成；8766、editable命令与Skill副本一致。完整能力/成果ID见[最终交付](deliveries/local-collaboration-workflows.md)。
 - 限制：成果账本scope_result仍partial，通知held_policy、发送尝试0、原交付时positions为空；最新显式同步已真实核对入站至397126ff并正式确认，无新增用户决定，出站仍未确认。不重试拒绝或换路，heartbeat仍暂停。
-- 下一步：/root/interrupt_executor在/tmp/task-agent-interrupt-resume实施TUI→bridge/session/runner→Graph、自动化及实际TUI端到端验证；统筹只维护规范/总记录并定向审查集成。不建复杂权限平台；协作队列与双端同步修复继续暂缓。
+- 下一步：学习入口展示[TUI交付](deliveries/tui-approval.md)并确认体验与执行记录；执行负责人已完成TUI→bridge/session/runner→Graph及验证，统筹已定向审查集成。不建复杂权限平台；协作队列与双端同步修复继续暂缓。
 - 证据入口：[接管集成核对](#management-integrated)、[执行迁移交接](deliveries/coordinator-transition.md)、[历史真实运行](deliveries/coordination-native-run.md)、[审批边界](deliveries/approval-boundary-audit.md)。下文历史状态不覆盖本节。
 
 
-## TUI 审批闭环接续交接（2026-12-04）
+## TUI 审批闭环集成核对（2026-12-04）
+
+- 角色/规则：新统筹a60d，WORKFLOW 2026-12-04；功能/测试均由执行负责人及其独立前端子代理完成，无统筹代写。
+- 任务/负责人：interrupt，/root/interrupt_executor，/tmp/task-agent-interrupt-resume；已成功派发、接单并返回六项完整交付。
+- 差异：a9e1d17前端、c6f688c竞态修复、ea6def9生产后端/测试/说明均已快进集成。统筹另维护总规范和任务记录；原CLI实验保留且标为历史证据。
+- 验证：执行方147项Python（PG5，零跳过）、前端14项/52断言、静态检查和实际PTY三路径通过；统筹审查绑定/拒绝/旧pending拦截/事件竞态、核对最终日志及hash，复跑10项与Ruff/format/mypy通过。
+- 证据：docs/deliveries/tui-approval.md；本机runs/tui-approval-delivery-20261204（已忽略）；summary SHA256为3d49fdf2525f24c12b7a1ca26fbd972ed0a983973137b52bee30c3ec40893bd1。使用受控模型，未调用真实ChatDeepSeek；PNG为ANSI录制重建。
+- 下一步：学习入口展示，用户核对体验与执行记录；理论不重验，不自动关闭其他故障恢复专项。COORD-002/003仍暂停。
+
+## TUI 审批闭环接续交接（2026-12-04，历史派发）
 
 1. 角色/规则：新统筹a60d，遵循WORKFLOW 2026-12-04权威规则；无实现例外。
 2. 任务/范围：同一interrupt任务升级至真实TUI审批、拒绝与PostgreSQL重开恢复；TUI为唯一入口，run/chat保留但停止功能扩展。

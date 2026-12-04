@@ -48,13 +48,13 @@
 
 ## 会话与持久化
 
-- AgentState 继承 MessagesState，messages 使用 add_messages 合并，workspace_root 保存首次输入的 canonical Workspace 路径。
+- AgentState 继承 MessagesState，messages 使用 add_messages 合并，workspace_root 保存首次输入的 canonical Workspace 路径；approval_required 保存审批启用标记，authorized_batch 绑定当前已批准批次，工具返回后清空。
 - 首轮写入初始化消息和目录绑定，完成轮次后的新输入仅追加 HumanMessage。恢复前核对保存的目录绑定，首次输入尚未合并进 State 时通过 checkpoint 元数据检查。拒绝目录不匹配与缺少绑定的旧状态。
-- 通过 graph.get_state() 的 next 和最后一条消息检查轮次是否完成，追加问题前要求显式 /retry 接续或 /new 新建会话。接续以 None 作为图输入，避免重复添加用户消息。
-- 一个同步 CLI 使用一个 PostgreSQL 连接，生命周期覆盖交互循环。PostgresSaver.setup() 由 migration advisory lock 保护，单轮 advisory lock 覆盖状态检查、执行与同步持久化，同一会话并发执行返回占用提示。
+- 通过 graph.get_state() 的 next、消息与 tasks.interrupts 区分完成、未完成和等待审批。等待审批只接受TUI明确批准/拒绝，经 approval.respond、会话锁和当前interrupt/批次绑定校验后使用同thread Command(resume)；session.resume只选择历史会话。普通未完成执行才使用 /retry 与 None，避免重复追加用户消息。缺少审批标记的旧pending存档安全拒绝接续并提示新会话；完整旧会话可在下一轮启用审批。
+- 一个同步后端会话使用一个 PostgreSQL 连接，生命周期覆盖TUI子进程中的交互循环；存量CLI连接管理保留兼容。PostgresSaver.setup() 由 migration advisory lock 保护，单轮 advisory lock 覆盖状态检查、执行与同步持久化，同一会话并发执行返回占用提示。
 - 持久化图采用 durability="sync"，退出时释放连接。工具外部副作用与 checkpoint 存储之间仍有中断窗口，恢复后可能重执行工具，相关故障恢复专项随后续阶段深入。
 - 数据库 URL 通过 AGENT_DATABASE_URL 读取，.env 由终端显式加载。凭据与连接原始异常文本避免写入日志和 CLI。
-- 每轮 JSONL 关联 thread_id、Workspace、起始 checkpoint 与接续标志，起始消息保留合并后的上下文。状态和历史展示有数量与文本长度限制。
+- 每轮 JSONL 关联 thread_id、Workspace、起始 checkpoint 与接续标志，起始消息保留合并后的上下文。node.enter记录实际节点进入，approval保存待审批参数，结束状态waiting_approval与completed/error/cancelled分开。状态和历史展示有数量与文本长度限制；审批参数不得截断后批准，超限须拒绝处理。
 
 - 默认启动自动生成会话 ID，首条问题产生 checkpoint 后可在历史中发现。/sessions 通过编号选择，--continue 选择当前 Workspace 最近会话，与 --thread-id 互斥。
 - 会话目录由已保存 checkpoint 派生，列表查询按需补齐 agent_sessions。缓存刷新使用 checkpoint_id 单调比较，避免并发旧结果覆盖新目录。目录缺失或滞后不影响发现已保存会话。
@@ -81,7 +81,7 @@ Ruff 负责基础错误、导入排序和格式，mypy 使用严格模式。通�
 
 - TypeScript 启用 strict，Bun 与 OpenTUI 的实际版本及锁文件随代码记录。界面组件消费已校验的协议数据，协议解析集中在客户端边界。
 - Python stdout 专用于一行一个 JSON 对象的协议，诊断写 stderr，执行记录沿用独立 JSONL。模型凭据通过进程环境和现有配置读取，界面只展示允许公开的状态。
-- 命令关联 request_id，执行关联 run_id、thread_id，工具关联 tool_call_id。界面以执行结果事件确定完成，取消请求和取消完成分别表达。
+- 命令关联 request_id，执行关联 run_id、thread_id，工具关联 tool_call_id。runner消费messages/updates/custom流；tool.proposed仅表示提议，tool.started才表示开始执行。界面区分等待审批与执行完成，取消请求和取消完成分别表达；迟到accepted回复不得覆盖已经结束或重新待审批的界面状态。
 - 输入、消息历史、文件预览和日志读取设置边界，长内容显示截断状态。文件访问复用 Workspace，日志查看限定本次配置的记录目录。
 - 子进程生命周期由 TUI 管理。正常退出先请求后端清理并等待，异常退出需关闭通信与进程，恢复使用已有 checkpoint。
 - 前端静态检查使用 `apps/tui` 的 check 脚本，受控界面演示用于检查终端行为。真实模型和完整功能验收遵循仓库协作分工。
