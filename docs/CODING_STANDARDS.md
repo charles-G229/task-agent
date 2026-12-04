@@ -1,5 +1,14 @@
 # 工程约定
 
+<a id="tui-only-entry"></a>
+## TUI 唯一用户交互入口
+
+2026-12-04 用户明确决定：现有 TUI 是 Task Agent 唯一用户交互入口。后续功能开发、交互体验与端到端验收必须落在 `TUI → bridge/session/runner → Graph` 的实际链路中，不新增或扩展独立 CLI 交互流程，独立 CLI 实验不算产品交付。
+
+启动 TUI 的终端命令、内部 Python API、自动化测试和开发脚本属于技术基础设施，不构成另一套用户入口。已有 `run/chat` 本轮保留，不再作为后续功能和用户验收路径；清理另行定范围。旧文档的 CLI 演进描述以本条最新决定为准；未来 Web 等入口仅保留路线候选，不能据此绕过当前约束。
+
+当前 Interrupt / Resume 必须在 TUI 展示具体待审批操作和参数，提供批准/拒绝，通过同一 thread 的 `Command(resume)` 接续。等待审批单独呈现，不得记为完成或失败；拒绝不执行工具，并提供匹配调用的 ToolMessage；正常恢复无重复写入；PostgreSQL 暂停后退出重开同一会话仍可处理审批。实际 TUI 端到端记录与自动化共同作为工程验收证据，用户体验和学习确认另记。
+
 ## 目录与依赖组织
 
 - Python 源码放在 `src/task_agent/`，由根目录 `pyproject.toml` 声明包发现与命令入口。开发环境使用 editable 安装，导入路径为 `task_agent`。

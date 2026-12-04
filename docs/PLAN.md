@@ -4,7 +4,7 @@
 
 ## 当前管理与推进入口
 
-总体管理由新统筹a60d接管，职责唯一依据[WORKFLOW](WORKFLOW.md#role-authority)。用户已暂缓COORD-002成果闭环与COORD-003双端同步后续修复/尝试，等回来明确继续；已有本地交付与未完成项保留，任务状态和暂缓原因见records及[TASKS](TASKS.md)。Interrupt/Resume首版隔离实验已交付；用户认可的统一Tool Authorization Gate最小工具调用实验已交付。03理论学习已完成，仅待执行记录确认后收尾，不追加理论验收；生产HITL/权限平台及远期路线不扩大。
+总体管理由新统筹a60d接管，职责唯一依据[WORKFLOW](WORKFLOW.md#role-authority)。用户已暂缓COORD-002成果闭环与COORD-003双端同步后续修复/尝试，等回来明确继续；已有本地交付与未完成项保留，任务状态和暂缓原因见records及[TASKS](TASKS.md)。Interrupt/Resume原独立实验保留为机制证据。用户最新明确TUI为唯一交互入口，现已交原执行负责人实施真实TUI审批/恢复闭环；旧CLI实验不代表此次产品交付。03理论已完成，待TUI工程与执行记录确认后收尾，不追加理论验收，不建复杂权限平台。入口强制规范见[CODING_STANDARDS](CODING_STANDARDS.md#tui-only-entry)。
 
 ## 职业与产品目标
 
@@ -14,7 +14,7 @@
 
 采用 Python、LangGraph、DeepSeek / ChatDeepSeek，基于通用工具、Skills 和模型动态决策逐步建设 Harness。Graph Runtime、工具节点和 checkpoint 使用框架能力，RAG 采用成熟组件集成，MCP 使用标准协议与 SDK。Deep Agents、OpenHands、OpenCode 作为遇到具体问题时的架构参考。
 
-交互入口按 CLI → FastAPI → Web 演进。当前已接入连续对话与 PostgreSQL 持久化，下一步按正常入口验收多轮与重启接续。后续代码执行直接围绕 Sandbox 接入，模型通过执行工具运行自行编写或复用的脚本，完成计算与绘图。业务流程由模型根据任务和工具结果选择下一步。
+当前及后续功能开发、体验和端到端验收统一使用现有 TUI。启动命令、内部 API、测试和开发脚本属于技术基础设施。原 CLI → FastAPI → Web 演进叙述不再驱动当前实现；未来 Web 入口仅作候选，需另行明确范围。当前已接入连续对话与 PostgreSQL 持久化，下一步按正常入口验收多轮与重启接续。后续代码执行直接围绕 Sandbox 接入，模型通过执行工具运行自行编写或复用的脚本，完成计算与绘图。业务流程由模型根据任务和工具结果选择下一步。
 
 ## 当前代码与迁移起点
 
@@ -43,15 +43,15 @@
 
 | 版本 | 交付目标 | 主要内容 |
 | --- | --- | --- |
-| V0.1 当前 | CLI 读取 CSV 与配套说明、保存有来源的报告，支持连续对话与重启接续 | Workspace、通用文件工具、基础 Context、PostgreSQL Checkpoint、执行记录与评测 |
+| V0.1 当前 | TUI 读取 CSV 与配套说明、保存有来源的报告，支持连续对话与重启接续 | Workspace、通用文件工具、基础 Context、PostgreSQL Checkpoint、执行记录与评测 |
 | V0.2 | 综合资料与外部信息完成完整研究分析 MVP | 文档解析与 RAG、MCP、Skills、Context 管理、基础 Memory、Planning、Sandbox 代码执行与计算绘图、基础 FastAPI |
-| V0.3 | 可部署、可演示、可测试的求职交付版本 | 异步执行、SSE、用户及会话授权、PostgreSQL 业务数据持久化、Workspace 隔离、恢复实验、Compose、最小 Web 与回归评测 |
+| V0.3 | 可部署、可演示、可测试的求职交付版本 | 异步执行、SSE、用户及会话授权、PostgreSQL 业务数据持久化、Workspace 隔离、恢复实验、Compose、候选 Web（另行确认入口范围）与回归评测 |
 
 V0.3 是八周参考目标，按实际投入与求职反馈控制范围。Redis 的工程接入以缓存、限流等实际需求为依据，Kafka、Subagents 和复杂多 Agent 协作属于后续按需实验。
 
 ## V0.1 实现范围与顺序
 
-2026-12-03 当前验收结果已补齐。自动化回归 93 项 Python 与 5 项 TypeScript 通过，真实 TUI 已完成报告生成和修订、连续追问、重启恢复、会话隔离、工具错误和同步取消检查。证据见 PROGRESS.md。下一学习项为 03 的最小 Interrupt / Resume 实验，观察节点重入与副作用位置。原用户报告的字段语义修订、真实未完成执行接续和用户终端体验继续作为待办。
+2026-12-03 当前验收结果已补齐。自动化回归 93 项 Python 与 5 项 TypeScript 通过，真实 TUI 已完成报告生成和修订、连续追问、重启恢复、会话隔离、工具错误和同步取消检查。证据见 PROGRESS.md。当前推进 03 的 TUI Interrupt / Resume 审批闭环；理论已完成，旧隔离实验仅作机制证据。原用户报告的字段语义修订、真实未完成执行接续和用户终端体验继续作为待办。
 
 ### 1. 以已保存基线确定验收任务
 
@@ -75,13 +75,13 @@ compose.yaml 提供 PostgreSQL 17 与持久化 Volume，端口绑定本机 55432
 
 AgentState 保存消息和 canonical Workspace 路径，首轮注入初始化消息，后续仅追加 HumanMessage。恢复前校验 Workspace 绑定，未完成执行通过 /retry 接续，追加新问题前要求处理待执行状态。/state 和 /history 提供有限状态摘要与最近 checkpoint，/new 新建会话，/exit 退出。逐轮核对用户输入、AIMessage 和 ToolMessage 的保存、加载与合并属于接下来的用户验收。
 
-现有 chat 入口采用编号选择与分页。用户已批准将长期交互入口升级为 TypeScript、OpenTUI 与 Solid TUI，具体范围见下节。恢复时显示最近消息和未完成状态。agent_sessions 会话目录按已保存的 checkpoint 自动补齐，标题取首条用户输入，空会话不登记。列表兼容接入目录功能前保存的会话。Web 界面沿 V0.3 推进。
+现有 chat 入口采用编号选择与分页。用户已批准将长期交互入口升级为 TypeScript、OpenTUI 与 Solid TUI，具体范围见下节。恢复时显示最近消息和未完成状态。agent_sessions 会话目录按已保存的 checkpoint 自动补齐，标题取首条用户输入，空会话不登记。列表兼容接入目录功能前保存的会话。Web 界面保留为 V0.3 候选，另行明确入口范围后推进。
 
-通过正常 CLI 入口完成验收。
+以下验收统一通过现有 TUI；上文 chat 命令仅描述存量实现，不是后续开发或用户验收入口。
 
 - 同一会话连续追问，能够延续此前的任务、消息和文件引用。
 - 新建另一会话，其状态独立。
-- 退出 CLI 后重新启动，选择原会话继续，确认历史状态从 PostgreSQL 恢复。
+- 退出 TUI 后重新启动，选择原会话继续，确认历史状态从 PostgreSQL 恢复。
 - 检查保存的 State 与 checkpoint 历史，核对消息追加、初始化消息和 Workspace 绑定。
 
 状态查询可结合 get_state() 和 get_state_history() 辅助验证。Pending Writes 与部分失败恢复随故障恢复任务深入，当前连续对话验收以以上功能结果为准。
@@ -90,9 +90,9 @@ InMemorySaver 可用于受控测试。SQLite 保留概念了解，当前工程�
 
 ### 终端交互客户端建设
 
-2026-12-03 用户批准建设长期使用的 CLI 交互，并授权 subagent 后台实施。交互工程与 03 学习并行，教学继续围绕现有 Python Agent 代码推进。
+2026-12-03 用户批准建设长期使用的终端 TUI 交互，并授权 subagent 后台实施。交互工程与 03 学习并行，教学继续围绕现有 Python Agent 代码推进。
 
-采用同仓 TypeScript、OpenTUI 与 Solid 前端，Python 继续承担 LangGraph、工具、会话、Checkpoint 和执行记录。前后端通过带版本和请求标识的 stdio JSONL 通信，执行事件关联 Thread、Run 与工具调用。新增 task-agent tui 入口，原 run/chat 作为已有使用与自动化入口继续支持。
+采用同仓 TypeScript、OpenTUI 与 Solid 前端，Python 继续承担 LangGraph、工具、会话、Checkpoint 和执行记录。前后端通过带版本和请求标识的 stdio JSONL 通信，执行事件关联 Thread、Run 与工具调用。新增 task-agent tui 入口，原 run/chat 保留为存量兼容，本轮不删除，不再扩展交互或承担后续功能验收；清理另行定范围。
 
 交付范围包括多行输入与粘贴、中文显示、输入历史与命令提示、滚动对话、流式 Markdown、工具摘要与展开、历史会话与恢复、产物预览、执行耗时、取消、失败接续和日志查看。先用受控演示检查终端框架的输入、布局与长内容，再接入真实 Python 执行与 PostgreSQL。
 
@@ -128,7 +128,7 @@ State 补一次简短设计验收，说明字段用途、更新方、Reducer、�
 
 在每项能力接入时补充必要回归测试，保留受控模型测试和用户真实 DeepSeek 运行两类记录。测试框架沿用当前 unittest，后续按项目需求选择 pytest。
 
-解释一次任务从 CLI 输入、会话恢复、Context 组装、模型决策、文件工具执行、状态更新到报告落盘的调用关系。每次验收保留成功记录、失败分析和设计取舍。
+解释一次任务从 TUI 输入、会话恢复、Context 组装、模型决策、文件工具执行、状态更新到报告落盘的调用关系。每次验收保留成功记录、失败分析和设计取舍。
 
 ### V0.1 验收条件
 
@@ -177,9 +177,9 @@ State 补一次简短设计验收，说明字段用途、更新方、Reducer、�
 
 ### 03 剩余专项任务
 
-1. Session / Checkpoint 验收。现有 PostgreSQL 与 CLI 恢复入口已实现，由用户运行多轮、会话隔离及独立进程恢复场景，结合记录解释保存与加载。
+1. Session / Checkpoint 验收。现有 PostgreSQL 与 TUI 恢复入口已实现，由用户运行多轮、会话隔离及独立进程恢复场景，结合记录解释保存与加载。
 2. State 到 Context。观察 model 节点实际传给 ChatDeepSeek 的消息，确认字段选取、ToolMessage 与文件内容的参与方式。顺带完成 State 字段用途、更新和读取责任的简短验收。
-3. Interrupt / Resume。完成最小暂停与恢复实验，观察 checkpoint、节点重入与副作用重复执行。
+3. Interrupt / Resume。理论已完成；在现有 TUI 内实现工具调用前展示参数、批准/拒绝、同 thread Command(resume) 和 PostgreSQL 退出重开恢复，验证等待状态、拒绝零执行及正常恢复无重复写入。独立实验保留，TUI 工程与执行记录确认后收尾，不新增理论验收。
 
 三项完成后结束 03 专项学习。多 Task、Artifact 版本及复杂业务 State 作为候选方向，按实际需求展开。恢复与一致性专题结合 06/09 推进。
 

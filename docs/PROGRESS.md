@@ -2,7 +2,15 @@
 
 更新于 2026-12-04。
 
-## 2026-12-04 统一Tool Authorization Gate工程交付（最新）
+## 2026-12-04 TUI 唯一入口与审批闭环升级（最新）
+
+用户明确TUI为唯一用户交互入口：后续功能、体验及端到端验收走现有TUI；启动命令、内部API、测试/开发脚本为技术基础设施；旧run/chat本轮保留，不再扩展交互，清理另定范围。规范已写入CODING_STANDARDS及AGENTS强制引用，同步PLAN/TASKS和interrupt卡。
+
+原执行负责人/root/interrupt_executor已通过followup_task接续并明确接单，独立位置/tmp/task-agent-interrupt-resume。当前实施TUI→bridge/session/runner→Graph，覆盖具体操作参数展示、批准/拒绝、同thread Command恢复、等待独立状态、拒绝零执行和匹配ToolMessage、正常恢复不重复写、PG暂停后退出重开恢复。暂无已报告阻塞；尚无此次TUI完成结论。统筹只维护规则/记录、审查及集成，功能与完整验证由执行负责人承担。
+
+下方独立CLI实验为历史机制证据，不是本轮产品交付。03理论已完成，待TUI工程与执行记录确认后收尾，不新增理论验收。COORD-002/003继续暂停。
+
+## 2026-12-04 统一Tool Authorization Gate工程交付（历史机制实验）
 
 9b510e8补充已交付独立CLI：model→gate→tools→model，无调用结束；只读不暂停，写调用整批绑定id/name/args/thread后interrupt。批准每工具一次，拒绝绕过tools并匹配ToolMessage返回model。真实PG三场景通过，同thread跨进程恢复及暂停零写成立；非法决定与旧批准跨批复用在针对测试中实际被拒。统筹核对证据，合入后9项相关测试及静态检查通过。完整命令、流转、日志、结果表和限制见[交付说明](deliveries/interrupt-resume.md)。
 

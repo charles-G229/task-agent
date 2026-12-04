@@ -6,14 +6,23 @@
 
 本节由统筹从 `project/records.json` 任务卡维护导航摘要，完整字段与证据以对应任务卡为准，不另建队列事实源。
 
-- 当前目标：统一Tool Authorization Gate最小实验已完成工程交付及审查，interrupt卡待验收仅指实验执行记录确认；03理论学习已完成，不另加概念问答。记录确认后再记专题收尾。
+- 当前目标：按用户最新决定实施真实TUI工具审批/恢复闭环；interrupt卡重新进入执行中。原独立CLI实验只作机制证据；03理论已完成，不另加概念问答。入口规范见[CODING_STANDARDS](CODING_STANDARDS.md#tui-only-entry)。记录确认后再记专题收尾。
 - 总记录维护：新统筹01a23e96-efee-71f1-aa87-589d9491ae40（a60d）接管完成，本轮归并管理提交597505d及最终交付707bc2d。权威规则见[WORKFLOW](WORKFLOW.md#role-authority)，状态见records的coordination-queue、stage-handoff卡。
 - 执行归属：旧统筹01a23c94-450a-7de3-a58c-e3d7b729987c（4bbe）已完成两项本地交付，限定实现例外结束，不再维护总体记录。未成功派发的6cca/7236不算本轮执行。
 - 交付证据：131项Python含PG4、12项前端、静态及浏览器由执行方完成；8766、editable命令与Skill副本一致。完整能力/成果ID见[最终交付](deliveries/local-collaboration-workflows.md)。
 - 限制：成果账本scope_result仍partial，通知held_policy、发送尝试0、原交付时positions为空；最新显式同步已真实核对入站至397126ff并正式确认，无新增用户决定，出站仍未确认。不重试拒绝或换路，heartbeat仍暂停。
-- 下一步：学习入口展示Gate及原副作用对照，确认执行记录后收尾03。生产TUI未接审批，不建权限/事务平台；协作队列与双端同步修复继续暂缓。
+- 下一步：/root/interrupt_executor在/tmp/task-agent-interrupt-resume实施TUI→bridge/session/runner→Graph、自动化及实际TUI端到端验证；统筹只维护规范/总记录并定向审查集成。不建复杂权限平台；协作队列与双端同步修复继续暂缓。
 - 证据入口：[接管集成核对](#management-integrated)、[执行迁移交接](deliveries/coordinator-transition.md)、[历史真实运行](deliveries/coordination-native-run.md)、[审批边界](deliveries/approval-boundary-audit.md)。下文历史状态不覆盖本节。
 
+
+## TUI 审批闭环接续交接（2026-12-04）
+
+1. 角色/规则：新统筹a60d，遵循WORKFLOW 2026-12-04权威规则；无实现例外。
+2. 任务/范围：同一interrupt任务升级至真实TUI审批、拒绝与PostgreSQL重开恢复；TUI为唯一入口，run/chat保留但停止功能扩展。
+3. 执行归属：/root/interrupt_executor；/tmp/task-agent-interrupt-resume，codex/interrupt-resume-experiment。
+4. 派发证据：本轮collaboration.followup_task成功，负责人明确回复“接受当前任务升级”，确认影响graph/session/runner/bridge及TUI协议/状态/视图，暂无已知阻塞。
+5. 差异/验证归属：统筹只改AGENTS、CODING_STANDARDS、PLAN、TASKS、PROGRESS及records；负责人承担功能、测试、完整验证和交付说明。旧9b510e8证据不证明新TUI范围完成。
+6. 下一步：执行负责人实现并交付实际TUI/PG证据；统筹定向审查与集成，之后学习入口确认执行记录。03理论不重验，COORD-002/003继续暂停。
 
 ## 当前目标
 
