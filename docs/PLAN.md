@@ -4,7 +4,7 @@
 
 ## 当前管理与推进入口
 
-总体管理由新统筹a60d接管，职责唯一依据[WORKFLOW](WORKFLOW.md#role-authority)。用户已暂缓COORD-002成果闭环与COORD-003双端同步后续修复/尝试，等回来明确继续；已有本地交付与未完成项保留，任务状态和暂缓原因见records及[TASKS](TASKS.md)。用户恢复的Interrupt/Resume最小工程实验现已交付，五个真实PG跨进程场景验证；仅完成隔离实验，生产HITL未接入，用户理解验收独立，远期路线不自动启动。
+总体管理由新统筹a60d接管，职责唯一依据[WORKFLOW](WORKFLOW.md#role-authority)。用户已暂缓COORD-002成果闭环与COORD-003双端同步后续修复/尝试，等回来明确继续；已有本地交付与未完成项保留，任务状态和暂缓原因见records及[TASKS](TASKS.md)。Interrupt/Resume首版隔离实验已交付；按用户认可的统一Tool Authorization Gate补齐最小工具调用实验。03理论学习已完成，仅需工程实验与执行记录确认，不追加理论验收；生产HITL/权限平台及远期路线不扩大。
 
 ## 职业与产品目标
 

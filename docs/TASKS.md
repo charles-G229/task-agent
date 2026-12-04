@@ -6,12 +6,12 @@
 
 本节由统筹从 `project/records.json` 任务卡维护导航摘要，完整字段与证据以对应任务卡为准，不另建队列事实源。
 
-- 当前目标：Interrupt/Resume最小工程实验已交付并通过审查/集成检查；详见records的interrupt卡与[实验说明](deliveries/interrupt-resume.md)。用户理解验收单列未完成；COORD-002/003修复继续暂缓。
+- 当前目标：首版Interrupt/Resume工程实验已交付；按03最新认可的Tool Authorization Gate约束补齐最小工具调用实验，已转交原执行负责人，新增状态见interrupt卡。理论学习已完成，仅待工程实验/执行记录确认，不再额外理论验收。
 - 总记录维护：新统筹01a23e96-efee-71f1-aa87-589d9491ae40（a60d）接管完成，本轮归并管理提交597505d及最终交付707bc2d。权威规则见[WORKFLOW](WORKFLOW.md#role-authority)，状态见records的coordination-queue、stage-handoff卡。
 - 执行归属：旧统筹01a23c94-450a-7de3-a58c-e3d7b729987c（4bbe）已完成两项本地交付，限定实现例外结束，不再维护总体记录。未成功派发的6cca/7236不算本轮执行。
 - 交付证据：131项Python含PG4、12项前端、静态及浏览器由执行方完成；8766、editable命令与Skill副本一致。完整能力/成果ID见[最终交付](deliveries/local-collaboration-workflows.md)。
 - 限制：成果账本scope_result仍partial，通知held_policy、发送尝试0、原交付时positions为空；最新显式同步已真实核对入站至397126ff并正式确认，无新增用户决定，出站仍未确认。不重试拒绝或换路，heartbeat仍暂停。
-- 下一步：学习入口展示实验结果，用户准备好后再开展理解验收。生产TUI恢复专项、原报告语义和终端体验缺口保留，不自动扩展开发或恢复协作修复。
+- 下一步：原执行负责人补齐Gate最小实验，统筹审查集成，学习入口确认执行记录。明确独立CLI未接生产TUI；不扩展权限平台或恢复协作修复。
 - 证据入口：[接管集成核对](#management-integrated)、[执行迁移交接](deliveries/coordinator-transition.md)、[历史真实运行](deliveries/coordination-native-run.md)、[审批边界](deliveries/approval-boundary-audit.md)。下文历史状态不覆盖本节。
 
 
@@ -210,3 +210,13 @@
 4. **验证/证据**：执行方最终5个真实PG场景（零跳过）、4项文件安全测试、Ruff/format/default mypy及脚本mypy通过，5个实验schema清理。统筹核对最终evidence SHA256=0a787ede4ea00aa37bfd34242f7418857e1fe016c65465968f0b7f586c200b28、状态/次数和核心副作用设计；合入后复跑4项针对测试及静态通过（格式69文件、默认mypy32文件、脚本额外17文件），未重跑PG。原始证据/tmp/interrupt-resume-evidence-delivery-20261204，主仓库本机归档runs/interrupt-resume-delivery-20261204；不提交运行记录。
 5. **边界/下一步**：最小工程实验状态已完成；用户理解/体验未完成。只针对单写者、稳定输出与不可变内容的幂等；不承诺任意并发/断电exactly-once。不同thread探针从空状态运行并因缺proposal报KeyError，原thread不变；不是框架主动拒绝新thread。生产ChatDeepSeek图/TUI未接入interrupt，pending-resume卡保留生产专项。学习入口展示，后续须按用户安排，不启动队列/同步修复。
 6. **文件/整合检查**：执行提交仅三个新增实验文件；管理变更由新统筹归并PLAN/PROGRESS/TASKS/records。与当前管理分支无冲突合入，主仓库须干净后快进；保留执行提交和既有成果，不改用户原报告、运行队列、同步账本或自动化。
+
+## 03最新设计与学习状态补充
+
+学习入口已核读ChatGPT 03最近8轮，转交用户认可的model→approval_gate→tools→model、无调用结束设计。只审查该设计与可见片段，不声称完整审查含占位符的可视化代码。理论学习已完成，此前“理解验收未完成”过于笼统，由本条覆盖，不新增概念问答或理论验收；仅保留工程实验及执行记录确认。
+
+新增验收：拒绝显式绕过tools、为调用提供匹配ID的ToolMessage或明确结束；批准绑定具体id/参数，采用明确整批语义；gate仅可重入策略/interrupt，副作用置tools，验证暂停0写/批准每项1次/拒绝0写；CLI展示并用同thread Command(resume)持久恢复；不混淆retry(None)/问答，不承诺exactly-once，独立CLI未接生产stream/bridge/TUI须注明。
+
+首版00a26d7仍保留，未包含统一工具Gate，不以旧验收代替新约束。followup_task已成功交原/root/interrupt_executor，在原独立worktree接续；接单证据另记。统筹只改管理记录和定向审查；不启用COORD-002/003修复或开发权限平台。
+
+Gate补充接单证据：原负责人已明确回复接单，确认独立worktree及两项写调用→绑定id/name/args→整批批准走tools/拒绝匹配ToolMessage回model的方案，状态转进行中。
