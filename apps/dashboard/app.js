@@ -308,6 +308,9 @@ function renderCoordination() {
     return section;
   }), "暂无执行批次。统筹登记授权批次后，可在这里查看顺序与结果。");
 }
+function handoffLabel(value) {
+  return ({ pending: "待处理", sending: "发送中，待核对", sent_unconfirmed: "已发送，待回读", confirmed: "已确认", retryable_failure: "未发送，可有限重试", policy_denied: "发送被审批拒绝", held_policy: "受限，未尝试发送", unknown: "送达未知", not_required: "未登记此方向增量", not_applicable: "不适用", complete: "完整交付", partial: "部分交付", blocked: "阻塞", sync: "同步记录", stage: "阶段事件" })[value] || value;
+}
 async function loadHandoffs() {
   $("#handoff-feedback").replaceChildren();
   try {
@@ -315,12 +318,12 @@ async function loadHandoffs() {
     if (data.schema_version !== 1 || !Array.isArray(data.entries)) throw new Error("交付记录格式错误");
     populate("#handoff-list", [...data.entries].reverse().map(entry => {
       const payload = entry.payload;
-      const title = entry.kind === "delivery" ? `${payload.task_id} · 成果第 ${entry.revision} 版` : entry.kind === "sync" ? "双向阶段同步" : `${payload.task_id} · 阶段${entry.stage_completed ? "已处理" : "待处理"}事件`;
-      return row(title, `${time(entry.created_at)} · 通知 ${entry.notification} · 入站 ${entry.inbound_status}`,
-        entry.kind === "delivery" ? payload.scope_result : entry.kind,
+      const title = entry.kind === "delivery" ? `${payload.kind === "batch_summary" ? "批次总结" : payload.task_id} · 成果第 ${entry.revision} 版` : entry.kind === "sync" ? "双向阶段同步" : `${payload.task_id} · 阶段${entry.stage_completed ? "已处理" : "待处理"}事件`;
+      return row(title, `${time(entry.created_at)} · 通知 ${handoffLabel(entry.notification)} · 入站 ${handoffLabel(entry.inbound_status)}`,
+        handoffLabel(entry.kind === "delivery" ? payload.scope_result : entry.kind),
         () => {
           const content = el("div", "detail-grid");
-          for (const [label, val] of [["记录 ID", entry.id], ["通知目标", entry.target || "无外发"], ["通知状态", entry.notification], ["通知限制", entry.notification_note || "无"], ["入站确认", entry.inbound_status], ["归并证据", entry.merge_receipt || "尚无"], ["完整交付 / 增量", JSON.stringify(payload, null, 2)], ["通知尝试与回执", JSON.stringify(entry.attempts, null, 2)]]) {
+          for (const [label, val] of [["记录 ID", entry.id], ["通知目标", entry.target || "无外发"], ["通知状态", handoffLabel(entry.notification)], ["通知限制", entry.notification_note || "无"], ["入站确认", handoffLabel(entry.inbound_status)], ["归并证据", entry.merge_receipt || "尚无"], ["完整交付 / 增量", JSON.stringify(payload, null, 2)], ["通知尝试与回执", JSON.stringify(entry.attempts, null, 2)]]) {
             const text = el("pre", "handoff-detail", val);
             content.append(detailField(label, text, true));
           }
