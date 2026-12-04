@@ -36,3 +36,9 @@ input::placeholder { color:var(--muted); opacity:1; }
 .queue-files p { overflow-wrap:anywhere; }
 
 .handoff-detail { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Learning statuses are explanatory sentences, so give them their own line. */
+#learning-current .record-row,
+.learning-item .record-row { flex-direction:column; align-items:flex-start; gap:10px; }
+#learning-current .record-row .badge,
+.learning-item .record-row .badge { max-width:100%; white-space:normal; }
