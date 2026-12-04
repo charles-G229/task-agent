@@ -4,6 +4,12 @@ export interface ToolCall {
   name: string;
   args: JsonObject;
 }
+export interface Approval {
+  interrupt_id: string;
+  thread_id: string;
+  batch_id: string;
+  calls: ToolCall[];
+}
 export interface Message {
   id?: string;
   role: "user" | "assistant" | "tool";
@@ -20,6 +26,7 @@ export interface Session {
   workspace: string;
   model: string;
   pending: boolean;
+  approval?: Approval | null;
   messages: Message[];
   truncated?: boolean;
 }
@@ -77,6 +84,30 @@ export function message(value: unknown): Message {
   result.truncated = row.truncated === true;
   return result;
 }
+export function approval(value: unknown, threadId: string): Approval | null {
+  if (value === undefined || value === null) return null;
+  const row = object(value);
+  if (row.thread_id !== threadId || !Array.isArray(row.calls) || !row.calls.length)
+    throw new Error("审批批次与当前会话不匹配或为空");
+  const identifier = (value: unknown): string => {
+    const result = string(value);
+    if (!result) throw new Error("审批标识不能为空");
+    return result;
+  };
+  const calls = row.calls.map((value) => {
+    const call = object(value);
+    return { id: identifier(call.id), name: identifier(call.name), args: object(call.args) };
+  });
+  if (new Set(calls.map((call) => call.id)).size !== calls.length)
+    throw new Error("审批调用标识重复");
+  return { interrupt_id: identifier(row.interrupt_id), thread_id: threadId,
+    batch_id: identifier(row.batch_id), calls };
+}
+// Authorization content is never truncated; JSON escapes terminal controls.
+export function approvalText(value: Approval): string {
+  return JSON.stringify(value, null, 2).replace(/[\u007f-\u009f]/g,
+    (character) => `\\u${character.charCodeAt(0).toString(16).padStart(4, "0")}`);
+}
 export function session(value: unknown): Session {
   const row = object(value);
   if (!Array.isArray(row.messages) || typeof row.pending !== "boolean")
@@ -87,6 +118,7 @@ export function session(value: unknown): Session {
     workspace: string(row.workspace),
     model: string(row.model),
     pending: row.pending,
+    approval: approval(row.approval, string(row.thread_id)),
     truncated: row.truncated === true,
     messages: row.messages.map(message),
   };

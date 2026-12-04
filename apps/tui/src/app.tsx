@@ -13,6 +13,8 @@ import {
 } from "@opentui/solid";
 import type { ScrollBoxRenderable, TextareaRenderable } from "@opentui/core";
 import {
+  approval,
+  approvalText,
   display,
   message,
   object,
@@ -38,7 +40,7 @@ type ToolEntry = {
   truncated?: boolean;
 };
 type Entry = ToolEntry | { kind: "message"; id: string; message: Message };
-type Panel = "sessions" | "files" | "preview" | "help" | null;
+type Panel = "sessions" | "files" | "preview" | "help" | "approval" | null;
 export interface AppProps {
   transport: Transport;
   initialize: JsonObject;
@@ -46,6 +48,9 @@ export interface AppProps {
   onExit(): Promise<void>;
 }
 const commands = [
+  { name: "/approval", description: "核对当前完整审批批次" },
+  { name: "/approve", description: "批准当前整批工具调用" },
+  { name: "/reject", description: "拒绝当前整批工具调用" },
   { name: "/sessions", description: "查找与恢复历史会话" },
   { name: "/new", description: "开始独立的新会话" },
   { name: "/files", description: "查看本会话生成的文件" },
@@ -57,6 +62,8 @@ const commands = [
   { name: "/exit", description: "结束并等待后台清理" },
 ];
 const phases: Record<string, string> = {
+  approval_gate: "核对工具授权",
+  awaiting_approval: "等待审批",
   model: "模型生成中",
   tools: "工具执行中",
   cancelling: "正在取消，等待当前操作结束",
@@ -104,6 +111,7 @@ export function App(props: AppProps) {
   let input!: TextareaRenderable;
   let scroll!: ScrollBoxRenderable;
   let previewScroll!: ScrollBoxRenderable;
+  let approvalScroll!: ScrollBoxRenderable;
   let sessionsScroll!: ScrollBoxRenderable;
   let entrySequence = 0;
   const matchingCommands = createMemo(() =>
@@ -161,11 +169,11 @@ export function App(props: AppProps) {
     setRunId("");
     setElapsed(0);
     setBusy(false);
-    setPhase("就绪");
+    setPhase(restored.approval ? "等待审批" : "就绪");
     for (const item of restored.messages.slice(-300)) addMessage(item);
-    setPanel(null);
+    setPanel(restored.approval ? "approval" : null);
     setNotice(
-      restored.pending
+      restored.approval ? "待审批：/approval 核对完整参数，/approve 批准或 /reject 拒绝整批。" : restored.pending
         ? "此会话有未完成执行。使用 /retry 接续，或 /new 开始新会话。"
         : restored.truncated
           ? "已恢复最近部分历史，完整消息保存在 PostgreSQL。"
@@ -226,6 +234,7 @@ export function App(props: AppProps) {
         )
           addArtifact(result.path);
       }
+      if (item.status === "error") setExpanded((items) => new Set([...items, id]));
       return;
     }
     if (item.text)
@@ -242,7 +251,7 @@ export function App(props: AppProps) {
         },
       });
     for (const call of item.tool_calls ?? [])
-      toolChange(call.id, { name: call.name, args: call.args });
+      toolChange(call.id, { name: call.name, args: call.args, status: "proposed" });
   }
   function handleEvent(event: AgentEvent): void {
     try {
@@ -278,6 +287,14 @@ export function App(props: AppProps) {
           );
         }
         addMessage(item);
+      } else if (event.event === "turn.interrupted") {
+        const pending = approval(data.approval, current()!.thread_id);
+        setCurrent((old) => old ? { ...old, approval: pending, pending: true } : old);
+        setBusy(false);
+        setPhase("等待审批");
+        setPanel("approval");
+      } else if (event.event === "tool.proposed") {
+        toolChange(string(data.tool_call_id), { name: string(data.name), args: object(data.args), status: "proposed" });
       } else if (event.event === "tool.started") {
         toolChange(string(data.tool_call_id), {
           name: string(data.name),
@@ -291,6 +308,7 @@ export function App(props: AppProps) {
           status: string(data.status),
           result: parseToolResult(data.result),
         });
+        if (data.status === "error") setExpanded((items) => new Set([...items, string(data.tool_call_id)]));
       } else if (event.event === "artifact") addArtifact(string(data.path));
       else if (event.event === "phase") {
         if (data.name === "cancelling") setCancelling(true);
@@ -310,11 +328,12 @@ export function App(props: AppProps) {
         if (typeof data.elapsed_ms === "number") setElapsed(data.elapsed_ms);
         if (typeof data.trace_path === "string") setTrace(data.trace_path);
         setCurrent((old) =>
-          old ? { ...old, pending: data.pending !== false } : old,
+          old ? { ...old, pending: data.pending !== false,
+            approval: approval(data.approval, old.thread_id) } : old,
         );
         const status = string(data.status);
         setPhase(
-          status === "completed" || status === "success"
+          status === "waiting_approval" ? "等待审批" : status === "completed" || status === "success"
             ? "已完成"
             : status === "cancelled"
               ? "已取消"
@@ -331,7 +350,10 @@ export function App(props: AppProps) {
           });
           setStream("");
         }
-        if (data.pending !== false)
+        if (current()?.approval) {
+          setPanel("approval");
+          setNotice("待审批：请核对整批参数后明确批准或拒绝。");
+        } else if (data.pending !== false)
           setNotice("执行尚未完成。/retry 接续，/new 开始新会话。");
         if (typeof data.message === "string") setError(display(data.message));
         if (data.error) setError(display(string(object(data.error).message)));
@@ -438,6 +460,10 @@ export function App(props: AppProps) {
   }
   async function start(text?: string): Promise<void> {
     if (busy() || operation() || !current() || quitting()) return;
+    if (current()?.approval) {
+      setNotice("等待审批，不能用新消息或 /retry 替代决定。请 /approval 核对后 /approve 或 /reject。");
+      return;
+    }
     if (text && current()?.pending) {
       setNotice("此会话有未完成执行，请先 /retry 或 /new。");
       return;
@@ -470,9 +496,38 @@ export function App(props: AppProps) {
       }
     });
   }
+  async function respondApproval(approved: boolean): Promise<void> {
+    if (busy() || operation() || quitting()) return;
+    const pending = current()?.approval;
+    if (!pending) { setNotice("当前没有待审批批次。"); return; }
+    await perform(async () => {
+      const result = await props.transport.request("approval.respond", {
+        thread_id: pending.thread_id, interrupt_id: pending.interrupt_id,
+        batch_id: pending.batch_id, approved,
+      });
+      if (result.accepted !== true) throw new Error("后端未接受审批决定");
+      // Events may finish or present a new batch before the response arrives.
+      if (current()?.approval?.interrupt_id === pending.interrupt_id &&
+          current()?.approval?.batch_id === pending.batch_id) {
+        setCurrent((old) => old ? { ...old, approval: null } : old);
+        setBusy(true);
+        setStarted(Date.now());
+        setPhase(approved ? "已批准，恢复执行" : "已拒绝，恢复执行");
+        setRunId(string(result.run_id));
+      }
+      if (!current()?.approval) setPanel(null);
+      setNotice("");
+    });
+  }
   async function command(name: string): Promise<void> {
     setError("");
-    if (name === "/sessions") await loadSessions();
+    if (name === "/approve") await respondApproval(true);
+    else if (name === "/reject") await respondApproval(false);
+    else if (name === "/approval") {
+      if (current()?.approval) setPanel("approval");
+      else setNotice("当前没有待审批批次。");
+    }
+    else if (name === "/sessions") await loadSessions();
     else if (name === "/new") {
       if (busy()) {
         setNotice("等待当前执行结束后新建会话。");
@@ -585,6 +640,11 @@ export function App(props: AppProps) {
       void details();
       return;
     }
+    if (panel() === "approval" && !key.ctrl && !key.meta && (key.name === "a" || key.name === "r")) {
+      consume();
+      void respondApproval(key.name === "a");
+      return;
+    }
     if (panel() === "sessions") {
       if (key.name === "down" || key.name === "up") {
         consume();
@@ -628,7 +688,7 @@ export function App(props: AppProps) {
     }
     if (key.name === "pageup" || key.name === "pagedown") {
       consume();
-      (panel() === "preview" ? previewScroll : scroll)?.scrollBy(
+      (panel() === "approval" ? approvalScroll : panel() === "preview" ? previewScroll : scroll)?.scrollBy(
         key.name === "pageup" ? -1 : 1,
         "viewport",
       );
@@ -636,7 +696,7 @@ export function App(props: AppProps) {
     }
     if (key.ctrl && key.name === "end") {
       consume();
-      (panel() === "preview" ? previewScroll : scroll)?.scrollTo(Infinity);
+      (panel() === "approval" ? approvalScroll : panel() === "preview" ? previewScroll : scroll)?.scrollTo(Infinity);
       return;
     }
     if (panel()) return;
@@ -709,7 +769,7 @@ export function App(props: AppProps) {
         >
           {expanded().has(entry.id) ? "▾" : "▸"} {marker} {entry.name}{" "}
           {display(String(entry.args.path ?? entry.args.pattern ?? ""))}
-          {entry.status === "unconfirmed" ? "  结果未确认" : ""}
+          {entry.status === "unconfirmed" ? "  结果未确认" : entry.status === "proposed" ? "  已提出，尚未执行" : ""}
         </text>
         <Show when={expanded().has(entry.id)}>
           <text fg={color.muted}>{pretty(entry.args)}</text>
@@ -861,7 +921,7 @@ export function App(props: AppProps) {
           height={Math.min(6, Math.max(2, draft().split("\n").length + 1))}
           maxHeight={6}
           placeholder={
-            busy()
+            current()?.approval ? "/approval 核对 · /approve 批准 · /reject 拒绝" : busy()
               ? "可先编辑下一条消息，等待当前执行结束"
               : "输入任务或 / 命令…"
           }
@@ -901,7 +961,7 @@ export function App(props: AppProps) {
           <box flexDirection="row" flexShrink={0}>
             <text fg={color.accent} flexGrow={1}>
               <b>
-                {panel() === "sessions"
+                {panel() === "approval" ? "整批工具审批" : panel() === "sessions"
                   ? "历史会话"
                   : panel() === "files"
                     ? "生成文件"
@@ -914,6 +974,16 @@ export function App(props: AppProps) {
               Esc 关闭
             </text>
           </box>
+          <Show when={panel() === "approval"}>
+            <text fg={color.warning} flexShrink={0}>以下为整批待执行调用；请核对 ID、名称和全部参数。</text>
+            <scrollbox ref={approvalScroll} flexGrow={1} minHeight={1} scrollX={false}>
+              <text fg={color.text} wrapMode="char">{current()?.approval ? approvalText(current()!.approval!) : "当前没有待审批批次"}</text>
+            </scrollbox>
+            <text fg={color.muted} flexShrink={0}>PgUp/PgDn 滚动 · Ctrl+End 到底 · Esc 返回输入</text>
+            <text fg={color.accent} flexShrink={0} onMouseDown={() => void respondApproval(true)}>A 批准整批（/approve）</text>
+            <text fg={color.warning} flexShrink={0} onMouseDown={() => void respondApproval(false)}>R 拒绝整批（/reject）</text>
+            <Show when={error()}><text fg={color.error} flexShrink={0}>{error()}</text></Show>
+          </Show>
           <Show when={panel() === "sessions"}>
             <input
               focused
