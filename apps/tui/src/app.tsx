@@ -114,6 +114,7 @@ export function App(props: AppProps) {
   let approvalScroll!: ScrollBoxRenderable;
   let sessionsScroll!: ScrollBoxRenderable;
   let entrySequence = 0;
+  let settlementRevision = 0;
   const matchingCommands = createMemo(() =>
     draft().startsWith("/") && !draft().includes(" ")
       ? commands.filter((item) => item.name.startsWith(draft())).slice(0, 4)
@@ -263,6 +264,7 @@ export function App(props: AppProps) {
         return;
       const data = event.data;
       if (event.event === "fatal") {
+        settlementRevision++;
         setBusy(false);
         setPhase("连接已断开");
         throw new Error(string(data.message));
@@ -288,6 +290,7 @@ export function App(props: AppProps) {
         }
         addMessage(item);
       } else if (event.event === "turn.interrupted") {
+        settlementRevision++;
         const pending = approval(data.approval, current()!.thread_id);
         setCurrent((old) => old ? { ...old, approval: pending, pending: true } : old);
         setBusy(false);
@@ -315,6 +318,7 @@ export function App(props: AppProps) {
         if (!cancelling() || data.name === "cancelling")
           setPhase(phases[string(data.name)] ?? display(string(data.name)));
       } else if (event.event === "turn.finished") {
+        settlementRevision++;
         setBusy(false);
         setCancelling(false);
         setRunId("");
@@ -331,6 +335,7 @@ export function App(props: AppProps) {
           old ? { ...old, pending: data.pending !== false,
             approval: approval(data.approval, old.thread_id) } : old,
         );
+        if (!current()?.approval && panel() === "approval") setPanel(null);
         const status = string(data.status);
         setPhase(
           status === "waiting_approval" ? "等待审批" : status === "completed" || status === "success"
@@ -501,12 +506,16 @@ export function App(props: AppProps) {
     const pending = current()?.approval;
     if (!pending) { setNotice("当前没有待审批批次。"); return; }
     await perform(async () => {
+      const revisionBeforeRequest = settlementRevision;
       const result = await props.transport.request("approval.respond", {
         thread_id: pending.thread_id, interrupt_id: pending.interrupt_id,
         batch_id: pending.batch_id, approved,
       });
       if (result.accepted !== true) throw new Error("后端未接受审批决定");
-      // Events may finish or present a new batch before the response arrives.
+      // A chunk can resolve accepted and consume a terminal event before this
+      // continuation runs. Preserve that event even if the same batch is pending.
+      if (settlementRevision !== revisionBeforeRequest) return;
+      // Also protect a different batch from a late response.
       if (current()?.approval?.interrupt_id === pending.interrupt_id &&
           current()?.approval?.batch_id === pending.batch_id) {
         setCurrent((old) => old ? { ...old, approval: null } : old);
