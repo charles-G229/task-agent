@@ -220,3 +220,5 @@
 首版00a26d7仍保留，未包含统一工具Gate，不以旧验收代替新约束。followup_task已成功交原/root/interrupt_executor，在原独立worktree接续；接单证据另记。统筹只改管理记录和定向审查；不启用COORD-002/003修复或开发权限平台。
 
 Gate补充接单证据：原负责人已明确回复接单，确认独立worktree及两项写调用→绑定id/name/args→整批批准走tools/拒绝匹配ToolMessage回model的方案，状态转进行中。
+
+用户已再次明确批准学习入口整理的最终Gate计划，归并同一interrupt任务，原负责人继续实施。新增明确检查只读不暂停、非法决定无执行、旧批准跨批失效、model/gate/tools节点与工具次数、文件变化、退出进程后同thread审批恢复。CLI可显式决策；不把retry(None)或下一轮问答冒充审批。理论已完成，实验及执行记录确认后才记专题收尾；本轮不新增理论问答、生产TUI或事务平台。修订已send_message交执行负责人，工具发送成功，不改变当前进行中状态。

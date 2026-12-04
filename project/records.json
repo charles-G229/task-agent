@@ -203,7 +203,7 @@
       "id": "interrupt",
       "title": "03：Interrupt / Resume 最小实验",
       "status": "进行中",
-      "goal": "观察暂停恢复、节点重入及副作用位置",
+      "goal": "完成统一工具审批关口最小工程实验；理论已完成，实验与记录确认后收尾专题",
       "scope": "已交付暂停/恢复对照基础；新增最小model→approval_gate→tools→model工具授权实验，不改生产TUI或建权限平台",
       "acceptance": [
         "model→approval_gate→tools→model，无工具调用结束；仅指定写操作需审批",
@@ -212,7 +212,11 @@
         "gate可重入且无业务写入，tools执行写入；暂停0写、批准每项1次、拒绝0写",
         "CLI展示中断/决策，同thread Command(resume)真实PG持久恢复；区分retry(None)/普通下一轮",
         "明确独立CLI未接生产stream/bridge/TUI；不承诺崩溃重试exactly-once",
-        "理论学习已完成；仅确认工程实验与执行记录，不新增理论验收"
+        "理论学习已完成；仅确认工程实验与执行记录，不新增理论验收",
+        "只读不暂停；非法决定不得执行工具；旧批准不得用于另一批调用",
+        "记录model/gate/tools进入次数、工具执行次数及文件实际变化，批准明确验证gate重入",
+        "独立CLI可显示中断并显式批准/拒绝，暂停退出后跨进程同thread恢复",
+        "实验与执行记录确认后才记录03专题收尾，不凭派发或旧基础实验关闭"
       ],
       "owner": "执行负责人：/root/interrupt_executor；新统筹仅审查/集成",
       "conversation_id": "01a23e96-efee-71f1-aa87-589d9491ae40",
@@ -243,7 +247,8 @@
         "docs/deliveries/interrupt-resume.md",
         "执行提交00a26d7712be4275acd1c6f0724acab9f2f68670",
         "runs/interrupt-resume-delivery-20261204/evidence.json（本机证据，不入Git）",
-        "2026-12-04学习入口核读ChatGPT 03最近8轮后转交：理论已完成，仅需最小工程实验/执行记录确认；补充统一Tool Authorization Gate设计约束（可视化代码含占位，未完整代码审查）。"
+        "2026-12-04学习入口核读ChatGPT 03最近8轮后转交：理论已完成，仅需最小工程实验/执行记录确认；补充统一Tool Authorization Gate设计约束（可视化代码含占位，未完整代码审查）。",
+        "2026-12-04学习入口转交用户“可以，交给统筹执行一下这块”：最终Gate实验计划获批，归并同一interrupt任务，不新增重复任务。"
       ]
     },
     {
