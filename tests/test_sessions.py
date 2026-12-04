@@ -314,6 +314,43 @@ class SessionTests(TestCase):
     def test_failed_tool_turn_retry_preserves_tool_call_linkage(self) -> None:
         attempts = 0
 
+        @tool("read_file")
+        def flaky() -> str:
+            """首次执行模拟内部错误，再次执行返回结果。"""
+            nonlocal attempts
+            attempts += 1
+            if attempts == 1:
+                raise RuntimeError("模拟工具内部异常")
+            return "恢复结果"
+
+        def respond(messages: Sequence[BaseMessage]) -> AIMessage:
+            self.seen.append(list(messages))
+            if isinstance(messages[-1], ToolMessage):
+                return AIMessage(content="工具已恢复")
+            return AIMessage(
+                content="",
+                tool_calls=[{"name": "read_file", "args": {}, "id": "flaky-call"}],
+            )
+
+        session = self.session(respond=respond, tools=[flaky])
+        with redirect_stdout(StringIO()), redirect_stderr(StringIO()):
+            with self.assertRaises(RuntimeError):
+                session.turn("执行工具")
+            with self.assertRaises(SessionError):
+                session.turn("新输入")
+            session.retry()
+        self.assertEqual(attempts, 2)
+        self.assertEqual(
+            [message.type for message in self.seen[-1]], ["system", "human", "ai", "tool"]
+        )
+        response = self.seen[-1][-1]
+        assert isinstance(response, ToolMessage)
+        self.assertEqual(response.tool_call_id, "flaky-call")
+        self.assertEqual(response.content, "恢复结果")
+
+    def test_unknown_failed_tool_is_not_replayed(self) -> None:
+        attempts = 0
+
         @tool
         def flaky() -> str:
             """首次执行模拟内部错误，再次执行返回结果。"""
@@ -338,15 +375,10 @@ class SessionTests(TestCase):
                 session.turn("执行工具")
             with self.assertRaises(SessionError):
                 session.turn("新输入")
-            session.retry()
-        self.assertEqual(attempts, 2)
-        self.assertEqual(
-            [message.type for message in self.seen[-1]], ["system", "human", "ai", "tool"]
-        )
-        response = self.seen[-1][-1]
-        assert isinstance(response, ToolMessage)
-        self.assertEqual(response.tool_call_id, "flaky-call")
-        self.assertEqual(response.content, "恢复结果")
+            with self.assertRaisesRegex(SessionError, "拒绝自动重放"):
+                session.retry()
+        self.assertEqual(attempts, 1)
+        self.assertEqual(session.snapshot().next, ("tools",))
 
     def test_cli_commands_and_new_thread_do_not_become_model_messages(self) -> None:
         code, _, stderr = self.run_cli(

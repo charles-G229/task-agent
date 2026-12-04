@@ -191,9 +191,11 @@ class ApprovalBridgeTests(TestCase):
 
 
 class BridgeProcess:
-    def __init__(self, environment: dict[str, str], log: TextIO) -> None:
+    def __init__(
+        self, environment: dict[str, str], log: TextIO, module: str = "tests.approval_support"
+    ) -> None:
         self.process = subprocess.Popen(
-            [sys.executable, "-m", "tests.approval_support"],
+            [sys.executable, "-m", module],
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             stderr=log,

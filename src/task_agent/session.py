@@ -142,6 +142,9 @@ class ChatSession:
                 state = {"messages": [HumanMessage(content=question)]}
             else:
                 state = initial_state(question, self.workspace_root)
+            state["approval_required"] = self.approval_required or snapshot.values.get(
+                "approval_required", False
+            )
             return run_graph(
                 self.graph,
                 state,
@@ -170,6 +173,17 @@ class ChatSession:
                 )
             if not has_pending_turn(snapshot):
                 raise SessionError("当前会话没有待接续的执行")
+            if "tools" in snapshot.next:
+                messages = snapshot.values.get("messages", [])
+                last = messages[-1] if messages else None
+                safe_reads = {"list_files", "read_file", "search_files"}
+                if not isinstance(last, AIMessage) or any(
+                    call["name"] not in safe_reads for call in last.tool_calls
+                ):
+                    raise SessionError(
+                        "未完成工具批次可能已产生副作用，无法确认写入结果；拒绝自动重放。"
+                        "请核对 outputs 产物和执行记录，再用 /new 明确后续任务"
+                    )
             return run_graph(
                 self.graph,
                 None,
