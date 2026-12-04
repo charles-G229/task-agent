@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-04T10:05:32+08:00",
+  "updated_at": "2026-12-04T19:42:27+08:00",
   "source": "docs/PROGRESS.md",
   "goal": {
     "title": "把 Task Agent 的进展看清楚",
@@ -401,7 +401,7 @@
     {
       "id": "pending-resume",
       "title": "真实未完成节点接续验证",
-      "status": "待开始",
+      "status": "待验收",
       "goal": "真实未完成节点接续验证",
       "scope": "与已完成节点的同步取消区分，核对pending状态和副作用",
       "acceptance": [
@@ -409,28 +409,31 @@
         "检查重复副作用和产物",
         "保留失败/恢复记录"
       ],
-      "owner": "待统筹安排执行负责人",
-      "conversation_id": null,
-      "dependencies": "TUI审批暂停/恢复本轮由interrupt任务覆盖；其他故障与未完成节点专项待明确安排",
-      "location": "尚未创建执行任务；未来实现位置按实际设计确定",
-      "updated_at": "2026-12-04T10:05:32+08:00",
-      "source": "docs/ROADMAP_AUDIT.md",
+      "owner": "/root/pending_resume（工程交付）；用户体验待确认",
+      "conversation_id": "01a23c94-450a-7de3-a58c-e3d7b729987c",
+      "dependencies": "既有TUI审批闭环已满足；本项真实失败与崩溃恢复专项已完成工程验证",
+      "location": "/tmp/task-agent-pending-resume；codex/pending-resume-validation；已集成主仓库9101ac3",
+      "updated_at": "2026-12-04T19:42:27+08:00",
+      "source": "docs/deliveries/pending-resume-validation.md",
       "source_refs": [
         "docs/PLAN.md",
         "docs/PROGRESS.md",
-        "https://chatgpt.com/c/6b100871-2414-83ec-b4a7-a48e2901c0a6"
+        "https://chatgpt.com/c/6b100871-2414-83ec-b4a7-a48e2901c0a6",
+        "docs/deliveries/pending-resume-validation.md",
+        "docs/deliveries/deferred-resume-20261204.md",
+        "用户本任务明确要求：更新一下到界面（仅收尾pending-resume）"
       ],
-      "result": "生产TUI真实审批暂停/同thread重开恢复已由interrupt交付并通过实际PTY/PG；其他失败节点、部分副作用与崩溃恢复专项尚未完成。",
+      "result": "已修复首次模型失败无法接续，以及未完成写工具批次可能重复执行的问题。实际TUI/PTY验证模型失败、只读工具失败、写后模型失败、部分批次成功、写后进程退出五个场景。",
       "remaining": [
-        "按interrupt已有覆盖排除重复审批恢复工作，后续明确其他失败节点、写后崩溃窗口与副作用恢复专项范围"
+        "用户体验接续及拒绝自动重放提示，核对产物与执行记录；不重复理论验收"
       ],
-      "engineering": "规划项，尚无本项完成验证",
+      "engineering": "工程实现、验证及主仓库集成完成；待用户体验验收",
       "learning": "专题03按独立学习记录验收",
-      "implementation": "生产TUI审批Command恢复已接入；普通失败接续保留/retry，旧缺少审批标记pending安全拒绝",
-      "validation": "interrupt有生产TUI审批恢复证据；不能替代其他故障恢复验证",
-      "experience": "未验收",
-      "user_action": "",
-      "deferred_reason": "避免重复：审批暂停及重开恢复归interrupt；其他真实故障恢复专项另行定范围。",
+      "implementation": "首次输入持久保存审批标记；只读工具批次可retry；已保存写结果后仅重跑模型；写或未知工具结果不确定时拒绝自动重放，提示核对产物后/new。",
+      "validation": "执行负责人153项Python（PG10）、14项前端/52断言、静态/TypeScript及实际PTY五场景通过；集成后48项相关回归和静态检查通过。受控模型，未调用真实DeepSeek；不保证任意副作用exactly-once。",
+      "experience": "待用户体验验收",
+      "user_action": "体验TUI接续与故障提示，核对产物和执行记录。",
+      "deferred_reason": "",
       "milestone": "V0.1",
       "planning": "近期"
     },

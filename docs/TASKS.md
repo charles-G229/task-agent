@@ -6,6 +6,8 @@
 
 本节由统筹从 `project/records.json` 任务卡维护导航摘要，完整字段与证据以对应任务卡为准，不另建队列事实源。
 
+- pending-resume：按用户本轮明确要求同步界面，已移除暂缓标记并改为待验收。9101ac3已集成，真实故障/崩溃恢复工程验证完成；仅余用户体验及产物记录核对。证据见[专项交付](deliveries/pending-resume-validation.md)。本次只更新此任务卡，不扩展其他事项或角色权限。
+
 - 当前目标：真实TUI工具审批/恢复闭环已交付；interrupt卡待验收指用户体验与执行记录确认。原独立CLI实验只作机制证据；03理论已完成，不另加概念问答。入口规范见[CODING_STANDARDS](CODING_STANDARDS.md#tui-only-entry)。记录确认后再记专题收尾。
 - 总记录维护：新统筹01a23e96-efee-71f1-aa87-589d9491ae40（a60d）接管完成，本轮归并管理提交597505d及最终交付707bc2d。权威规则见[WORKFLOW](WORKFLOW.md#role-authority)，状态见records的coordination-queue、stage-handoff卡。
 - 执行归属：旧统筹01a23c94-450a-7de3-a58c-e3d7b729987c（4bbe）已完成两项本地交付，限定实现例外结束，不再维护总体记录。未成功派发的6cca/7236不算本轮执行。
