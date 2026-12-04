@@ -8,8 +8,9 @@ from uuid import uuid4
 
 from langchain_core.messages import AIMessage, HumanMessage
 from langchain_core.runnables import RunnableConfig
-from langgraph.types import StateSnapshot
+from langgraph.types import Command, StateSnapshot
 
+from .approval import ApprovalDecision, pending_approval, validate_response
 from .graph import AgentGraph, AgentState, initial_state
 from .persistence import PersistenceError, SessionInfo, session_title
 from .runner import RunObserver, run_graph
@@ -45,6 +46,7 @@ class ChatSession:
     thread_id: str
     lock: Callable[[str], AbstractContextManager[None]]
     list_sessions: Callable[[Path, int, int], list[SessionInfo]]
+    approval_required: bool = False
 
     def config(self, thread_id: str | None = None) -> RunnableConfig:
         return {"configurable": {"thread_id": thread_id or self.thread_id}}
@@ -77,7 +79,9 @@ class ChatSession:
             if message.type in labels and message.text:
                 preview = " ".join(message.text.split())[:240]
                 print(f"  {labels[message.type]}  {preview}")
-        if has_pending_turn(snapshot):
+        if pending_approval(snapshot):
+            print("此会话等待工具确认，请在 TUI 中打开该会话批准或拒绝。")
+        elif has_pending_turn(snapshot):
             print("上轮执行尚未完成。输入 /retry 接续，或 /new 开始新会话。")
 
     def resume(self, thread_id: str) -> None:
@@ -129,6 +133,8 @@ class ChatSession:
             controls = {"observer": observer, "cancel": cancel}
         with self.lock(self.thread_id):
             snapshot = self.snapshot()
+            if pending_approval(snapshot):
+                raise SessionError("请先在 TUI 中批准或拒绝待确认操作")
             if has_pending_turn(snapshot):
                 raise SessionError("上轮执行尚未完成，请先输入 /retry 或 /new")
             state: AgentState
@@ -152,6 +158,16 @@ class ChatSession:
             controls = {"observer": observer, "cancel": cancel}
         with self.lock(self.thread_id):
             snapshot = self.snapshot()
+            if pending_approval(snapshot):
+                raise SessionError("等待工具确认，不能使用 /retry；请在 TUI 中批准或拒绝")
+            if (
+                self.approval_required
+                and has_pending_turn(snapshot)
+                and not snapshot.values.get("approval_required")
+            ):
+                raise SessionError(
+                    "旧会话的未完成执行缺少工具确认记录，无法安全接续；请新建会话重新提出任务"
+                )
             if not has_pending_turn(snapshot):
                 raise SessionError("当前会话没有待接续的执行")
             return run_graph(
@@ -162,6 +178,32 @@ class ChatSession:
                 self.model_name,
                 thread_id=self.thread_id,
                 **controls,
+            )
+
+    def approve(
+        self,
+        decision: ApprovalDecision,
+        *,
+        observer: RunObserver | None = None,
+        cancel: Event | None = None,
+    ) -> Path:
+        with self.lock(self.thread_id):
+            snapshot = self.snapshot()
+            request = pending_approval(snapshot)
+            if request is None:
+                raise SessionError("当前会话没有待确认操作")
+            if decision["interrupt_id"] != request["interrupt_id"]:
+                raise SessionError("该确认已过期，请重新查看当前待确认操作")
+            validate_response(decision, request)
+            return run_graph(
+                self.graph,
+                Command(resume=decision),
+                self.trace_dir,
+                self.recursion_limit,
+                self.model_name,
+                thread_id=self.thread_id,
+                observer=observer,
+                cancel=cancel,
             )
 
     def new_thread(self) -> None:

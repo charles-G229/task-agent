@@ -47,7 +47,10 @@ class GraphTests(TestCase):
         model = Mock(spec=BaseChatModel)
         model.bind_tools.return_value = RunnableLambda(respond)
         graph = build_graph(model, build_tools(self.workspace))
-        self.assertEqual(set(graph.get_graph().nodes), {"__start__", "model", "tools", "__end__"})
+        self.assertEqual(
+            set(graph.get_graph().nodes),
+            {"__start__", "model", "approval_gate", "tools", "__end__"},
+        )
         result = graph.invoke(initial_state("读取 CSV", self.workspace.root))
         self.assertEqual(len(seen), 2)
         self.assertEqual(len(result["messages"]), 5)

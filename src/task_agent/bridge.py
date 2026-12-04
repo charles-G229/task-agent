@@ -18,6 +18,7 @@ from uuid import uuid4
 from langchain_core.messages import AIMessage, BaseMessage, ToolMessage
 from langgraph.errors import GraphRecursionError
 
+from .approval import ApprovalDecision, ApprovalError, pending_approval
 from .config import create_model
 from .graph import build_graph
 from .persistence import PersistenceError, open_postgres, session_title
@@ -164,6 +165,7 @@ class Bridge:
             "workspace": str(session.workspace_root),
             "model": session.model_name,
             "pending": has_pending_turn(snapshot),
+            "approval": pending_approval(snapshot),
             "messages": views,
             "truncated": len(messages) > len(views),
         }
@@ -187,7 +189,12 @@ class Bridge:
                     raise SessionError("当前 Workspace 没有历史会话，请新建会话")
                 thread_id = sessions[0].thread_id
             self.session = ChatSession(
-                graph=build_graph(model, build_tools(workspace), checkpointer=persistence.saver),
+                graph=build_graph(
+                    model,
+                    build_tools(workspace),
+                    checkpointer=persistence.saver,
+                    approval_required=True,
+                ),
                 workspace_root=workspace.root,
                 trace_dir=trace_dir,
                 recursion_limit=recursion_limit,
@@ -195,6 +202,7 @@ class Bridge:
                 thread_id=thread_id,
                 lock=persistence.lock,
                 list_sessions=persistence.list_sessions,
+                approval_required=True,
             )
             try:
                 result = self.state()
@@ -210,6 +218,15 @@ class Bridge:
             self.event(name, data, turn)
             self.event("phase", {"name": "model"}, turn)
             return
+        if name == "tools.started":
+            for call in cast(list[dict[str, object]], data["calls"]):
+                self.event(
+                    "tool.started",
+                    {"tool_call_id": call["id"], "name": call["name"], "args": call["args"]},
+                    turn,
+                )
+            self.event("phase", {"name": "tools"}, turn)
+            return
         if name != "node.message":
             self.event(name, data, turn)
             return
@@ -220,12 +237,12 @@ class Bridge:
         if isinstance(message, AIMessage):
             for call in cast(list[dict[str, object]], message_view(message)["tool_calls"]):
                 self.event(
-                    "tool.started",
+                    "tool.proposed",
                     {"tool_call_id": call["id"], "name": call["name"], "args": call["args"]},
                     turn,
                 )
             if message.tool_calls:
-                self.event("phase", {"name": "tools"}, turn)
+                self.event("phase", {"name": "approval_gate"}, turn)
         if isinstance(message, ToolMessage):
             self.event(
                 "tool.finished",
@@ -247,7 +264,9 @@ class Bridge:
                     pass
             self.event("phase", {"name": "model"}, turn)
 
-    def execute(self, turn: ActiveTurn, text: str | None) -> None:
+    def execute(
+        self, turn: ActiveTurn, text: str | None, decision: ApprovalDecision | None = None
+    ) -> None:
         # start holds this lock until the accepted response has been flushed.
         with self.active_lock:
             pass
@@ -262,7 +281,9 @@ class Bridge:
             def observer(name: str, data: dict[str, object]) -> None:
                 self.observe(turn, name, data)
 
-            if text is None:
+            if decision is not None:
+                session.approve(decision, observer=observer, cancel=turn.cancel)
+            elif text is None:
                 session.retry(observer=observer, cancel=turn.cancel)
             else:
                 self.event("message", {"message": {"role": "user", "text": text}}, turn)
@@ -279,14 +300,20 @@ class Bridge:
             # session.turn/retry has exited its lock, and stream.close has joined workers.
             try:
                 with session.lock(session.thread_id):
-                    pending: bool | None = has_pending_turn(session.snapshot())
+                    snapshot = session.snapshot()
+                    pending: bool | None = has_pending_turn(snapshot)
+                    approval = pending_approval(snapshot)
+                    if approval is not None and status == "completed":
+                        status = "waiting_approval"
             except Exception:
                 pending = None
+                approval = None
             data: dict[str, object] = {
                 "status": status,
                 "trace_path": turn.trace_path,
                 "elapsed_ms": round((monotonic() - started) * 1000),
                 "pending": pending,
+                "approval": approval,
             }
             if error:
                 data["error"] = error
@@ -298,10 +325,12 @@ class Bridge:
                 finally:
                     self.active = None
 
-    def start(self, request_id: str, text: str | None) -> None:
+    def start(
+        self, request_id: str, text: str | None, decision: ApprovalDecision | None = None
+    ) -> None:
         self.require_session()
         turn = ActiveTurn(str(uuid4()), request_id)
-        turn.thread = Thread(target=self.execute, args=(turn, text), name="agent-turn")
+        turn.thread = Thread(target=self.execute, args=(turn, text, decision), name="agent-turn")
         with self.active_lock:
             self.active = turn
             try:
@@ -430,6 +459,19 @@ class Bridge:
             if busy:
                 self.error(request_id, "busy", "正在执行，请等待完成或取消当前运行")
                 return
+            if method == "approval.respond":
+                if type(params.get("approved")) is not bool:
+                    raise ProtocolError("approved 必须为布尔值")
+                decision: ApprovalDecision = {
+                    "thread_id": thread_identifier(params),
+                    "interrupt_id": string(params, "interrupt_id", 128),
+                    "batch_id": string(params, "batch_id", 128),
+                    "approved": params["approved"],
+                }
+                if decision["thread_id"] != self.require_session().thread_id:
+                    raise ProtocolError("确认不属于当前会话")
+                self.start(request_id, None, decision)
+                return
             if method in {"turn.start", "turn.retry"}:
                 text = string(params, "text", 32000) if method == "turn.start" else None
                 self.start(request_id, text)
@@ -440,7 +482,9 @@ class Bridge:
 
 
 def safe_error(exc: Exception) -> str:
-    if isinstance(exc, (ProtocolError, SessionError, PersistenceError, WorkspaceError)):
+    if isinstance(
+        exc, (ProtocolError, SessionError, PersistenceError, WorkspaceError, ApprovalError)
+    ):
         return str(exc)
     return f"操作失败（{type(exc).__name__}），请检查配置或执行记录"
 

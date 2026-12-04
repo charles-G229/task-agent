@@ -72,7 +72,9 @@ class FailurePathTests(TestCase):
         code, stdout, _, records = self.run_cli(lambda messages: AIMessage(content="完成"))
         self.assertEqual(code, 0)
         self.assertEqual(stdout, "完成\n")
-        self.assertEqual([record["event"] for record in records], ["start", "node", "end"])
+        self.assertEqual(
+            [record["event"] for record in records], ["start", "node.enter", "node", "end"]
+        )
         self.assertEqual(records[-1]["status"], "completed")
 
     def test_mixed_tool_success_and_timeout_return_to_model(self) -> None:
@@ -100,9 +102,12 @@ class FailurePathTests(TestCase):
         self.assertEqual(results[0].content, "测试数据")
         self.assertIn("测试查询超时", str(results[1].content))
         self.assertEqual(
-            [record.get("node") for record in records[1:-1]], ["model", "tools", "model"]
+            [record["node"] for record in records if record["event"] == "node"],
+            ["model", "tools", "model"],
         )
-        logged = records[2]["messages"]
+        logged = next(
+            record for record in records if record["event"] == "node" and record["node"] == "tools"
+        )["messages"]
         self.assertEqual([message["data"]["status"] for message in logged], ["success", "error"])
         self.assertEqual(records[-1]["status"], "completed")
 
@@ -127,7 +132,9 @@ class FailurePathTests(TestCase):
         self.assertEqual(len(calls), 1)
         self.assertIn("运行失败（RuntimeError）", stderr)
         self.assertNotIn("内部错误详情", stderr)
-        self.assertEqual([record.get("node") for record in records[1:-1]], ["model"])
+        self.assertEqual(
+            [record["node"] for record in records if record["event"] == "node"], ["model"]
+        )
         self.assertEqual(records[-1]["status"], "error")
         self.assertEqual(records[-1]["error_type"], "RuntimeError")
 
@@ -164,7 +171,9 @@ class FailurePathTests(TestCase):
                 self.assertEqual(stdout, "")
                 self.assertIn("ModelResponseError", stderr)
                 self.assertIn(reason, stderr)
-                self.assertEqual([record["event"] for record in records], ["start", "end"])
+                self.assertEqual(
+                    [record["event"] for record in records], ["start", "node.enter", "end"]
+                )
                 end = records[-1]
                 self.assertEqual(end["status"], "invalid_model_response")
                 self.assertIn(reason, end["reason"])
@@ -192,7 +201,9 @@ class FailurePathTests(TestCase):
                 self.assertEqual(stdout, "")
                 self.assertIn(f"运行失败（{type(error).__name__}）", stderr)
                 self.assertNotIn(str(error), stderr)
-                self.assertEqual([record["event"] for record in records], ["start", "end"])
+                self.assertEqual(
+                    [record["event"] for record in records], ["start", "node.enter", "end"]
+                )
                 self.assertEqual(records[-1]["status"], "error")
                 self.assertEqual(records[-1]["error_type"], type(error).__name__)
 
@@ -208,8 +219,12 @@ class FailurePathTests(TestCase):
         code, stdout, _, records = self.run_cli(respond)
         self.assertEqual(code, 1)
         self.assertEqual(stdout, "")
-        self.assertEqual([record.get("node") for record in records[1:-1]], ["model", "tools"])
-        result = records[2]["messages"][0]["data"]
+        self.assertEqual(
+            [record["node"] for record in records if record["event"] == "node"], ["model", "tools"]
+        )
+        result = next(
+            record for record in records if record["event"] == "node" and record["node"] == "tools"
+        )["messages"][0]["data"]
         self.assertEqual(result["tool_call_id"], "before-failure")
         self.assertEqual(result["content"], "测试数据")
         self.assertEqual(records[-1]["status"], "error")
@@ -227,7 +242,8 @@ class FailurePathTests(TestCase):
         self.assertEqual(stdout, "")
         self.assertIn("已达到图执行步数上限", stderr)
         self.assertEqual(
-            [record.get("node") for record in records[1:-1]], ["model", "tools", "model"]
+            [record["node"] for record in records if record["event"] == "node"],
+            ["model", "tools", "model"],
         )
         self.assertEqual(records[-1]["status"], "recursion_limit")
 
@@ -239,5 +255,5 @@ class FailurePathTests(TestCase):
         self.assertEqual(code, 130)
         self.assertEqual(stdout, "")
         self.assertIn("用户中断运行", stderr)
-        self.assertEqual([record["event"] for record in records], ["start", "end"])
+        self.assertEqual([record["event"] for record in records], ["start", "node.enter", "end"])
         self.assertEqual(records[-1]["status"], "cancelled")

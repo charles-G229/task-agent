@@ -1,23 +1,29 @@
 import json
 from collections.abc import Sequence
 from pathlib import Path
-from typing import Any, NotRequired, TypedDict
+from typing import Any, Literal, NotRequired, TypedDict, cast
 
 from langchain_core.language_models import BaseChatModel
-from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
 from langchain_core.runnables import RunnableConfig
 from langchain_core.tools import BaseTool
 from langgraph.checkpoint.base import BaseCheckpointSaver
-from langgraph.graph import START, MessagesState, StateGraph
+from langgraph.config import get_stream_writer
+from langgraph.graph import END, START, MessagesState, StateGraph
 from langgraph.graph.state import CompiledStateGraph
-from langgraph.prebuilt import ToolNode, tools_condition
+from langgraph.prebuilt import ToolNode
 from langgraph.prebuilt.tool_node import ToolInvocationError
+from langgraph.types import Command, interrupt
+
+from .approval import ApprovalError, batch_request, validate_response
 
 
 class AgentState(MessagesState):
     """消息之外保存会话绑定的 Workspace，供恢复时核对。"""
 
     workspace_root: NotRequired[str]
+    approval_required: NotRequired[bool]
+    authorized_batch: NotRequired[str]
 
 
 AgentGraph = CompiledStateGraph[AgentState, None, AgentState, AgentState]
@@ -25,6 +31,7 @@ AgentGraph = CompiledStateGraph[AgentState, None, AgentState, AgentState]
 
 class ModelUpdate(TypedDict):
     messages: list[AIMessage]
+    approval_required: NotRequired[bool]
 
 
 class ModelResponseError(ValueError):
@@ -55,10 +62,14 @@ def build_graph(
     tools: Sequence[BaseTool],
     *,
     checkpointer: BaseCheckpointSaver[Any] | None = None,
+    approval_required: bool = False,
 ) -> AgentGraph:
+    if approval_required and checkpointer is None:
+        raise ApprovalError("工具确认需要持久化 checkpoint")
     bound_model = model.bind_tools(list(tools))
 
     def call_model(state: AgentState, config: RunnableConfig) -> ModelUpdate:
+        get_stream_writer()({"event": "node.enter", "node": "model"})
         response = bound_model.invoke(state["messages"], config=config)
         if not isinstance(response, AIMessage):
             raise ValueError("模型没有返回 AIMessage")
@@ -69,15 +80,67 @@ def build_graph(
             raise ModelResponseError(f"模型响应未完整结束，finish_reason={reason}", response)
         if not response.tool_calls and not str(response.text).strip():
             raise ModelResponseError("模型返回了空答案", response)
-        return {"messages": [response]}
+        return {
+            "messages": [response],
+            "approval_required": approval_required or state.get("approval_required", False),
+        }
+
+    tool_node = ToolNode(list(tools), handle_tool_errors=(ToolInvocationError, ValueError, OSError))
+
+    def approval_gate(
+        state: AgentState, config: RunnableConfig
+    ) -> Command[Literal["tools", "model"]]:
+        get_stream_writer()({"event": "node.enter", "node": "approval_gate"})
+        last = state["messages"][-1]
+        if not isinstance(last, AIMessage):
+            raise ApprovalError("待确认工具调用状态无效")
+        request = batch_request(last.tool_calls, config["configurable"]["thread_id"])
+        if any(call["name"] == "write_file" for call in last.tool_calls):
+            approved = validate_response(interrupt(request), request)
+            if not approved:
+                return Command(
+                    goto="model",
+                    update={
+                        "authorized_batch": "",
+                        "messages": [
+                            ToolMessage(
+                                content="用户拒绝本批操作；工具未执行。请说明结果，不要自动重试写入。",
+                                tool_call_id=call["id"],
+                                name=call["name"],
+                                status="error",
+                            )
+                            for call in last.tool_calls
+                        ],
+                    },
+                )
+        return Command(goto="tools", update={"authorized_batch": request["batch_id"]})
+
+    def run_tools(state: AgentState, config: RunnableConfig) -> dict[str, Any]:
+        get_stream_writer()({"event": "node.enter", "node": "tools"})
+        last = state["messages"][-1]
+        if not isinstance(last, AIMessage):
+            raise ApprovalError("工具调用状态无效")
+        if state.get("approval_required"):
+            request = batch_request(last.tool_calls, config["configurable"]["thread_id"])
+            if request["batch_id"] != state.get("authorized_batch"):
+                raise ApprovalError("工具调用与已确认操作不匹配")
+        get_stream_writer()({"event": "tools.started", "calls": last.tool_calls})
+        result = cast(dict[str, Any], tool_node.invoke(state, config))
+        return {**result, "authorized_batch": ""}
+
+    def route(state: AgentState) -> str:
+        last = state["messages"][-1]
+        if not isinstance(last, AIMessage) or not last.tool_calls:
+            return END
+        return "approval_gate" if state.get("approval_required") else "tools"
 
     builder = StateGraph(AgentState)
     builder.add_node("model", call_model)
-    builder.add_node(
-        "tools",
-        ToolNode(list(tools), handle_tool_errors=(ToolInvocationError, ValueError, OSError)),
-    )
+    builder.add_node("approval_gate", approval_gate)
+    builder.add_node("tools", run_tools)
     builder.add_edge(START, "model")
-    builder.add_conditional_edges("model", tools_condition)
+    builder.add_conditional_edges(
+        "model", route, {"approval_gate": "approval_gate", "tools": "tools", END: END}
+    )
     builder.add_edge("tools", "model")
     return builder.compile(checkpointer=checkpointer)

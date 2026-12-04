@@ -1,5 +1,7 @@
 # Interrupt / Resume 最小工程实验
 
+> 历史机制证据：用户随后明确 TUI 为唯一交互入口。本文件的独立 CLI 实验保留供技术复核，不再作为用户操作或本轮产品交付入口；最新生产链路、操作和验证见 [TUI 审批闭环](tui-approval.md)。下文“本轮/最新”均指当时实验阶段。
+
 2026-12-04，执行负责人 `/root/interrupt_executor`；独立 worktree `/tmp/task-agent-interrupt-resume`，分支 `codex/interrupt-resume-experiment`，基线 `beee406`。本轮只交付隔离实验，不修改生产图、TUI、协作队列或双端同步。
 
 ## 最新补充：统一 Tool Authorization Gate

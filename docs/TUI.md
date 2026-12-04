@@ -37,7 +37,7 @@ task-agent
 task-agent --continue
 ```
 
-省略子命令默认启动 TUI，`task-agent tui` 也可显式启动。`run` 与 `chat` 分别提供单次任务和纯文本对话入口。
+省略子命令默认启动 TUI，`task-agent tui` 也可显式启动。TUI 是唯一用户交互入口。`run` 与 `chat` 只保留存量兼容，不再扩展或用于新功能验收。
 
 TUI 默认 Workspace 为 `/tmp/agent-file-task`，可直接运行 `task-agent`。临时切换目录使用 `task-agent --workspace /你的任务目录`。
 
@@ -56,7 +56,9 @@ TUI 默认 Workspace 为 `/tmp/agent-file-task`，可直接运行 `task-agent`�
 | 展开工具详情 | 点击工具行，Ctrl+T 或 `/tools` 切换全部 |
 | 产物预览 | `/files`，选择后按 Enter |
 | 执行详情 | Ctrl+L 或 `/details` |
-| 接续未完成执行 | `/retry` |
+| 查看待审批操作 | 自动弹出；`/approval` 重开，PgUp/PgDn 滚动 |
+| 整批批准 / 拒绝 | 审批面板 A / R，或 TUI 中 `/approve` / `/reject` |
+| 接续非审批类未完成执行 | `/retry` |
 | 取消当前执行 | Esc、Ctrl+C 或 `/cancel` |
 | 退出 | Ctrl+Q 或 `/exit`，等待后台清理 |
 | 查看帮助 | `/help` |
@@ -64,6 +66,14 @@ TUI 默认 Workspace 为 `/tmp/agent-file-task`，可直接运行 `task-agent`�
 对话区支持鼠标滚轮与 PgUp/PgDn，Ctrl+End 返回底部。面板打开时 Esc 关闭面板。选择文本后 Ctrl+C 请求复制，文件预览中 Ctrl+Y 请求复制路径，具体剪贴板行为取决于终端对 OSC52 的支持。
 
 恢复后展示最近 20 条可见消息，并标注显示截断，完整历史保存在 PostgreSQL。会话筛选作用于当前页的 20 个会话。文件预览显示前 16,000 字符，执行详情读取前 256,000 字符，超出部分提示打开对应文件。完整模型和工具记录保持在 JSONL 中。
+
+## 工具审批
+
+当前应用策略对包含 `write_file` 的整个调用批次暂停，只读批次直接执行。面板展示每个调用的 id、工具名和完整参数；先滚动核对全部内容，再批准或拒绝。等待时没有工具开始事件或业务写入，状态为“等待审批”。Esc 只收起面板，不等于拒绝。
+
+批准只适用于当前 thread、interrupt 和绑定了调用 id/name/args 的批次；后端使用 `Command(resume=决定)` 恢复原图。拒绝绕过 tools，为每项调用生成匹配的错误 ToolMessage，模型继续总结并结束。非法值、过期批次、另一会话的决定不执行工具。重复点击被界面锁定，后端还会检查当前持久状态；失败后保留待审批内容供重新核对。
+
+整批批准不是事务：ToolNode 可并行执行，部分失败不会回滚已写文件。正常暂停/恢复每项只执行一次；写入后保存 checkpoint 前崩溃仍可能重放，未承诺任意故障恰好一次。为保证完整可审阅，规范 JSON 超过 256,000 字节的批次会明确拒绝，不能靠截断参数来批准。
 
 ## 目录与调用关系
 
@@ -100,10 +110,13 @@ flowchart LR
 | `sessions.list` | 分页查询当前 Workspace 的历史 |
 | `session.new` / `session.resume` / `session.state` | 创建、恢复与读取会话 |
 | `turn.start` / `turn.retry` | 提交新问题或接续待完成执行 |
+| `approval.respond` | 同 thread 的整批批准/拒绝，携带 interrupt_id、batch_id 和布尔 approved |
 | `turn.cancel` | 请求取消指定运行 |
 | `file.read` | 通过 Workspace 读取文本产物 |
 | `trace.read` | 有界读取配置目录中的执行记录 |
 | `shutdown` | 等待当前执行清理并退出 |
+
+会话状态包含 `approval`（无待审批时为 null）。`session.resume` 仅选择历史会话，不是 `Command(resume)`；审批恢复由 `approval.respond` 触发。`turn.interrupted` 和 `turn.finished(status=waiting_approval)` 携带当前审批，不能当作成功或失败。模型调用使用 `tool.proposed`，只有真正进入工具执行才发 `tool.started`。
 
 执行事件覆盖开始、文本片段、完整消息、工具开始和完成、产物、阶段以及最终状态。文本片段用于即时显示，完整消息用于完成后的渲染与去重。工具开始表示执行器已准备进入工具节点，完成事件提供返回状态。当前模型一次发出多个工具调用时，ToolNode 可以并行执行。
 
@@ -111,11 +124,13 @@ flowchart LR
 
 当前 Agent 使用同步模型与工具接口。取消请求设置协作取消状态，界面显示正在取消。执行器在可检查的边界结束图流，等待在途操作与资源清理，释放会话锁后发送最终取消事件。因此取消延迟可能包含当前网络请求的超时及重试时间。
 
-正常退出请求后端 shutdown 并等待结束。前端通信断开时后端同样执行清理。已经持久化的消息和图状态留在原 Thread，之后恢复会话时依据 pending 状态接续。
+正常退出请求后端 shutdown 并等待结束。前端通信断开时后端同样执行清理。已经持久化的消息和图状态留在原 Thread，之后恢复会话时依据 pending 和 approval 状态接续。待审批会话自动重开面板，通过批准/拒绝继续，`/retry` 和普通新消息都会被拦截。缺少审批标记的旧 pending checkpoint（例如升级前停在 tools）拒绝直接恢复，并提示新建会话重新提出任务，避免绕过 gate。
 
 工具外部副作用和 checkpoint 保存之间存在中断窗口。接续可能再次调用尚未保存结果的工具，恢复提示需结合已有文件和日志核对。后续取消延迟与副作用恢复专项沿原学习计划推进。
 
 ## 验证
+
+2026-12-04 当前审批交付：Python 147 项通过，含 5 项真实 PostgreSQL 集成测试，零跳过；前端 14 项、52 个断言通过，包含 accepted 响应晚于同批结束事件的竞态回归。静态检查通过。实际 TUI 经生产 bridge/session/runner/graph，在真实 PostgreSQL 上验证批准、拒绝和暂停退出重开三个路径。模型仅由测试夹具替换为确定性消息，未调用真实 ChatDeepSeek，也未使用 demo transport。原始 PTY 录制、协议、日志和实际文件见 [交付证据](deliveries/tui-approval.md)。以下 2026-12-03 条目为历史基线。
 
 2026-12-03 自动化验证已完成，Python 完整套件 93 项通过，包含 4 项 PostgreSQL 集成测试，TypeScript 协议测试 5 项通过。历史截断用例修正了模拟回复 ID 复用问题，并补充逐轮成功与历史完整性断言。
 

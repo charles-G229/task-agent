@@ -88,8 +88,11 @@ class StreamingTests(TestCase):
             run_graph(graph, initial_state("回答", self.root), self.root, 16, "test")
         self.assertEqual(self.stdout.getvalue(), "首段后段\n")
         records = self.records()
-        self.assertEqual([record["event"] for record in records], ["start", "node", "end"])
-        self.assertEqual(records[1]["messages"][0]["data"]["content"], "首段后段")
+        self.assertEqual(
+            [record["event"] for record in records], ["start", "node.enter", "node", "end"]
+        )
+        result = next(record for record in records if record["event"] == "node")
+        self.assertEqual(result["messages"][0]["data"]["content"], "首段后段")
         self.assertEqual(records[-1]["status"], "completed")
 
     def test_tool_fragments_assemble_and_checkpoint_has_complete_messages(self) -> None:
@@ -144,7 +147,8 @@ class StreamingTests(TestCase):
         )
         self.assertEqual(messages[-1].content, "已完成")
         self.assertEqual(
-            [record.get("node") for record in self.records()[1:-1]], ["model", "tools", "model"]
+            [record["node"] for record in self.records() if record["event"] == "node"],
+            ["model", "tools", "model"],
         )
 
     def test_failure_after_visible_chunk_ends_line_and_records_error(self) -> None:
@@ -168,7 +172,7 @@ class StreamingTests(TestCase):
             run_graph(graph, initial_state("回答", self.root), self.root, 16, "test")
         self.assertEqual(self.stdout.getvalue(), "部分文本\n")
         records = self.records()
-        self.assertEqual([record["event"] for record in records], ["start", "end"])
+        self.assertEqual([record["event"] for record in records], ["start", "node.enter", "end"])
         self.assertEqual(records[-1]["status"], "error")
         self.assertEqual(records[-1]["error_type"], "TimeoutError")
 

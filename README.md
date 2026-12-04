@@ -55,7 +55,7 @@ python -m pip install -e '.[dev]'
 
 `run` 和 `chat` 中提交的问题调用真实 DeepSeek API，会产生 API 用量。默认使用 `deepseek-flash`、关闭 thinking，基础 URL 为 `https://api.deepseek.com`。密钥优先读取 `DEEPSEEK_API_KEY`，随后读取源码 checkout 根目录的 `api_key`。独立安装 Python 包时可通过 `DEEPSEEK_API_KEY` 配置密钥。同步与异步 HTTP 客户端及 Transport 均设置 `trust_env=False`，模型请求使用 IPv4 直连。Transport 的 `local_address="0.0.0.0"` 避免本机到 DeepSeek 的 IPv6 连接超时。2026-12-03 实测原连接阶段约 90 秒，配置后约 18 毫秒，首段文本约 0.34 秒到达。
 
-## 准备任务目录并运行
+## 准备任务目录（含存量 run 兼容用法）
 
 为任务准备一个独立目录，将允许 Agent 读取的 CSV 和配套说明放入 `inputs/`。本机已准备人工练习数据，包含 12 条销售记录、3 个产品和字段说明。换电脑时需自行准备输入文件。
 
@@ -128,7 +128,7 @@ task-agent chat --workspace /tmp/agent-file-task --continue
 
 单次任务仍使用 `run`，其状态保存在本次执行内。连续对话的数据库配置与服务由 `chat` 使用。
 
-### 连续对话验收
+### 历史纯文本连续对话验证
 
 1. 使用默认 `chat` 进入，要求读取字段说明，再追问一个依赖上轮信息的问题。
 2. 使用 `/state`、`/history` 核对消息追加和 checkpoint，检查系统初始化消息仅注入一次。
@@ -148,11 +148,13 @@ task-agent --demo
 task-agent --continue
 ```
 
-省略子命令默认启动 TUI，`task-agent tui` 也可显式启动。`run` 与 `chat` 分别提供单次任务和纯文本对话入口。
+省略子命令默认启动 TUI，`task-agent tui` 也可显式启动。TUI 是唯一用户交互入口；`run` 与 `chat` 仅保留存量兼容，不再扩展功能，也不作为新功能验收路径。上述纯文本命令记录仅供历史维护。
 
 TUI 默认 Workspace 为 `/tmp/agent-file-task`，可直接运行 `task-agent`。临时切换目录使用 `task-agent --workspace /你的任务目录`。
 
 真实模式需要先加载上面的 PostgreSQL 环境配置。演示模式使用内置内容，可以独立检查界面。模型调用和工具执行沿用现有项目。取消会等待当前同步操作与图清理完成，实际状态由后端返回。
+
+写文件前自动打开整批工具审批面板，完整显示调用及参数。核对后按 A 批准或 R 拒绝，PgUp/PgDn 滚动查看；Esc 只关闭面板，可用 `/approval` 重开，或在 TUI 输入 `/approve`、`/reject`。等待审批时没有文件写入，也不标记本轮成功或失败。退出后以同一 Workspace 和 `--continue`（或相同 `--thread-id`）重开仍可决定；不能用 `/retry` 或下一条消息代替决定。只读工具无需审批。整批批准不是文件事务，不承诺崩溃重试恰好执行一次。完整工程证据见 [TUI 审批交付](docs/deliveries/tui-approval.md)。
 
 ## 四个文件工具
 
@@ -171,9 +173,11 @@ TUI 默认 Workspace 为 `/tmp/agent-file-task`，可直接运行 `task-agent`�
 
 ```mermaid
 flowchart LR
-    CLI[CLI 指定 Workspace] --> INIT[组装任务与工具]
-    INIT --> model[模型节点]
-    model -->|tool_calls| tools[ToolNode]
+    TUI[TUI 指定 Workspace] --> Bridge[bridge / session / runner]
+    Bridge --> model[模型节点]
+    model -->|tool_calls| gate[approval_gate]
+    gate -->|只读或整批批准| tools[ToolNode]
+    gate -->|拒绝及匹配 ToolMessages| model
     tools --> workspace[Workspace 文件访问]
     workspace --> tools
     tools --> model
@@ -184,9 +188,9 @@ flowchart LR
 
 参数错误与文件 I/O 错误通过 `ToolMessage` 返回模型。超出处理范围的程序错误向 runner 和 CLI 传播。达到图执行上限时退出码为 2，Ctrl+C 为 130，其他失败为 1。
 
-每轮图执行打印 JSONL 记录路径，默认保存在启动命令的当前工作目录下的 `runs/`，可通过 `--trace-dir` 指定位置。记录按 `start → node → end` 排列，保留起始完整历史、工具调用、工具结果、Token 用量和结束状态。持续对话还记录 thread_id、起始 checkpoint、Workspace 与是否接续未完成执行，便于关联多轮日志。
+每轮图执行打印 JSONL 记录路径，默认保存在启动命令的当前工作目录下的 `runs/`，可通过 `--trace-dir` 指定位置。记录包括 `start`、节点进入 `node.enter`、节点结果 `node`、待审批 `approval` 与 `end`；暂停的结束状态为 `waiting_approval`，恢复另起执行记录，保留起始完整历史、工具调用、工具结果、Token 用量和结束状态。持续对话还记录 thread_id、起始 checkpoint、Workspace 与是否接续未完成执行，便于关联多轮日志。
 
-终端订阅 messages 与 updates 两种流事件。模型文本片段立即打印并刷新，完整工具调用和结果按节点完成输出。已流式显示的文本在节点结束时去重，JSONL 保存完整节点消息。流式文本可能在最终响应校验前显示，截断或中途失败以结束状态判定。State 继承 MessagesState，使用 `add_messages` 合并消息，并保存 Workspace 绑定。`chat` 首轮提交初始化消息，后续仅追加新 HumanMessage，持久化执行采用 `durability="sync"`。`--recursion-limit` 默认 16，限制每轮图的 superstep 数量。
+终端订阅 messages、updates 与 custom 流事件；工具提出和实际开始分别显示。模型文本片段立即打印并刷新，完整工具调用和结果按节点完成输出。已流式显示的文本在节点结束时去重，JSONL 保存完整节点消息。流式文本可能在最终响应校验前显示，截断或中途失败以结束状态判定。State 继承 MessagesState，使用 `add_messages` 合并消息，并保存 Workspace 绑定。`chat` 首轮提交初始化消息，后续仅追加新 HumanMessage，持久化执行采用 `durability="sync"`。`--recursion-limit` 默认 16，限制每轮图的 superstep 数量。
 
 ## 运行后分析日志
 
@@ -201,7 +205,7 @@ python scripts/trace_to_markdown.py runs/运行记录.jsonl -o runs/report.md
 
 ## 工程检查与计划
 
-2026-12-03 最新完整回归为 Python 93 项通过（包含 4 项 PostgreSQL 集成测试，0 项跳过），TypeScript 协议测试 5 项通过。常规自动化测试由助手直接执行，真实模型体验、产物核对与学习验收由用户参与。
+2026-12-04 TUI 审批完整回归为 Python 147 项通过（包含 5 项 PostgreSQL 集成测试，0 项跳过），前端 14 项测试、52 个断言通过；Ruff、格式、mypy、TypeScript 检查通过。真实 TUI 三路径使用受控模型和真实 PostgreSQL，未调用真实 ChatDeepSeek，证据见交付说明。常规自动化测试由助手直接执行，真实模型体验、产物核对与学习验收由用户参与。
 
 Workspace 基线已有 40 项自动化测试通过记录。连续对话初版 9 项受控测试有通过记录。当前累计 20 项会话测试与 4 项 PostgreSQL 集成测试，覆盖列表、选择恢复、最近会话接续、旧数据补齐及目录刷新。用户已反馈改名前的测试套件运行成功，具体条数和跳过项待输出补充。改名后用户按启用 PostgreSQL 集成测试的完整命令运行，并反馈通过。随后助手按用户授权实测流式输出，并完成包含 4 项 PostgreSQL 集成测试的完整 68 项回归。Ruff、格式、mypy 静态检查通过，真实 DeepSeek 文件任务与多轮效果待用户验收。
 

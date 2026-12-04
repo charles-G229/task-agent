@@ -307,7 +307,9 @@ class SessionTests(TestCase):
         )
         self.assertEqual(records[0]["messages"][-1]["data"]["tool_call_id"], "read-sample")
         self.assertEqual(records[-1]["status"], "completed")
-        self.assertEqual([record.get("node") for record in records[1:-1]], ["model"])
+        self.assertEqual(
+            [record["node"] for record in records if record["event"] == "node"], ["model"]
+        )
 
     def test_failed_tool_turn_retry_preserves_tool_call_linkage(self) -> None:
         attempts = 0
