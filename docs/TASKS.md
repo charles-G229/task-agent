@@ -6,12 +6,12 @@
 
 本节由统筹从 `project/records.json` 任务卡维护导航摘要，完整字段与证据以对应任务卡为准，不另建队列事实源。
 
-- 当前目标：首版Interrupt/Resume工程实验已交付；按03最新认可的Tool Authorization Gate约束补齐最小工具调用实验，已转交原执行负责人，新增状态见interrupt卡。理论学习已完成，仅待工程实验/执行记录确认，不再额外理论验收。
+- 当前目标：统一Tool Authorization Gate最小实验已完成工程交付及审查，interrupt卡待验收仅指实验执行记录确认；03理论学习已完成，不另加概念问答。记录确认后再记专题收尾。
 - 总记录维护：新统筹01a23e96-efee-71f1-aa87-589d9491ae40（a60d）接管完成，本轮归并管理提交597505d及最终交付707bc2d。权威规则见[WORKFLOW](WORKFLOW.md#role-authority)，状态见records的coordination-queue、stage-handoff卡。
 - 执行归属：旧统筹01a23c94-450a-7de3-a58c-e3d7b729987c（4bbe）已完成两项本地交付，限定实现例外结束，不再维护总体记录。未成功派发的6cca/7236不算本轮执行。
 - 交付证据：131项Python含PG4、12项前端、静态及浏览器由执行方完成；8766、editable命令与Skill副本一致。完整能力/成果ID见[最终交付](deliveries/local-collaboration-workflows.md)。
 - 限制：成果账本scope_result仍partial，通知held_policy、发送尝试0、原交付时positions为空；最新显式同步已真实核对入站至397126ff并正式确认，无新增用户决定，出站仍未确认。不重试拒绝或换路，heartbeat仍暂停。
-- 下一步：原执行负责人补齐Gate最小实验，统筹审查集成，学习入口确认执行记录。明确独立CLI未接生产TUI；不扩展权限平台或恢复协作修复。
+- 下一步：学习入口展示Gate及原副作用对照，确认执行记录后收尾03。生产TUI未接审批，不建权限/事务平台；协作队列与双端同步修复继续暂缓。
 - 证据入口：[接管集成核对](#management-integrated)、[执行迁移交接](deliveries/coordinator-transition.md)、[历史真实运行](deliveries/coordination-native-run.md)、[审批边界](deliveries/approval-boundary-audit.md)。下文历史状态不覆盖本节。
 
 
@@ -222,3 +222,12 @@
 Gate补充接单证据：原负责人已明确回复接单，确认独立worktree及两项写调用→绑定id/name/args→整批批准走tools/拒绝匹配ToolMessage回model的方案，状态转进行中。
 
 用户已再次明确批准学习入口整理的最终Gate计划，归并同一interrupt任务，原负责人继续实施。新增明确检查只读不暂停、非法决定无执行、旧批准跨批失效、model/gate/tools节点与工具次数、文件变化、退出进程后同thread审批恢复。CLI可显式决策；不把retry(None)或下一轮问答冒充审批。理论已完成，实验及执行记录确认后才记专题收尾；本轮不新增理论问答、生产TUI或事务平台。修订已send_message交执行负责人，工具发送成功，不改变当前进行中状态。
+
+## Tool Authorization Gate 最终工程交付
+
+1. **任务与来源**：同一interrupt任务，用户经学习入口批准最终Gate计划。理论已完成；工程交付与执行记录确认后收尾，不凭派发或旧实验冒称专题完成。
+2. **负责人/提交**：/root/interrupt_executor独立worktree交付9b510e83fbc596632059eb28e59890354ad10c77；只新增gate脚本/针对测试、更新交付说明。统筹未写实现，保留00a26d7基础实验，合入无冲突。
+3. **验证结果**：真实PG三场景：批准model/gate/tools=2/2/1，每写工具一次；拒绝2/2/0，匹配ID的error ToolMessages后model正常结束；只读2/1/1无中断。写场景暂停0写，独立进程同thread恢复，错thread/id/content请求不消费中断。五项针对测试含非法布尔值和同thread旧有效批准用于新批实际拒绝。全部通过，三个schema清理成功。
+4. **统筹审查**：核对拒绝Command跳转、无无条件gate→tools边、id/name/args/thread整批绑定、消息结果和文件内容；最终evidence SHA256=01ba199e13b5b90ef49fd7c302dde4d3effa4f744ac91de7ec7a9368fddc05c2。合入后复跑9项相关测试通过，Ruff/格式71文件、默认mypy33文件及脚本专检18文件通过；不重复PG实验，不把执行方结果冒称统筹实跑。
+5. **证据/入口**：scripts/tool_authorization_gate.py，命令python -m scripts.tool_authorization_gate verify；详细start/inspect/resume/cleanup和结果表见docs/deliveries/interrupt-resume.md。原始证据/tmp/tool-gate-evidence-final-20261204，主仓库本机归档runs/tool-gate-delivery-20261204（含evidence及针对测试日志，Git忽略）。
+6. **限制/下一步**：确定性model消息，未调用真实ChatDeepSeek；独立CLI未接生产stream/bridge/TUI，session.resume只是选择会话。整批授权非写入事务，不保证崩溃重试exactly-once；原故障幂等对照仅按其边界解释。学习入口确认执行记录后再记03收尾；当前待验收，不追加理论验收。所有协作修复仍暂缓，未启用唤醒或外发。

@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-04T09:42:22+08:00",
+  "updated_at": "2026-12-04T09:48:05+08:00",
   "source": "docs/PROGRESS.md",
   "goal": {
     "title": "把 Task Agent 的进展看清楚",
-    "summary": "Interrupt/Resume首版实验已交付；按用户认可的Tool Authorization Gate补齐最小工具调用实验。理论学习已完成，仅待工程实验与执行记录确认。",
+    "summary": "统一工具授权Gate最小工程实验已交付，供学习入口确认执行记录后收尾03；理论学习已完成。生产TUI不扩展，协作队列与双端同步修复继续暂缓。",
     "milestone": "V0.1 · 基础 Harness",
     "criteria": [
       "文件报告可核对输入与来源",
@@ -12,9 +12,9 @@
       "工程验证与用户理解分别记录"
     ],
     "next_steps": [
-      "执行负责人补齐最小Tool Authorization Gate实验与针对性验证",
-      "统筹定向审查集成，学习入口展示并确认执行记录，不增加理论验收",
-      "生产TUI/权限平台不扩展；协作队列与双端同步修复继续暂缓"
+      "学习入口展示Gate批准/拒绝/只读与原副作用对照，确认执行记录后收尾03",
+      "不新增理论问答；生产TUI审批与生产恢复专项仍单列",
+      "协作队列闭环和双端同步修复继续用户暂缓，不自动重试"
     ]
   },
   "tasks": [
@@ -202,7 +202,7 @@
     {
       "id": "interrupt",
       "title": "03：Interrupt / Resume 最小实验",
-      "status": "进行中",
+      "status": "待验收",
       "goal": "完成统一工具审批关口最小工程实验；理论已完成，实验与记录确认后收尾专题",
       "scope": "已交付暂停/恢复对照基础；新增最小model→approval_gate→tools→model工具授权实验，不改生产TUI或建权限平台",
       "acceptance": [
@@ -222,23 +222,22 @@
       "conversation_id": "01a23e96-efee-71f1-aa87-589d9491ae40",
       "dependencies": "用户已明确恢复并授权；复用已安装LangGraph/PG/Workspace，隔离临时样本",
       "location": "主仓库scripts/interrupt_resume.py、tests/test_interrupt_experiment.py；交付分支codex/interrupt-resume-experiment /tmp/task-agent-interrupt-resume",
-      "updated_at": "2026-12-04T09:42:22+08:00",
+      "updated_at": "2026-12-04T09:48:05+08:00",
       "source": "docs/PLAN.md",
-      "result": "首版00a26d7五个真实PG场景已完成。学习入口新补充Gate设计，已followup_task成功转交原执行负责人，已确认接单、原worktree/分支和两项写调用整批批准/拒绝方案；旧成果不冒称已满足新增约束。",
+      "result": "Gate补充9b510e8已交付：真实PG整批批准/拒绝/只读三场景通过，model/gate/tools分别2/2/1、2/2/0、2/1/1；批准每写调用1次，拒绝0次且匹配ToolMessage回model；暂停退出后同thread恢复。首版副作用对照保留。",
       "remaining": [
-        "执行负责人按Gate五项约束补齐最小工具调用实验及验证",
-        "统筹审查与集成新增交付，学习入口确认执行记录",
-        "生产TUI HITL未接入，生产恢复专项仍单列"
+        "学习入口展示成果并确认实验执行记录后记录03专题收尾；不额外理论问答",
+        "生产TUI审批未接入，生产恢复专项保留，不自动扩大本次范围"
       ],
-      "engineering": "首版实验已完成；Gate新增范围已接单实施，等待真实验证",
-      "learning": "学习入口核读03最新记录确认理论学习已完成，不再额外概念问答或理论验收",
-      "user_action": "学习入口展示最小实验与执行记录供确认；不重复理论教学或概念问答",
+      "engineering": "最小Gate工程实现、执行方PG验证、统筹定向审查及集成检查完成；等待学习入口确认执行记录后记专题收尾",
+      "learning": "理论学习已完成；最小实验已交付，仅待执行记录确认，不新增理论验收",
+      "user_action": "查看独立CLI实验结果和执行记录并确认；无额外概念问答或理论验收。",
       "deferred_reason": "",
       "milestone": "V0.1",
       "planning": "近期",
-      "implementation": "独立脚本start/inspect/resume/recover/verify/cleanup；Workspace与真实PostgresSaver；无生产图/TUI改动",
-      "validation": "执行方5个PG跨进程场景零跳过、4项安全测试及静态通过；统筹核对最终evidence SHA256并复跑4项测试、Ruff/format/mypy及脚本mypy通过",
-      "experience": "只待最小工程实验与执行记录确认；不另设理论验收",
+      "implementation": "scripts/tool_authorization_gate.py独立CLI，复用项目build_tools/Workspace；整批id/name/args/thread绑定；拒绝Command直达model，无无条件gate→tools边；未接生产TUI",
+      "validation": "Gate三项真实PG跨进程场景通过；五项安全针对测试（含非法决定/同thread旧批准重用）通过；统筹复跑原4项+新5项共9项与Ruff/format/mypy/脚本mypy通过，核对原始证据hash",
+      "experience": "工程记录已供核对，等待学习入口确认；未调用真实模型",
       "source_refs": [
         "docs/PLAN.md",
         "docs/PROGRESS.md",
@@ -248,7 +247,9 @@
         "执行提交00a26d7712be4275acd1c6f0724acab9f2f68670",
         "runs/interrupt-resume-delivery-20261204/evidence.json（本机证据，不入Git）",
         "2026-12-04学习入口核读ChatGPT 03最近8轮后转交：理论已完成，仅需最小工程实验/执行记录确认；补充统一Tool Authorization Gate设计约束（可视化代码含占位，未完整代码审查）。",
-        "2026-12-04学习入口转交用户“可以，交给统筹执行一下这块”：最终Gate实验计划获批，归并同一interrupt任务，不新增重复任务。"
+        "2026-12-04学习入口转交用户“可以，交给统筹执行一下这块”：最终Gate实验计划获批，归并同一interrupt任务，不新增重复任务。",
+        "执行补充9b510e83fbc596632059eb28e59890354ad10c77",
+        "runs/tool-gate-delivery-20261204/evidence.json（本机归档）"
       ]
     },
     {
@@ -1374,6 +1375,13 @@
   "daily": [
     {
       "date": "2026-12-04",
+      "category": "交付",
+      "title": "统一工具授权Gate最小实验交付",
+      "summary": "整批批准/拒绝、只读不暂停、同thread跨进程恢复、非法决定及旧批准拒绝均验证；工程完成，理论已完成，仅待学习入口确认执行记录。",
+      "source": "docs/deliveries/interrupt-resume.md"
+    },
+    {
+      "date": "2026-12-04",
       "category": "决定",
       "title": "补充Gate实验约束并纠正学习状态",
       "summary": "学习入口核读03确认理论已完成；原负责人接续工具授权Gate实验，明确拒绝绕过tools、整批调用绑定和零副作用暂停，不改生产TUI。",
@@ -1711,19 +1719,19 @@
       "topic": "03",
       "title": "03｜Interrupt / Resume",
       "stage": "当前停留",
-      "status": "理论学习已完成；最小工程实验与执行记录待补齐确认",
-      "summary": "用户认可统一Tool Authorization Gate；不再额外概念问答或理论验收。首版独立暂停实验保留，新增工具调用Gate约束待验证。",
+      "status": "理论学习已完成；Gate实验已交付，待执行记录确认",
+      "summary": "统一工具Gate独立CLI已通过真实PG/针对验证；执行记录确认后收尾，不增加理论验收。",
       "curriculum": [
         "interrupt与Command(resume)",
         "节点重入与副作用",
         "checkpoint与恢复入口",
         "区分同步取消已完成节点和真正未完成节点"
       ],
-      "next_step": "执行方补齐Gate最小实验，学习入口确认执行记录，不重复理论教学",
-      "implementation": "独立实验00a26d7，复用Workspace与PostgresSaver，不改生产图",
-      "validation": "5个真实PG跨进程场景+4项文件安全测试及静态检查通过",
-      "experience": "理论已完成；工程实验/执行记录确认单列",
-      "engineering": "首版5场景通过；Gate补充尚待实现验证",
+      "next_step": "学习入口展示并确认执行记录后记专题收尾",
+      "implementation": "基础00a26d7加Gate补充9b510e8，生产TUI未改",
+      "validation": "原5个PG对照保留；Gate3个PG场景、合计9项针对测试及静态检查通过",
+      "experience": "理论完成；仅待实验执行记录确认",
+      "engineering": "工程交付与统筹审查完成；不等同生产HITL/任意崩溃exactly-once",
       "source": "docs/ROADMAP_AUDIT.md",
       "source_refs": [
         "docs/PLAN.md",
@@ -1732,7 +1740,7 @@
         "docs/deliveries/interrupt-resume.md",
         "2026-12-04学习入口核读ChatGPT 03最近8轮后转交：理论已完成，仅需最小工程实验/执行记录确认；补充统一Tool Authorization Gate设计约束（可视化代码含占位，未完整代码审查）。"
       ],
-      "checked_at": "2026-12-04T09:42:22+08:00"
+      "checked_at": "2026-12-04T09:48:05+08:00"
     },
     {
       "topic": "04",
