@@ -153,3 +153,32 @@ test("failed approval remains reviewable; later completed event is not overwritt
     expect(ui.captureCharFrame()).not.toContain("已拒绝，恢复执行");
   } finally { await ui.dispose(); }
 });
+
+for (const status of ["error", "waiting_approval"]) {
+  test(`late accepted response preserves same-batch ${status} settlement and usable decision`, async () => {
+    const transport = new FakeTransport();
+    transport.respond = () => new Promise((resolve) => {
+      // A transport chunk resolves the response, then consumes the terminal event
+      // before the awaiting UI continuation can run as a microtask.
+      resolve({ accepted: true, run_id: "run-2" });
+      transport.emit("turn.finished", {
+        status, pending: true, approval: pending,
+        error: { message: "恢复失败，审批仍待处理" },
+      });
+    });
+    const ui = await setup(transport);
+    try {
+      ui.mockInput.pressKey("a"); await ui.flush();
+      expect(ui.captureCharFrame()).toContain("整批工具审批");
+      expect(ui.captureCharFrame()).toContain("恢复失败，审批仍待处理");
+      expect(ui.captureCharFrame()).not.toContain("已批准，恢复执行");
+      // A preserved panel alone is insufficient: busy must also stay false.
+      ui.mockInput.pressKey("r"); await ui.flush();
+      const decisions = transport.requests.filter((request) => request.method === "approval.respond");
+      expect(decisions).toHaveLength(2);
+      expect(decisions[1].params).toEqual({
+        thread_id: "thread-1", interrupt_id: "interrupt-1", batch_id: "batch-1", approved: false,
+      });
+    } finally { await ui.dispose(); }
+  });
+}
