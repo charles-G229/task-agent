@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-04T09:04:54+08:00",
+  "updated_at": "2026-12-04T09:08:07+08:00",
   "source": "docs/PROGRESS.md",
   "goal": {
     "title": "把 Task Agent 的进展看清楚",
@@ -12,9 +12,9 @@
       "工程验证与用户理解分别记录"
     ],
     "next_steps": [
-      "用户核对默认深色和完整任务/学习路径",
-      "按已登记依赖在阶段边界领取COORD-002，再推进COORD-003",
-      "既定V0.1缺口仍保留，后续与候选不提前执行"
+      "旧执行负责人收尾COORD-002/003部署与交付，新统筹归并核对证据",
+      "学习入口收集默认深色、内容和新增成果页面体验验收",
+      "既定V0.1缺口保留，后续与候选不提前执行"
     ]
   },
   "tasks": [
@@ -1220,11 +1220,11 @@
         "真实依赖小链与受控失败演示、重启无重复已完成副作用；无可执行项停止临时唤醒",
         "Agent停止与测试验收区别；用户验收独立，远期/候选/暂缓项不自动激活"
       ],
-      "owner": "项目统筹（用户明确限定本两项实现例外）",
+      "owner": "旧统筹／COORD-002/003临时执行负责人（限定例外）",
       "conversation_id": "01a23c94-450a-7de3-a58c-e3d7b729987c",
       "dependencies": "DASH-003工程阶段交付已满足；COORD-004并行核对现成Orchestrator适配以支撑调度选择，不阻塞最小记录适配。复杂调度平台仍须试用证据。",
       "location": "/home/charles/.codex/worktrees/4bbe/task-agent；codex/project-coordination",
-      "updated_at": "2026-12-04T09:04:54+08:00",
+      "updated_at": "2026-12-04T09:08:07+08:00",
       "source": "docs/TASKS.md",
       "source_refs": [
         "学习交流交接：01a23c94-9242-7e33-b06f-e2d78e86cb79；2026-12-04用户批准登记，不中断当前执行",
@@ -1234,16 +1234,19 @@
         "docs/deliveries/queue-delivery-plan.md",
         "docs/deliveries/local-collaboration-workflows.md",
         "docs/deliveries/coordination-executor-takeover.md",
-        "docs/deliveries/role-boundary-mechanisms.md"
+        "docs/deliveries/role-boundary-mechanisms.md",
+        "docs/TASKS.md#management-takeover"
       ],
-      "result": "用户明确允许统筹接续本两项实现和验证；复用原候选，不再派发或回调。角色例外已记录，正在完成本地验证与集成；真实跨端验收受限单列。",
+      "result": "3653d2b已纳入main；最终回归和候选浏览器核验有证据。执行负责人继续部署及独立交付收尾；新统筹a60d接管总记录。",
       "remaining": [
-        "完成最终回归、浏览器核验、Skill入口一致性及主仓库集成",
-        "真实成果通知/双端收发回读仍未验证，受限操作不重试"
+        "执行负责人完成部署/重启验证、Skill副本一致性及独立最终交付摘要",
+        "新统筹核对最终证据并集成本次管理记录",
+        "真实成果通知/新增双向收发受限未验证；不重试已拒绝操作",
+        "用户体验和理解验收由学习入口收集"
       ],
-      "engineering": "本地验证及集成进行中；远端另列",
-      "implementation": "4bbe未提交候选改动；主仓库8766仍为旧版本",
-      "validation": "前一候选版本131项Python（含PG4）/12项前端通过；最后兼容修改后12项针对性回归及静态通过；未浏览器验收",
+      "engineering": "代码已集成；部署/重启最终核验收尾中；真实通信另列。",
+      "implementation": "3653d2b已提交并集成main；运行部署最终状态待执行方交付。",
+      "validation": "最终131项Python（含PG4）日志OK；12项前端及静态、候选浏览器/窄屏/刷新核验见执行方记录；新统筹未复跑完整套件。",
       "experience": "新增页面待用户核对；真实新增双向验收未完成",
       "learning": "不涉及新增教学验收",
       "user_action": "",
@@ -1264,11 +1267,11 @@
         "冲突依据最新用户确认，不直接覆盖",
         "先核实两端能力与权限，再确定自动化范围，不承诺未验证读写"
       ],
-      "owner": "项目统筹（用户明确限定本两项实现例外）",
+      "owner": "旧统筹／COORD-002/003临时执行负责人（限定例外）",
       "conversation_id": "01a23c94-450a-7de3-a58c-e3d7b729987c",
       "dependencies": "已有短交接规则；调查/增量验证可独立并行，最终队列整合等待COORD-002契约。",
       "location": "/home/charles/.codex/worktrees/4bbe/task-agent；codex/project-coordination",
-      "updated_at": "2026-12-04T09:04:54+08:00",
+      "updated_at": "2026-12-04T09:08:07+08:00",
       "source": "docs/TASKS.md",
       "source_refs": [
         "学习交流交接：01a23c94-9242-7e33-b06f-e2d78e86cb79；2026-12-04用户批准登记，不中断当前执行",
@@ -1278,16 +1281,19 @@
         "docs/deliveries/stage-sync-plan.md",
         "docs/deliveries/local-collaboration-workflows.md",
         "docs/deliveries/coordination-executor-takeover.md",
-        "docs/deliveries/role-boundary-mechanisms.md"
+        "docs/deliveries/role-boundary-mechanisms.md",
+        "docs/TASKS.md#management-takeover"
       ],
-      "result": "用户明确允许统筹接续本两项实现和验证；复用原候选，不再派发或回调。角色例外已记录，正在完成本地验证与集成；真实跨端验收受限单列。",
+      "result": "3653d2b已纳入main；最终回归和候选浏览器核验有证据。执行负责人继续部署及独立交付收尾；新统筹a60d接管总记录。",
       "remaining": [
-        "完成最终回归、浏览器核验、Skill入口一致性及主仓库集成",
-        "真实成果通知/双端收发回读仍未验证，受限操作不重试"
+        "执行负责人完成部署/重启验证、Skill副本一致性及独立最终交付摘要",
+        "新统筹核对最终证据并集成本次管理记录",
+        "真实成果通知/新增双向收发受限未验证；不重试已拒绝操作",
+        "用户体验和理解验收由学习入口收集"
       ],
-      "engineering": "本地验证及集成进行中；远端另列",
-      "implementation": "4bbe未提交候选改动；主仓库8766仍为旧版本",
-      "validation": "前一候选版本131项Python（含PG4）/12项前端通过；最后兼容修改后12项针对性回归及静态通过；未浏览器验收",
+      "engineering": "代码已集成；部署/重启最终核验收尾中；真实通信另列。",
+      "implementation": "3653d2b已提交并集成main；运行部署最终状态待执行方交付。",
+      "validation": "最终131项Python（含PG4）日志OK；12项前端及静态、候选浏览器/窄屏/刷新核验见执行方记录；新统筹未复跑完整套件。",
       "experience": "新增页面待用户核对；真实新增双向验收未完成",
       "learning": "不涉及新增教学验收",
       "user_action": "",
@@ -1337,6 +1343,13 @@
     }
   ],
   "daily": [
+    {
+      "date": "2026-12-04",
+      "category": "决定",
+      "title": "新统筹接管总体记录",
+      "summary": "a60d维护总计划/进度/任务；4bbe仅继续COORD-002/003限定执行。3653d2b已在main，部署和真实收发验收分开；管理提交待集成。",
+      "source": "docs/TASKS.md"
+    },
     {
       "date": "2026-12-04",
       "category": "交付",
@@ -1418,11 +1431,20 @@
   "conversations": [
     {
       "role": "项目统筹",
+      "title": "项目统筹与进度",
+      "id": "01a23e96-efee-71f1-aa87-589d9491ae40",
+      "status": "接管核对完成；管理提交待集成",
+      "checked_at": "2026-12-04T09:08:07+08:00",
+      "summary": "a60d单写总体记录；管理协调、定向审查和必要集成，不继承002/003实现例外。",
+      "source": "docs/TASKS.md"
+    },
+    {
+      "role": "COORD-002/003临时执行负责人",
       "title": "task-agent｜项目统筹",
       "id": "01a23c94-450a-7de3-a58c-e3d7b729987c",
-      "status": "DASH-003已集成，待用户体验；新增协作需求已入队",
-      "checked_at": "2026-12-04T00:28:11+08:00",
-      "summary": "深色与完整路线已交付，COORD-002/003保持待开始，按依赖在后续阶段领取。",
+      "status": "本地部署与最终交付收尾中",
+      "checked_at": "2026-12-04T09:08:07+08:00",
+      "summary": "已停止编辑总管理文件；仅保留两项限定实现、验证及必要集成，完成后退出实现。",
       "source": "docs/TASKS.md"
     },
     {
@@ -1438,9 +1460,9 @@
       "role": "执行任务",
       "title": "task-agent｜项目可视化第一版",
       "id": "01a23c94-e523-7ef0-9529-ea376f58534e",
-      "status": "DASH-003已集成，待用户体验；新增协作需求已入队",
-      "checked_at": "2026-12-04T00:28:11+08:00",
-      "summary": "深色与完整路线已交付，COORD-002/003保持待开始，按依赖在后续阶段领取。",
+      "status": "DASH-003历史交付；COORD-002本轮派发失败",
+      "checked_at": "2026-12-04T09:08:07+08:00",
+      "summary": "此前成果保留；无本次扩展新接单证据，当前由4bbe限定执行。",
       "source": "docs/TASKS.md"
     },
     {

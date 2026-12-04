@@ -2,6 +2,10 @@
 
 更新于 2026-12-04。当前工程范围以本文件为准，验证结果见 PROGRESS.md；完整任务映射与学习来源核对见 ROADMAP_AUDIT.md。旧对话中已撤销的执行过渡方案不恢复。
 
+## 当前管理与推进入口
+
+总体管理由新统筹a60d接管，职责唯一依据[WORKFLOW](WORKFLOW.md#role-authority)。当前收尾COORD-002/003已授权本地扩展，旧统筹4bbe仅保留两项执行及交付职责；最新状态和负责人查records任务卡及[TASKS当前入口](TASKS.md)。本文件只维护范围、优先顺序与依赖，阶段证据写PROGRESS；本次迁移不启动V0.2/V0.3或新管理系统。
+
 ## 职业与产品目标
 
 近期面向深圳、广州的 Python Agent 应用开发、AI 工具集成和 Agent 后端岗位，以八周在职学习作为求职准备参考。长期向 Agent Systems / Platform Engineer 发展，沿 Harness、任务生命周期、执行环境、恢复和并发控制深入。
