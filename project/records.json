@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-04T09:18:56+08:00",
+  "updated_at": "2026-12-04T09:24:32+08:00",
   "source": "docs/PROGRESS.md",
   "goal": {
     "title": "把 Task Agent 的进展看清楚",
-    "summary": "当前推进V0.1关联的Interrupt/Resume最小工程实验，验证暂停恢复、节点重入与重复写入；协作闭环和双端同步后续仍由用户暂缓。",
+    "summary": "V0.1关联的Interrupt/Resume最小工程实验已交付；当前供学习入口展示，用户理解验收独立。协作队列闭环及双端同步修复继续暂缓。",
     "milestone": "V0.1 · 基础 Harness",
     "criteria": [
       "文件报告可核对输入与来源",
@@ -12,9 +12,9 @@
       "工程验证与用户理解分别记录"
     ],
     "next_steps": [
-      "执行负责人完成隔离Interrupt/Resume实验与针对性验证",
-      "新统筹审查证据、集成管理与实验成果；学习入口展示",
-      "用户理解验收独立；协作队列与双端同步修复继续暂缓"
+      "学习入口展示Interrupt/Resume可运行实验、暂停恢复证据与副作用对照",
+      "用户理解验收独立；生产TUI恢复、原报告语义和终端体验等缺口保留，按用户后续安排",
+      "协作队列与双端同步修复继续用户暂缓，不自动重试"
     ]
   },
   "tasks": [
@@ -202,7 +202,7 @@
     {
       "id": "interrupt",
       "title": "03：Interrupt / Resume 最小实验",
-      "status": "进行中",
+      "status": "已完成",
       "goal": "观察暂停恢复、节点重入及副作用位置",
       "scope": "可复现最小Interrupt/Resume实验；确定性输入、真实checkpoint、节点重入及文件副作用对照，不改生产TUI流程",
       "acceptance": [
@@ -215,29 +215,31 @@
       "owner": "执行负责人：/root/interrupt_executor；新统筹仅审查/集成",
       "conversation_id": "01a23e96-efee-71f1-aa87-589d9491ae40",
       "dependencies": "用户已明确恢复并授权；复用已安装LangGraph/PG/Workspace，隔离临时样本",
-      "location": "/tmp/task-agent-interrupt-resume；codex/interrupt-resume-experiment；基线beee406",
-      "updated_at": "2026-12-04T09:18:56+08:00",
+      "location": "主仓库scripts/interrupt_resume.py、tests/test_interrupt_experiment.py；交付分支codex/interrupt-resume-experiment /tmp/task-agent-interrupt-resume",
+      "updated_at": "2026-12-04T09:24:32+08:00",
       "source": "docs/PLAN.md",
-      "result": "spawn_agent派发成功；/root/interrupt_executor已明确接单并确认独立worktree/分支，正在实施脚本+针对性测试，以真实PostgresSaver跨进程对照副作用。",
+      "result": "工程实验已交付00a26d7：五个真实PG跨进程场景通过；unsafe批准/拒绝均写2次，safe批准1次/拒绝0次，写后故障恢复节点进入2次但业务写1次。未调用真实模型；用户理解独立待验收。",
       "remaining": [
-        "执行负责人接单并完成实验/针对性验证",
-        "统筹定向证据审查及集成",
-        "学习入口展示结果；用户理解验收独立"
+        "用户理解/体验验收由学习入口安排，未推断通过",
+        "生产TUI人工确认未接入；生产未完成节点专项按pending-resume卡保留"
       ],
-      "engineering": "执行负责人已接单实施；尚无本轮通过结论",
-      "learning": "已开始讲解，理解验收未完成",
-      "user_action": "无需再次确认工程实施；实验交付后由学习入口展示，理解验收单列。",
+      "engineering": "本次隔离工程实验已完成：执行方PG五场景、统筹定向审查与四项测试/静态集成检查通过",
+      "learning": "实验代码和观察证据已备；理解验收未完成",
+      "user_action": "学习入口展示暂停/恢复和副作用对照；用户准备好后单独进行理解验收。",
       "deferred_reason": "",
       "milestone": "V0.1",
       "planning": "近期",
-      "implementation": "待执行负责人提交",
-      "validation": "本轮尚无验证结果",
-      "experience": "用户理解验收未完成",
+      "implementation": "独立脚本start/inspect/resume/recover/verify/cleanup；Workspace与真实PostgresSaver；无生产图/TUI改动",
+      "validation": "执行方5个PG跨进程场景零跳过、4项安全测试及静态通过；统筹核对最终evidence SHA256并复跑4项测试、Ruff/format/mypy及脚本mypy通过",
+      "experience": "未调用模型；用户理解与体验验收未完成",
       "source_refs": [
         "docs/PLAN.md",
         "docs/PROGRESS.md",
         "docs/TASKS.md",
-        "2026-12-04学习入口转交用户“直接交给统筹去完成第一项”：恢复Interrupt/Resume最小实验；spawn_agent /root/interrupt_executor成功。"
+        "2026-12-04学习入口转交用户“直接交给统筹去完成第一项”：恢复Interrupt/Resume最小实验；spawn_agent /root/interrupt_executor成功。",
+        "docs/deliveries/interrupt-resume.md",
+        "执行提交00a26d7712be4275acd1c6f0724acab9f2f68670",
+        "runs/interrupt-resume-delivery-20261204/evidence.json（本机证据，不入Git）"
       ]
     },
     {
@@ -396,7 +398,7 @@
       ],
       "owner": "待统筹安排执行负责人",
       "conversation_id": null,
-      "dependencies": "Interrupt最小实验此次已恢复；仅据其实际证据更新覆盖范围，不自动宣称生产/retry端到端通过",
+      "dependencies": "参考interrupt已完成实验；生产专项范围/负责人仍待后续明确安排",
       "location": "尚未创建执行任务；未来实现位置按实际设计确定",
       "updated_at": "2026-12-04T00:23:43+08:00",
       "source": "docs/ROADMAP_AUDIT.md",
@@ -405,14 +407,14 @@
         "docs/PROGRESS.md",
         "https://chatgpt.com/c/6b100871-2414-83ec-b4a7-a48e2901c0a6"
       ],
-      "result": "受控失败恢复已有回归；此前同步取消最终无pending turn，不能作为真实未完成接续通过证据。",
+      "result": "此次interrupt实验已验证隔离图的真实PG interrupt未完成接续及注入写后故障恢复；不等同生产ChatDeepSeek/TUI真实未完成执行专项完成。",
       "remaining": [
-        "按依赖安排具体执行和验收"
+        "仅在后续明确安排时验证生产Agent/TUI真实未完成执行接续，不用隔离图实验或同步取消替代"
       ],
       "engineering": "规划项，尚无本项完成验证",
       "learning": "专题03按独立学习记录验收",
       "implementation": "已有/retry入口，真实专项待开展",
-      "validation": "受控回归已有；真实专项未验证",
+      "validation": "隔离图5场景已有新证据；生产入口专项仍未验证",
       "experience": "未验收",
       "user_action": "",
       "deferred_reason": "独立生产入口专项未在本次授权中扩大；先核对interrupt实验覆盖，再登记剩余缺口。",
@@ -1363,6 +1365,13 @@
   "daily": [
     {
       "date": "2026-12-04",
+      "category": "交付",
+      "title": "Interrupt/Resume最小工程实验完成",
+      "summary": "5个真实PG跨进程场景和4项针对测试通过；错误写2次，正确批准1次/拒绝0次，写后故障幂等恢复。无模型调用、无生产图修改；用户理解待验收。",
+      "source": "docs/deliveries/interrupt-resume.md"
+    },
+    {
+      "date": "2026-12-04",
       "category": "决定",
       "title": "恢复Interrupt/Resume最小工程实验并派发",
       "summary": "用户明确批准第一项；独立worktree已建，执行代理已确认接单/位置/实现方案。统筹不实现；COORD-002/003修复继续暂缓。",
@@ -1573,6 +1582,11 @@
       "title": "完整路线与学习来源审计",
       "path": "docs/ROADMAP_AUDIT.md",
       "summary": "任务覆盖映射、00～10来源与新旧决定取舍、核对范围"
+    },
+    {
+      "title": "Interrupt/Resume最小实验交付",
+      "path": "docs/deliveries/interrupt-resume.md",
+      "summary": "可运行命令、真实PG跨进程状态、节点重入/文件副作用对照、验证和限制"
     }
   ],
   "learning": [
@@ -1681,26 +1695,27 @@
       "topic": "03",
       "title": "03｜Interrupt / Resume",
       "stage": "当前停留",
-      "status": "工程实验已授权派发；理解验收未完成",
-      "summary": "仅恢复最小工程实验，协作闭环及双端同步修复仍暂缓。",
+      "status": "最小工程实验完成；用户理解验收未完成",
+      "summary": "真实PG暂停/恢复、节点重入和副作用对照已验证，不等同生产HITL接入。",
       "curriculum": [
         "interrupt与Command(resume)",
         "节点重入与副作用",
         "checkpoint与恢复入口",
         "区分同步取消已完成节点和真正未完成节点"
       ],
-      "next_step": "执行方交付可复现实验后由学习入口展示；不自动开展理解验收",
-      "implementation": "最小实验已派发独立执行负责人",
-      "validation": "受控失败恢复有回归，真实未完成节点专项未验证",
-      "experience": "未记录用户完整工程验收",
-      "engineering": "等待执行交付及证据；用户理解不随工程完成更新",
+      "next_step": "学习入口展示实验结果；用户准备好后核对节点重入与副作用设计理解",
+      "implementation": "独立实验00a26d7，复用Workspace与PostgresSaver，不改生产图",
+      "validation": "5个真实PG跨进程场景+4项文件安全测试及静态检查通过",
+      "experience": "用户理解/体验验收未完成",
+      "engineering": "最小隔离实验完成；无真实模型调用，生产恢复专项单列",
       "source": "docs/ROADMAP_AUDIT.md",
       "source_refs": [
         "docs/PLAN.md",
         "docs/PROGRESS.md",
-        "https://chatgpt.com/c/6b100871-2414-83ec-b4a7-a48e2901c0a6"
+        "https://chatgpt.com/c/6b100871-2414-83ec-b4a7-a48e2901c0a6",
+        "docs/deliveries/interrupt-resume.md"
       ],
-      "checked_at": "2026-12-04T09:18:45+08:00"
+      "checked_at": "2026-12-04T09:24:32+08:00"
     },
     {
       "topic": "04",

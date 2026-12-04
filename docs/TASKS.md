@@ -6,12 +6,12 @@
 
 本节由统筹从 `project/records.json` 任务卡维护导航摘要，完整字段与证据以对应任务卡为准，不另建队列事实源。
 
-- 当前目标：用户已明确恢复Interrupt/Resume最小工程实验；独立执行负责人/root/interrupt_executor已派发，接单/实现状态以records的interrupt卡为准。COORD-002/003后续仍用户暂缓，不因此恢复。
+- 当前目标：Interrupt/Resume最小工程实验已交付并通过审查/集成检查；详见records的interrupt卡与[实验说明](deliveries/interrupt-resume.md)。用户理解验收单列未完成；COORD-002/003修复继续暂缓。
 - 总记录维护：新统筹01a23e96-efee-71f1-aa87-589d9491ae40（a60d）接管完成，本轮归并管理提交597505d及最终交付707bc2d。权威规则见[WORKFLOW](WORKFLOW.md#role-authority)，状态见records的coordination-queue、stage-handoff卡。
 - 执行归属：旧统筹01a23c94-450a-7de3-a58c-e3d7b729987c（4bbe）已完成两项本地交付，限定实现例外结束，不再维护总体记录。未成功派发的6cca/7236不算本轮执行。
 - 交付证据：131项Python含PG4、12项前端、静态及浏览器由执行方完成；8766、editable命令与Skill副本一致。完整能力/成果ID见[最终交付](deliveries/local-collaboration-workflows.md)。
 - 限制：成果账本scope_result仍partial，通知held_policy、发送尝试0、原交付时positions为空；最新显式同步已真实核对入站至397126ff并正式确认，无新增用户决定，出站仍未确认。不重试拒绝或换路，heartbeat仍暂停。
-- 下一步：执行负责人在/tmp/task-agent-interrupt-resume完成实验、针对性验证和交付；统筹只维护管理记录、审查证据及集成；学习入口展示。工程通过不替代用户理解验收。
+- 下一步：学习入口展示实验结果，用户准备好后再开展理解验收。生产TUI恢复专项、原报告语义和终端体验缺口保留，不自动扩展开发或恢复协作修复。
 - 证据入口：[接管集成核对](#management-integrated)、[执行迁移交接](deliveries/coordinator-transition.md)、[历史真实运行](deliveries/coordination-native-run.md)、[审批边界](deliveries/approval-boundary-audit.md)。下文历史状态不覆盖本节。
 
 
@@ -201,3 +201,12 @@
 - 下一步：接单后执行方完成实现验证并提交；统筹定向审查和集成，代码问题交回执行方，不自行代写；用户理解验收保留。
 
 接单证据：/root/interrupt_executor已回复“已接单”，确认独占执行worktree/分支，并提出独立脚本+针对性测试、Workspace与真实PostgresSaver跨进程start/inspect/resume方案。records interrupt已转进行中；当前尚无实验完成证据。
+
+## Interrupt / Resume 工程交付审查与集成
+
+1. **目标/授权**：完成用户恢复的最小工程实验，用户理解验收独立；不扩大生产HITL或协作修复范围。
+2. **负责人/派发**：/root/interrupt_executor已接单，在独立/tmp/task-agent-interrupt-resume实现，交付00a26d7712be4275acd1c6f0724acab9f2f68670，worktree干净。新统筹a60d只管理、定向审查和集成，无功能/测试代写。
+3. **结果**：新增scripts/interrupt_resume.py、tests/test_interrupt_experiment.py、docs/deliveries/interrupt-resume.md三个文件。真实PostgresSaver跨进程保存暂停状态，同thread确认值恢复；approval重入2次。unsafe批准/拒绝均写2次，safe批准1次/拒绝0次；写后故障恢复write进入2次、业务写1次、去重1次。没有真实模型调用。
+4. **验证/证据**：执行方最终5个真实PG场景（零跳过）、4项文件安全测试、Ruff/format/default mypy及脚本mypy通过，5个实验schema清理。统筹核对最终evidence SHA256=0a787ede4ea00aa37bfd34242f7418857e1fe016c65465968f0b7f586c200b28、状态/次数和核心副作用设计；合入后复跑4项针对测试及静态通过（格式69文件、默认mypy32文件、脚本额外17文件），未重跑PG。原始证据/tmp/interrupt-resume-evidence-delivery-20261204，主仓库本机归档runs/interrupt-resume-delivery-20261204；不提交运行记录。
+5. **边界/下一步**：最小工程实验状态已完成；用户理解/体验未完成。只针对单写者、稳定输出与不可变内容的幂等；不承诺任意并发/断电exactly-once。不同thread探针从空状态运行并因缺proposal报KeyError，原thread不变；不是框架主动拒绝新thread。生产ChatDeepSeek图/TUI未接入interrupt，pending-resume卡保留生产专项。学习入口展示，后续须按用户安排，不启动队列/同步修复。
+6. **文件/整合检查**：执行提交仅三个新增实验文件；管理变更由新统筹归并PLAN/PROGRESS/TASKS/records。与当前管理分支无冲突合入，主仓库须干净后快进；保留执行提交和既有成果，不改用户原报告、运行队列、同步账本或自动化。
