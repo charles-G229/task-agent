@@ -83,6 +83,8 @@ class Entry(Record):
     merge_receipt: str = ""
     notification_note: str = ""
     stage_completed: bool = False
+    reviews: list[dict[str, str]] = Field(default_factory=list)
+    stage_result: dict[str, str] = Field(default_factory=dict)
 
 
 class Ledger(Record):
@@ -249,6 +251,101 @@ class Handoffs:
             entry.notification_note = reason
             return {"entry": entry.model_dump()}
 
+    def review(
+        self, entry_id: str, request: str, operator: str, decision: str, evidence: str
+    ) -> dict[str, Any]:
+        """Record a continuation decision without granting transport permission."""
+        if decision not in {"continue_local", "retain_restriction", "reconcile_delivery"}:
+            raise ValueError("invalid review decision")
+        if not all(value.strip() for value in (request, operator, evidence)):
+            raise ValueError("review request, operator and evidence required")
+        with self.transaction() as state:
+            entry = self.find(state, entry_id)
+            body = {
+                "request_id": request,
+                "operator": operator,
+                "decision": decision,
+                "evidence": evidence,
+            }
+            for candidate in state.entries:
+                for previous in candidate.reviews:
+                    if previous["request_id"] == request:
+                        if candidate.id != entry_id or any(
+                            previous[k] != v for k, v in body.items()
+                        ):
+                            raise ValueError("review request conflict")
+                        return {"recorded": False, "entry": entry.model_dump()}
+            entry.reviews.append(
+                {
+                    **body,
+                    "recorded_at": now(),
+                    "notification": entry.notification,
+                    "restriction": entry.notification_note,
+                }
+            )
+            return {"recorded": True, "entry": entry.model_dump(), "dispatch_allowed": False}
+
+    def work(self) -> dict[str, Any]:
+        """Read actionable local work and reconciliation needs; never claim a send."""
+        state = load_handoffs(self.path)
+        stages = []
+        notifications = []
+        inbound = []
+        for entry in state.entries:
+            if entry.kind == "sync" and entry.inbound_status == "pending":
+                inbound.append(
+                    {
+                        "id": entry.id,
+                        "delta": entry.payload["inbound"],
+                        "next_action": "review_and_merge_with_evidence",
+                    }
+                )
+            if entry.kind == "stage" and not entry.stage_completed:
+                deliveries = [
+                    e.id
+                    for e in state.entries
+                    if e.kind == "delivery"
+                    and all(
+                        e.payload[k] == entry.payload[k]
+                        for k in ("batch_id", "task_id", "attempt_id")
+                    )
+                ]
+                stages.append(
+                    {
+                        "event": entry.model_dump(),
+                        "delivery_ids": deliveries,
+                        "next_action": "publish_or_reuse_delivery_then_sync_and_stage_done",
+                    }
+                )
+            if entry.kind != "stage" and entry.notification not in {"confirmed", "not_required"}:
+                status = entry.notification
+                action = (
+                    "retain_restriction"
+                    if status in {"held_policy", "policy_denied"}
+                    else "reconcile_delivery"
+                    if status in {"sending", "unknown", "sent_unconfirmed"}
+                    else "attempt_limit_reached"
+                    if len(entry.attempts) >= 2
+                    else "claim_subject_to_current_authorization"
+                )
+                notifications.append(
+                    {
+                        "id": entry.id,
+                        "kind": entry.kind,
+                        "notification": status,
+                        "next_action": action,
+                        "note": entry.notification_note,
+                        "reviews": entry.reviews,
+                    }
+                )
+        return {
+            "stages": stages,
+            "inbound": inbound,
+            "notifications": notifications,
+            "positions": state.positions,
+            "dispatch_allowed": False,
+        }
+
     def claim(self, entry_id: str, request: str) -> dict[str, Any]:
         if not request.strip():
             raise ValueError("claim request required")
@@ -358,6 +455,7 @@ class Handoffs:
             receipt = f"delivery={delivery.id}; sync={sync_evidence}"
             if event.stage_completed and event.merge_receipt != receipt:
                 raise ValueError("stage receipt conflict")
+            event.stage_result = {"delivery_id": delivery.id, "sync_evidence": sync_evidence}
             event.stage_completed = True
             event.merge_receipt = receipt
             return {"entry": event.model_dump()}
@@ -448,6 +546,13 @@ def main(argv: list[str] | None = None) -> int:
     done.add_argument("--id", required=True)
     done.add_argument("--delivery", required=True)
     done.add_argument("--sync-evidence", required=True)
+    review = subs.add_parser("review")
+    review.add_argument("--id", required=True)
+    review.add_argument("--request-id", required=True)
+    review.add_argument("--operator", required=True)
+    review.add_argument("--decision", required=True)
+    review.add_argument("--evidence", required=True)
+    subs.add_parser("work")
     subs.add_parser("status")
     args = parser.parse_args(argv)
     store = Handoffs(args.state)
@@ -457,6 +562,12 @@ def main(argv: list[str] | None = None) -> int:
             result = store.publish(Delivery.model_validate_json(read_json(args.file)))
         elif args.command == "sync":
             result = store.sync(Sync.model_validate_json(read_json(args.file)))
+        elif args.command == "review":
+            result = store.review(
+                args.id, args.request_id, args.operator, args.decision, args.evidence
+            )
+        elif args.command == "work":
+            result = store.work()
         elif args.command == "hold":
             result = store.hold(args.id, args.reason)
         elif args.command == "claim":

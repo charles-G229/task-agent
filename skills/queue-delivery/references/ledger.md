@@ -13,3 +13,9 @@ receipt --id ENTRY --attempt ATTEMPT --outcome confirmed|sent_unconfirmed|retrya
 stage --queue-state PATH 扫描终态尝试并补齐唯一事件，不启动模型。stage-done --id EVENT --delivery DELIVERY --sync-evidence TEXT 关联已保存交付与同步结论；不等同外发成功。status读取所有记录。UI：本地看板→执行批次→成果版本与同步记录，详情包含完整payload和通知尝试。
 
 所有命令采用锁、原子替换及fsync；只存脱敏摘要/必要代码片段，不搬入密钥或完整运行日志。大小上限8MiB，满时保留旧状态并失败；不要静默清历史。命令退出2表示操作未完成，先核对再处理。远端通信与本地commit之间没有跨系统事务。
+
+## 本地接续与审计
+
+`work`只读列出未处理阶段、可复用交付ID、通知待核对/受限状态及positions。活动助手或已授权原生heartbeat先运行`stage --queue-state PATH`补齐，再取`work`逐项核对产物、publish或复用交付、处理同步，最后stage-done；同一事件重复完成必须使用相同关联及证据。stage_result保存交付ID及同步结论；处理完成不代表通知送达。没有活动助手时不会执行，也不新增唤醒或轮询。
+
+`review --id ENTRY --request-id REQUEST --operator ACTUAL_OPERATOR --decision continue_local|retain_restriction|reconcile_delivery --evidence TEXT`在原ID追加明确决定、实际操作者、来源、当时限制和时间。同request重放幂等，改正文拒绝。它仅是审计入口，不是解锁：开发恢复授权不代表平台审批通过，held_policy/policy_denied保留，未知/已接受送达继续核对，不产生新尝试或位置。当前没有可信平台解除接口，不宣称支持解除；限制来源及旧尝试均保留。

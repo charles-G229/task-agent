@@ -13,7 +13,7 @@ description: 在task-agent项目接收已确认需求、工程阶段交付或自
 
 ## 三入口同一流程
 
-需求接收、阶段交付、heartbeat接续都执行下面流程。先读TASKS当前入口及相关任务卡，读取原队列和handoffs状态，查运行项及未处理stage事件。队列CLI `submit` 已自动写stage事件；事件写入失败不会回滚业务，运行 `handoffs stage --queue-state ...` 可幂等补齐。该钩子只落事件，不能声称它已经执行Skill或发出了通知。
+需求接收、阶段交付、heartbeat接续都执行下面流程。先读TASKS当前入口及相关任务卡，读取原队列和handoffs状态，用`work`获取未处理stage及对应交付、待核对通知；原ID接续决定用`review`保存实际operator和证据（见账本接口），不解除审批限制。队列CLI `submit` 已自动写stage事件；事件写入失败不会回滚业务，运行 `handoffs stage --queue-state ...` 可幂等补齐。该钩子只落事件，不能声称它已经执行Skill或发出了通知。
 
 1. **收件/推进**：稳定请求ID登记明确授权manifest，回执ID与依赖。全局单运行是当前能力，勿声称队列并行。领取只有dispatch_allowed=true才允许一次原生任务派发；运行结果不确定先核对，不重发。详细实现分派现有负责人仅在该工具允许时进行；受限委派不阻止独立本地工作。
 2. **完整交付**：核对实际代码/产物/验证后，原队列submit。再用handoffs publish保存目标、现在具备能力、入口、四类验证、限制/手动环节/阻塞/下一步、负责人/尝试/证据；格式见[账本接口](references/ledger.md)。不以Agent停止/归档成功代替需求完成；测试批次用controlled_test，真实成果用project。内容修订产生新版本，不能覆盖旧失败或修改旧请求正文。

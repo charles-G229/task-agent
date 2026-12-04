@@ -109,7 +109,9 @@ class HandoffTests(unittest.TestCase):
         aid = self.store.claim(eid, "send")["attempt"]["id"]
         self.store.receipt(eid, aid, "sent_unconfirmed", "transport accepted")
         self.assertEqual(load_handoffs(self.path).positions, {})
+        self.assertEqual(self.store.work()["inbound"][0]["id"], eid)
         self.store.merge(eid, "ignored discussion; fixture repository review receipt")
+        self.assertEqual(self.store.work()["inbound"], [])
         self.assertEqual(load_handoffs(self.path).positions, {"project-learning:inbound": "turn-1"})
         self.store.receipt(eid, aid, "confirmed", "read-back turn-2")
         no_change = self.store.sync(sync.model_copy(update={"request_id": "s2"}))
@@ -194,7 +196,16 @@ class HandoffTests(unittest.TestCase):
         event = load_handoffs(self.path).entries[0]
         delivery = self.delivery().model_copy(update={"attempt_id": attempt})
         eid = self.store.publish(delivery)["entry"]["id"]
+        pending = self.store.work()["stages"]
+        self.assertEqual(
+            next(s for s in pending if s["event"]["id"] == event.id)["delivery_ids"], [eid]
+        )
         self.store.complete_stage(event.id, eid, "offline sync checked: no new source")
+        self.store.complete_stage(event.id, eid, "offline sync checked: no new source")
+        self.assertNotIn(event.id, [s["event"]["id"] for s in self.store.work()["stages"]])
+        with self.assertRaises(ValueError):
+            self.store.complete_stage(event.id, eid, "changed evidence")
+        self.assertEqual(load_handoffs(self.path).entries[0].stage_result["delivery_id"], eid)
         self.assertTrue(load_handoffs(self.path).entries[0].stage_completed)
 
     def test_secret_redaction_and_corrupt_store(self) -> None:
@@ -235,6 +246,75 @@ class HandoffTests(unittest.TestCase):
             self.assertEqual(
                 entry.attempts[0]["receipts"][0]["evidence"], "original transport evidence"
             )
+
+    def test_review_preserves_restriction_and_is_replay_safe(self) -> None:
+        eid = self.store.publish(self.delivery())["entry"]["id"]
+        self.store.hold(eid, "prior platform denial")
+        first = self.store.review(
+            eid, "review-1", "current-operator", "continue_local", "user resumed development"
+        )
+        self.assertFalse(first["dispatch_allowed"])
+        self.assertFalse(
+            self.store.review(
+                eid, "review-1", "current-operator", "continue_local", "user resumed development"
+            )["recorded"]
+        )
+        with self.assertRaises(ValueError):
+            self.store.review(
+                eid, "review-1", "current-operator", "retain_restriction", "different"
+            )
+        entry = load_handoffs(self.path).entries[0]
+        self.assertEqual(entry.notification, "held_policy")
+        self.assertEqual(entry.reviews[0]["restriction"], "prior platform denial")
+        self.assertEqual(entry.attempts, [])
+        self.assertFalse(self.store.claim(eid, "still-blocked")["dispatch_allowed"])
+        self.assertEqual(self.store.work()["notifications"][0]["next_action"], "retain_restriction")
+
+    def test_review_cannot_release_denied_or_uncertain_delivery(self) -> None:
+        for i, outcome in enumerate(("policy_denied", "unknown", "sent_unconfirmed", "sending")):
+            eid = self.store.publish(
+                self.delivery(f"d-{i}").model_copy(update={"task_id": f"T-{i}"})
+            )["entry"]["id"]
+            aid = self.store.claim(eid, f"send-{i}")["attempt"]["id"]
+            if outcome != "sending":
+                self.store.receipt(eid, aid, outcome, "fixture evidence")
+            self.store.review(
+                eid,
+                f"review-{i}",
+                "operator",
+                "reconcile_delivery",
+                "new request is not platform clearance",
+            )
+            self.assertFalse(self.store.claim(eid, f"again-{i}")["dispatch_allowed"])
+        self.assertEqual(
+            [n["next_action"] for n in self.store.work()["notifications"]],
+            ["retain_restriction"] + ["reconcile_delivery"] * 3,
+        )
+
+    def test_cli_work_and_review_replay(self) -> None:
+        eid = self.store.publish(self.delivery())["entry"]["id"]
+        self.store.hold(eid, "fixture restriction")
+        command = [sys.executable, "-m", "task_agent.handoffs", "--state", str(self.path)]
+        args = [
+            "review",
+            "--id",
+            eid,
+            "--request-id",
+            "r",
+            "--operator",
+            "fixture",
+            "--decision",
+            "continue_local",
+            "--evidence",
+            "fixture user request",
+        ]
+        for expected in (True, False):
+            run = subprocess.run(command + args, capture_output=True, text=True, check=True)
+            self.assertEqual(json.loads(run.stdout)["recorded"], expected)
+        before = self.path.read_bytes()
+        run = subprocess.run(command + ["work"], capture_output=True, text=True, check=True)
+        self.assertEqual(json.loads(run.stdout)["notifications"][0]["notification"], "held_policy")
+        self.assertEqual(before, self.path.read_bytes())
 
     def test_notification_retry_exhaustion(self) -> None:
         eid = self.store.publish(self.delivery())["entry"]["id"]

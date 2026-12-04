@@ -5,7 +5,7 @@ description: 在task-agent工程阶段交付或用户要求同步时，由Codex�
 
 # 双向阶段同步
 
-先核对项目与绑定：正式事实源 `/home/charles/project/task-agent/project/records.json`（统筹单写）；同步账本为同项目 `runs/coordination/handoffs.json`。工程统筹01a23c94-450a-7de3-a58c-e3d7b729987c；ChatGPT学习对话“00｜学习规划与进度管理”6b03e59f-92b8-83ec-aebb-ad182b565fdb。程序只接受这个绑定，不拓展到其他对话。
+先核对项目与绑定：正式事实源 `/home/charles/project/task-agent/project/records.json`（统筹单写）；同步账本为同项目 `runs/coordination/handoffs.json`。source_thread的01a23c94-450a-7de3-a58c-e3d7b729987c是历史绑定来源，不是当前操作者认证；当前负责人以WORKFLOW及任务卡为准，接续review另存实际operator；ChatGPT学习对话“00｜学习规划与进度管理”6b03e59f-92b8-83ec-aebb-ad182b565fdb。程序只接受这个绑定，不拓展到其他对话。
 
 工程阶段事件和用户“同步一下”完全复用本流程；trigger只是stage/manual来源标签。不新建轮询。Skill和事件文件不会唤醒助手，ChatGPT单独学习时的新内容在下一次阶段/显式同步被读取，不承诺实时推送。
 
