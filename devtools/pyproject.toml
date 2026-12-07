@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "task-agent-devtools"
+version = "0.1.0"
+description = "Local repository dashboard and development collaboration records"
+requires-python = ">=3.11"
+dependencies = ["pydantic==2.14.4"]
+
+[project.scripts]
+task-agent-dashboard = "task_agent_devtools.dashboard:main"
+task-agent-coordination = "task_agent_devtools.coordination:main"
+task-agent-handoffs = "task_agent_devtools.handoffs:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["task_agent_devtools*"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+files = ["src/task_agent_devtools", "tests"]

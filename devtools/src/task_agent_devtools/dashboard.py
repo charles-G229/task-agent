@@ -9,9 +9,9 @@ from urllib.parse import parse_qs, urlsplit
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-from task_agent.coordination import load_state
-from task_agent.handoffs import load_handoffs
-from task_agent.paths import checkout_root
+from task_agent_devtools.coordination import load_state
+from task_agent_devtools.handoffs import load_handoffs
+from task_agent_devtools.paths import checkout_root
 
 DOCUMENTS = frozenset(
     {

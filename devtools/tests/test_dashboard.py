@@ -10,9 +10,9 @@ from http.server import ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
-from task_agent.dashboard import load_project, make_handler
+from task_agent_devtools.dashboard import load_project, make_handler
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 
 class DashboardTests(unittest.TestCase):
@@ -52,7 +52,7 @@ class DashboardTests(unittest.TestCase):
             connection.close()
 
     def test_handoff_endpoint_persists_and_isolated_failure(self) -> None:
-        from task_agent.handoffs import Delivery, Handoffs
+        from task_agent_devtools.handoffs import Delivery, Handoffs
 
         state = self.root / "runs/coordination/handoffs.json"
         status, empty = self.request("/api/handoffs")

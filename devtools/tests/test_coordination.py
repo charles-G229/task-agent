@@ -9,7 +9,7 @@ import unittest
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from task_agent.coordination import Evidence, Manifest, Queue, Result, load_state, redact
+from task_agent_devtools.coordination import Evidence, Manifest, Queue, Result, load_state, redact
 
 
 class CoordinationTests(unittest.TestCase):
@@ -225,7 +225,7 @@ class CoordinationTests(unittest.TestCase):
                 [
                     sys.executable,
                     "-m",
-                    "task_agent.coordination",
+                    "task_agent_devtools.coordination",
                     "--state",
                     str(self.path),
                     "claim",

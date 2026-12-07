@@ -7,10 +7,10 @@
 从仓库根目录，在现有 Python 环境完成 editable 安装后运行：
 
 ```bash
-python -m pip install -e '.[dev]'
+python -m pip install -e ./devtools
 task-agent-dashboard
 # 等价入口（无需重新安装命令脚本）
-python -m task_agent.dashboard
+python -m task_agent_devtools.dashboard
 ```
 
 打开 http://127.0.0.1:8765，使用 `--port 8767` 可避开端口占用（8766 为主项目既有预览）。仅绑定 IPv4 loopback。Ctrl+C 停止服务；重新启动后仍读取同一记录文件。安装包需要源码 checkout，页面资产位于 `apps/dashboard/`。
@@ -51,10 +51,10 @@ python -m task_agent.dashboard
 
 旧记录缺失这些字段时，新服务用默认值读取，不写回磁盘。旧版服务拒绝未知字段，因此升级顺序必须是先切换新服务代码、再发布扩展 JSON（或在停服期间同时切换）。主项目和执行预览分别读取各自 checkout，不能只把新版 JSON 发布给旧服务。
 
-完整结构与字段见 `src/task_agent/dashboard.py` 的 Pydantic 模型。维护后执行：
+完整结构与字段见 `devtools/src/task_agent_devtools/dashboard.py` 的 Pydantic 模型。维护后执行：
 
 ```bash
-python -m task_agent.dashboard --check
+python -m task_agent_devtools.dashboard --check
 ```
 
 推荐先写临时文件并校验 JSON，再原子替换 `project/records.json`，最后运行上述结构校验并刷新网页。刷新会读取磁盘，不使用浏览器缓存。服务重启不会覆盖或重新生成记录。记录错误时显示错误和重试入口，不伪造空数据或成功状态。列表可以为空。

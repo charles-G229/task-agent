@@ -26,7 +26,7 @@ def main() -> int:
     (workspace / "outputs").mkdir()
     (workspace / "evidence").mkdir()
     state_path = args.state.absolute()
-    cli = [sys.executable, "-m", "task_agent.coordination", "--state", str(state_path)]
+    cli = [sys.executable, "-m", "task_agent_devtools.coordination", "--state", str(state_path)]
     transcript: list[dict[str, Any]] = []
 
     def command(*arguments: str) -> dict[str, Any]:

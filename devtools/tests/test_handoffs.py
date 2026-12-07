@@ -7,8 +7,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from task_agent.coordination import Manifest, Queue, Result, TaskSpec
-from task_agent.handoffs import Delivery, Delta, Handoffs, Sync, load_handoffs
+from task_agent_devtools.coordination import Manifest, Queue, Result, TaskSpec
+from task_agent_devtools.handoffs import Delivery, Delta, Handoffs, Sync, load_handoffs
 
 
 class HandoffTests(unittest.TestCase):
@@ -178,7 +178,7 @@ class HandoffTests(unittest.TestCase):
             [
                 sys.executable,
                 "-m",
-                "task_agent.coordination",
+                "task_agent_devtools.coordination",
                 "--state",
                 str(q.path),
                 "submit",
@@ -294,7 +294,7 @@ class HandoffTests(unittest.TestCase):
     def test_cli_work_and_review_replay(self) -> None:
         eid = self.store.publish(self.delivery())["entry"]["id"]
         self.store.hold(eid, "fixture restriction")
-        command = [sys.executable, "-m", "task_agent.handoffs", "--state", str(self.path)]
+        command = [sys.executable, "-m", "task_agent_devtools.handoffs", "--state", str(self.path)]
         args = [
             "review",
             "--id",

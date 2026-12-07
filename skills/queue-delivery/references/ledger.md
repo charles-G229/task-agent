@@ -1,6 +1,6 @@
 # 本地账本接口
 
-从源码checkout根目录使用editable环境，示例 `python -m task_agent.handoffs --state /home/charles/project/task-agent/runs/coordination/handoffs.json COMMAND`。原队列使用 `python -m task_agent.coordination`。所有新helper只做本地记录，不发送消息。
+从源码checkout根目录先执行 `python -m pip install -e ./devtools`，使用独立开发工具的editable环境，示例 `python -m task_agent_devtools.handoffs --state /home/charles/project/task-agent/runs/coordination/handoffs.json COMMAND`。原队列使用 `python -m task_agent_devtools.coordination`。所有新helper只做本地记录，不发送消息。
 
 publish --file JSON 必需字段：request_id、task_id、batch_id、attempt_id、owner、goal、capability、entrypoints数组、validation对象（passed/failed/skipped/not_run四个数组）、limitations数组、next_step、evidence数组、execution(succeeded/failed/blocked/cancelled/partial)、scope_result(complete/partial/blocked)。user_acceptance默认pending，不可由此接口标accepted。kind为project/controlled_test/batch_summary。版本按batch_id/task_id追加，同请求不同正文拒绝，同最新正文换请求ID也不创建新版本。
 

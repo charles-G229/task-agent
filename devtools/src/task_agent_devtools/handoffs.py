@@ -15,7 +15,7 @@ from uuid import uuid4
 
 from pydantic import Field
 
-from task_agent.coordination import (
+from task_agent_devtools.coordination import (
     MAX_BYTES,
     Record,
     clean_value,

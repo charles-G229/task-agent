@@ -1,6 +1,8 @@
 # 双向记录命令
 
-`python -m task_agent.handoffs --state /absolute/handoffs.json sync --file INPUT.json`
+从源码 checkout 根目录先执行 `python -m pip install -e ./devtools`，工具独立于 Agent 产品包。
+
+`python -m task_agent_devtools.handoffs --state /absolute/handoffs.json sync --file INPUT.json`
 
 输入：request_id、binding固定project-learning、trigger为stage/manual；source_thread固定历史来源ID（不认证当前操作者）、target_thread固定已确认ChatGPT ID（可省略沿默认）。outbound和inbound可独立为空，非空项含previous（首次空字符串）、position（集成提交/已完成对话轮次）、summary、sources非空数组、category。分类为engineering/learning/decision/discussion/echo；echo还必须提供origin_id指向已发送记录。
 

@@ -542,7 +542,7 @@ def main(argv: list[str] | None = None) -> int:
             output = load_state(args.state).model_dump()
         if args.command == "submit":
             # Persist a catch-up event; never send externally or roll back completed execution.
-            from task_agent.handoffs import Handoffs
+            from task_agent_devtools.handoffs import Handoffs
 
             try:
                 output["stage_handoffs"] = Handoffs(
