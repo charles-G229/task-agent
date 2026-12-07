@@ -46,7 +46,7 @@ def controlled_model() -> BaseChatModel:
 def main() -> int:
     from task_agent.bridge import main as bridge_main
 
-    with patch("task_agent.bridge.create_model", side_effect=controlled_model):
+    with patch("task_agent.session_factory.create_model", side_effect=controlled_model):
         return bridge_main()
 
 

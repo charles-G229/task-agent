@@ -1,15 +1,15 @@
 import argparse
 import sys
 from pathlib import Path
-from uuid import uuid4
 
 from langgraph.errors import GraphRecursionError
 
 from .config import create_model
 from .graph import build_graph, initial_state
-from .persistence import PersistenceError, open_postgres
+from .persistence import PersistenceError
 from .runner import run_graph
-from .session import ChatSession, SessionError, run_chat
+from .session import SessionError, run_chat
+from .session_factory import open_chat_session
 from .tools import build_tools
 from .tui import TuiLaunchError, launch_tui
 from .workspace import Workspace, WorkspaceError
@@ -88,29 +88,17 @@ def main() -> int:
                 recursion_limit=args.recursion_limit,
                 demo=args.demo,
             )
-        model = create_model()
         if args.command == "chat":
-            with open_postgres() as persistence:
-                thread_id = args.thread_id or str(uuid4())
-                if args.continue_session:
-                    sessions = persistence.list_sessions(workspace.root, 1, 0)
-                    if not sessions:
-                        raise SessionError(
-                            "当前 Workspace 没有历史会话，去掉 --continue 开始新对话"
-                        )
-                    thread_id = sessions[0].thread_id
-                graph = build_graph(model, build_tools(workspace), checkpointer=persistence.saver)
-                session = ChatSession(
-                    graph=graph,
-                    workspace_root=workspace.root,
-                    trace_dir=args.trace_dir,
-                    recursion_limit=args.recursion_limit,
-                    model_name=model.model_name,
-                    thread_id=thread_id,
-                    lock=persistence.lock,
-                    list_sessions=persistence.list_sessions,
-                )
+            with open_chat_session(
+                workspace,
+                trace_dir=args.trace_dir,
+                recursion_limit=args.recursion_limit,
+                thread_id=args.thread_id,
+                continue_session=args.continue_session,
+                approval_required=False,
+            ) as session:
                 return run_chat(session)
+        model = create_model()
         graph = build_graph(model, build_tools(workspace))
         run_graph(
             graph,

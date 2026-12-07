@@ -78,7 +78,7 @@ def main() -> int:
     from task_agent.bridge import main as bridge_main
 
     with (
-        patch("task_agent.bridge.create_model", side_effect=controlled_model),
+        patch("task_agent.session_factory.create_model", side_effect=controlled_model),
         patch.object(Workspace, "list_files", failing_list),
         patch.object(Workspace, "write_file", crashing_write),
     ):

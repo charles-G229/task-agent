@@ -167,13 +167,16 @@ task-agent/
 
 `src/task_agent/` 只包含 Agent 产品代码；开发辅助模块位于 `devtools/`，单独安装和测试，核心包不导入它们。`skills/` 中的协作技能也不等同于未来 Agent 产品的 Skills 能力。
 
-阅读一次真实任务，可按 `__main__.py → tui.py → bridge.py → session.py → runner.py → graph.py` 追踪。
+阅读一次真实任务，可按 `__main__.py → tui.py → bridge.py → session_factory.py → session.py → runner.py → graph.py` 追踪。
+
+TUI 后端的 `Bridge.initialize()` 与保留的 chat 入口都调用 `open_chat_session()`。chat 用 `with` 覆盖交互循环；TUI 用 `ExitStack.enter_context()` 持有同一个上下文，直到 `Bridge.close()` 释放。两者复用初始化逻辑，各自进程持有连接；审批开关在调用处显式传入（TUI 为 `True`，chat 保持 `False`）。
 
 | 模块 | 职责 |
 | --- | --- |
 | `config.py` | ChatDeepSeek、密钥、超时与模型连接配置 |
 | `graph.py` / `approval.py` | State、模型/工具节点、审批与图路由 |
 | `tools.py` / `workspace.py` | 工具参数校验、文件访问与目录边界 |
+| `session_factory.py` | 公共 `open_chat_session()`：创建模型、打开 PostgreSQL、选择会话、组装图和 ChatSession；退出上下文释放连接 |
 | `session.py` / `persistence.py` | 逐轮输入、接续检查、Checkpoint、会话目录与锁 |
 | `runner.py` / `bridge.py` | 执行记录、流式事件、TUI 协议与运行控制 |
 | `apps/tui/src/` | 终端视图、输入、协议客户端与产物预览 |

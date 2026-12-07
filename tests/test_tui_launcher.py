@@ -35,7 +35,7 @@ class TuiLauncherTests(TestCase):
             patch("task_agent.__main__.Workspace") as workspace,
             patch("task_agent.__main__.launch_tui", return_value=0) as launch,
             patch("task_agent.__main__.create_model") as model,
-            patch("task_agent.__main__.open_postgres") as database,
+            patch("task_agent.session_factory.open_postgres") as database,
         ):
             self.assertEqual(main(), 0)
         workspace.assert_called_once_with(Path("/tmp/agent-file-task"))
@@ -53,7 +53,7 @@ class TuiLauncherTests(TestCase):
                 patch("sys.argv", ["task-agent", "tui", "--workspace", directory, "--demo"]),
                 patch("task_agent.__main__.launch_tui", return_value=0) as launch,
                 patch("task_agent.__main__.create_model") as model,
-                patch("task_agent.__main__.open_postgres") as database,
+                patch("task_agent.session_factory.open_postgres") as database,
             ):
                 self.assertEqual(main(), 0)
             model.assert_not_called()

@@ -54,7 +54,7 @@ def run_child() -> int:
     with (
         patch("sys.argv", arguments),
         patch("builtins.input", side_effect=inputs),
-        patch("task_agent.__main__.create_model", return_value=controlled_model()),
+        patch("task_agent.session_factory.create_model", return_value=controlled_model()),
     ):
         return main()
 

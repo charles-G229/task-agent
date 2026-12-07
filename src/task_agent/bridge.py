@@ -19,12 +19,10 @@ from langchain_core.messages import AIMessage, BaseMessage, ToolMessage
 from langgraph.errors import GraphRecursionError
 
 from .approval import ApprovalDecision, ApprovalError, pending_approval
-from .config import create_model
-from .graph import build_graph
-from .persistence import PersistenceError, open_postgres, session_title
+from .persistence import PersistenceError, session_title
 from .runner import RunCancelled
 from .session import ChatSession, SessionError, has_pending_turn
-from .tools import build_tools
+from .session_factory import open_chat_session
 from .workspace import Workspace, WorkspaceError
 
 MAX_LINE_BYTES = 2 * 1024 * 1024
@@ -176,33 +174,20 @@ class Bridge:
         workspace = Workspace(Path(string(params, "workspace")))
         trace_dir = Path(params.get("trace_dir", "runs")).resolve()
         recursion_limit = integer(params, "recursion_limit", 16, 1, 1000)
-        thread_id = thread_identifier(params) if "thread_id" in params else str(uuid4())
+        thread_id = thread_identifier(params) if "thread_id" in params else None
         continuation = params.get("continue_session", False)
         if type(continuation) is not bool or (continuation and "thread_id" in params):
             raise ProtocolError("continue_session 必须为布尔值，且与 thread_id 互斥")
         with ExitStack() as pending:
-            model = create_model()
-            persistence = pending.enter_context(open_postgres())
-            if continuation:
-                sessions = persistence.list_sessions(workspace.root, 1, 0)
-                if not sessions:
-                    raise SessionError("当前 Workspace 没有历史会话，请新建会话")
-                thread_id = sessions[0].thread_id
-            self.session = ChatSession(
-                graph=build_graph(
-                    model,
-                    build_tools(workspace),
-                    checkpointer=persistence.saver,
+            self.session = pending.enter_context(
+                open_chat_session(
+                    workspace,
+                    trace_dir=trace_dir,
+                    recursion_limit=recursion_limit,
+                    thread_id=thread_id,
+                    continue_session=continuation,
                     approval_required=True,
-                ),
-                workspace_root=workspace.root,
-                trace_dir=trace_dir,
-                recursion_limit=recursion_limit,
-                model_name=model.model_name,
-                thread_id=thread_id,
-                lock=persistence.lock,
-                list_sessions=persistence.list_sessions,
-                approval_required=True,
+                )
             )
             try:
                 result = self.state()

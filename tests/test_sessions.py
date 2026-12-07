@@ -116,8 +116,8 @@ class SessionTests(TestCase):
         with (
             patch("sys.argv", arguments),
             patch("builtins.input", side_effect=[*inputs, EOFError()]),
-            patch("task_agent.__main__.create_model", return_value=self.model(self.respond)),
-            patch("task_agent.__main__.open_postgres", return_value=nullcontext(connection)),
+            patch("task_agent.session_factory.create_model", return_value=self.model(self.respond)),
+            patch("task_agent.session_factory.open_postgres", return_value=nullcontext(connection)),
             redirect_stdout(stdout),
             redirect_stderr(stderr),
         ):
