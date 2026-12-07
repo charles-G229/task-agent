@@ -15,6 +15,7 @@ import type { ScrollBoxRenderable, TextareaRenderable } from "@opentui/core";
 import {
   approval,
   approvalText,
+  approvalSummary,
   display,
   message,
   object,
@@ -92,6 +93,31 @@ export function App(props: AppProps) {
   const [artifacts, setArtifacts] = createSignal<string[]>([]);
   const [expanded, setExpanded] = createSignal(new Set<string>());
   const [panel, setPanel] = createSignal<Panel>(null);
+  const [approvalDetails, setApprovalDetails] = createSignal(false);
+  const [approvalAction, setApprovalAction] = createSignal(0);
+  let approvalKey = "";
+  function openApproval(force = true): void {
+    const pending = current()?.approval;
+    if (!pending) return;
+    const key = `${pending.interrupt_id}:${pending.batch_id}`;
+    if (key === approvalKey && !force) return;
+    if (key !== approvalKey) {
+      approvalKey = key;
+      setApprovalDetails(false);
+      setApprovalAction(0);
+    }
+    setPanel("approval");
+  }
+  function closePanel(): void {
+    if (panel() === "approval" && approvalDetails()) setApprovalDetails(false);
+    else setPanel(null);
+  }
+  function chooseApproval(index: number): void {
+    if (operation() || busy()) return;
+    setApprovalAction(index);
+    if (index === 0) setApprovalDetails((value) => !value);
+    else void respondApproval(index === 1);
+  }
   const [sessions, setSessions] = createSignal<SessionEntry[]>([]);
   const [query, setQuery] = createSignal("");
   const [offset, setOffset] = createSignal(0);
@@ -172,9 +198,10 @@ export function App(props: AppProps) {
     setBusy(false);
     setPhase(restored.approval ? "等待审批" : "就绪");
     for (const item of restored.messages.slice(-300)) addMessage(item);
-    setPanel(restored.approval ? "approval" : null);
+    setPanel(null);
+    if (restored.approval) openApproval();
     setNotice(
-      restored.approval ? "待审批：/approval 核对完整参数，/approve 批准或 /reject 拒绝整批。" : restored.pending
+      restored.approval ? "有操作等待确认，请在确认面板选择允许或拒绝。" : restored.pending
         ? "此会话有未完成执行。使用 /retry 接续，或 /new 开始新会话。"
         : restored.truncated
           ? "已恢复最近部分历史，完整消息保存在 PostgreSQL。"
@@ -295,7 +322,7 @@ export function App(props: AppProps) {
         setCurrent((old) => old ? { ...old, approval: pending, pending: true } : old);
         setBusy(false);
         setPhase("等待审批");
-        setPanel("approval");
+        openApproval(false);
       } else if (event.event === "tool.proposed") {
         toolChange(string(data.tool_call_id), { name: string(data.name), args: object(data.args), status: "proposed" });
       } else if (event.event === "tool.started") {
@@ -356,7 +383,7 @@ export function App(props: AppProps) {
           setStream("");
         }
         if (current()?.approval) {
-          setPanel("approval");
+          openApproval(false);
           setNotice("待审批：请核对整批参数后明确批准或拒绝。");
         } else if (data.pending !== false)
           setNotice("执行尚未完成。/retry 接续，/new 开始新会话。");
@@ -533,7 +560,7 @@ export function App(props: AppProps) {
     if (name === "/approve") await respondApproval(true);
     else if (name === "/reject") await respondApproval(false);
     else if (name === "/approval") {
-      if (current()?.approval) setPanel("approval");
+      if (current()?.approval) openApproval();
       else setNotice("当前没有待审批批次。");
     }
     else if (name === "/sessions") await loadSessions();
@@ -564,6 +591,7 @@ export function App(props: AppProps) {
     else setError(`未知命令 ${display(name)}。输入 /help 查看操作。`);
   }
   function submit(): void {
+    if (panel()) return;
     const text = input.plainText.trim();
     if (!text) return;
     if (text.startsWith("/")) {
@@ -624,7 +652,7 @@ export function App(props: AppProps) {
     }
     if (key.name === "escape") {
       consume();
-      if (panel()) setPanel(null);
+      if (panel()) closePanel();
       else if (busy()) void cancel();
       else setNotice("");
       return;
@@ -649,10 +677,26 @@ export function App(props: AppProps) {
       void details();
       return;
     }
-    if (panel() === "approval" && !key.ctrl && !key.meta && (key.name === "a" || key.name === "r")) {
-      consume();
-      void respondApproval(key.name === "a");
-      return;
+    if (panel() === "approval" && !key.ctrl && !key.meta) {
+      if (["left", "right", "up", "down", "tab"].includes(key.name)) {
+        consume();
+        if (!operation()) setApprovalAction((index) =>
+          (index + (["left", "up"].includes(key.name) || key.shift ? 2 : 1)) % 3);
+        return;
+      }
+      if (key.name === "return") {
+        consume();
+        chooseApproval(approvalAction());
+        return;
+      }
+      if (key.name === "a" || key.name === "r") {
+        consume();
+        void respondApproval(key.name === "a");
+        return;
+      }
+    }
+    if (!panel() && current()?.approval && key.name === "f2") {
+      consume(); openApproval(); return;
     }
     if (panel() === "sessions") {
       if (key.name === "down" || key.name === "up") {
@@ -873,6 +917,11 @@ export function App(props: AppProps) {
           ↓ 新内容在下方 · Ctrl+End 返回底部
         </text>
       </Show>
+      <Show when={current()?.approval && panel() !== "approval"}>
+        <text fg={color.warning} flexShrink={0} onMouseDown={() => openApproval()}>
+          需要确认：操作尚未执行 · F2 / 点击查看
+        </text>
+      </Show>
       <Show when={error()}>
         <text fg={color.error} flexShrink={0}>
           {error()}
@@ -963,14 +1012,14 @@ export function App(props: AppProps) {
           borderColor={color.accent}
           backgroundColor={color.panel}
           paddingX={2}
-          paddingY={1}
+          paddingY={dimensions().height < 24 ? 0 : 1}
           flexDirection="column"
-          gap={1}
+          gap={panel() === "approval" ? 0 : 1}
         >
           <box flexDirection="row" flexShrink={0}>
             <text fg={color.accent} flexGrow={1}>
               <b>
-                {panel() === "approval" ? "整批工具审批" : panel() === "sessions"
+                {panel() === "approval" ? "需要确认" : panel() === "sessions"
                   ? "历史会话"
                   : panel() === "files"
                     ? "生成文件"
@@ -979,18 +1028,28 @@ export function App(props: AppProps) {
                       : display(preview().path)}
               </b>
             </text>
-            <text fg={color.muted} onMouseDown={() => setPanel(null)}>
-              Esc 关闭
+            <text fg={color.muted} onMouseDown={closePanel}>
+              {panel() === "approval" && approvalDetails() ? "Esc 返回" : "Esc 收起"}
             </text>
           </box>
           <Show when={panel() === "approval"}>
-            <text fg={color.warning} flexShrink={0}>以下为整批待执行调用；请核对 ID、名称和全部参数。</text>
+            <text fg={color.warning} flexShrink={0}>操作尚未执行。此决定适用于下列全部调用。</text>
             <scrollbox ref={approvalScroll} flexGrow={1} minHeight={1} scrollX={false}>
-              <text fg={color.text} wrapMode="char">{current()?.approval ? approvalText(current()!.approval!) : "当前没有待审批批次"}</text>
+              <text fg={color.text} wrapMode="char">{current()?.approval
+                ? (approvalDetails() ? approvalText(current()!.approval!) : approvalSummary(current()!.approval!))
+                : "当前没有待审批操作"}</text>
             </scrollbox>
-            <text fg={color.muted} flexShrink={0}>PgUp/PgDn 滚动 · Ctrl+End 到底 · Esc 返回输入</text>
-            <text fg={color.accent} flexShrink={0} onMouseDown={() => void respondApproval(true)}>A 批准整批（/approve）</text>
-            <text fg={color.warning} flexShrink={0} onMouseDown={() => void respondApproval(false)}>R 拒绝整批（/reject）</text>
+            <For each={[approvalDetails() ? "返回摘要" : "查看完整详情", "允许本次执行 (A)", "拒绝本次执行 (R)"]}>
+              {(label, index) => <text
+                id={`approval-action-${index()}`}
+                fg={operation() ? color.muted : approvalAction() === index() ? color.accent : color.text}
+                bg={approvalAction() === index() ? "#293b49" : color.panel}
+                flexShrink={0}
+                onMouseDown={(event) => { if (event.button === 0) chooseApproval(index()); }}
+              >{approvalAction() === index() ? "▶ " : "  "}[{label}]</text>}
+            </For>
+            <text fg={color.muted} flexShrink={0}>方向键选择 · Enter 确认 · PgUp/PgDn 滚动</text>
+            <Show when={operation()}><text fg={color.accent} flexShrink={0}>正在提交决定，请稍候…</text></Show>
             <Show when={error()}><text fg={color.error} flexShrink={0}>{error()}</text></Show>
           </Show>
           <Show when={panel() === "sessions"}>
@@ -1105,7 +1164,7 @@ export function App(props: AppProps) {
               </text>
             </scrollbox>
           </Show>
-          <Show when={operation()}>
+          <Show when={operation() && panel() !== "approval"}>
             <text fg={color.accent}>正在加载…</text>
           </Show>
         </box>

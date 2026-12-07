@@ -108,6 +108,19 @@ export function approvalText(value: Approval): string {
   return JSON.stringify(value, null, 2).replace(/[\u007f-\u009f]/g,
     (character) => `\\u${character.charCodeAt(0).toString(16).padStart(4, "0")}`);
 }
+// Summaries are previews; preserve controls visibly rather than hiding them.
+export function approvalSummary(value: Approval): string {
+  const quoted = (value: unknown): string => JSON.stringify(value).replace(
+    /[\u007f-\u009f]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`);
+  return value.calls.map((call, index) => {
+    if (call.name !== "write_file") return `${index + 1}. 工具 ${quoted(call.name)}\n参数请查看完整详情。`;
+    const content = typeof call.args.content === "string" ? call.args.content : "";
+    return `${index + 1}. 写入文件 ${quoted(call.args.path ?? "（未提供路径）")}\n`
+      + `覆盖选项：${call.args.overwrite === true ? "允许覆盖已有文件" : "不允许覆盖已有文件"}\n`
+      + `内容预览（共 ${content.length} 字符）：${quoted(content.slice(0, 180))}`
+      + (content.length > 180 ? " …（预览已截断）" : "");
+  }).join("\n\n") + "\n\n查看完整详情可核对全部内容、参数和调用标识。";
+}
 export function session(value: unknown): Session {
   const row = object(value);
   if (!Array.isArray(row.messages) || typeof row.pending !== "boolean")
