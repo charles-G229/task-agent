@@ -8,3 +8,7 @@
 6. 交接：父任务审查并集成本提交，维护主 README，再安装两套 editable 包、重启原看板并核对数据未变。用户体验未代验收；未发送跨任务通知或启动自动化。安装和检查命令见 devtools/README.md。历史 Skill 个人副本不在本提交范围，若未来使用需由调用方同步命令路径。
 
 本次验证日志位于 `/tmp/devtools-split-agent-tests.log`、`/tmp/devtools-split-tools-tests.log`、`/tmp/devtools-split-agent-isolation.log`、`/tmp/devtools-only-tests.log`、`/tmp/devtools-split-dashboard-bun.log`、`/tmp/devtools-split-tui.log`；临时 wheel 位于 `/tmp/devtools-split-wheels/`。这些是本地检查证据，不作为产品运行数据提交。
+
+## 主仓库集成与部署核对
+
+父任务已快进集成94ed6b4，保留并更新用户此前要求的README总览。主仓库两个editable包已离线重新安装；安装元数据确认Agent仅导出task-agent，三个辅助命令归task-agent-devtools，旧task_agent辅助模块无法导入。原8766看板已切换到task_agent_devtools.dashboard，5个HTTP入口均返回200。project/records.json、state.json和handoffs.json迁移前后SHA256完全一致；个人两个协作Skill的命令引用已同步。README与开发工具说明中的本地链接检查通过。本次未新增能力、发送消息或启用自动化。
